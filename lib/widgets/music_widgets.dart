@@ -19,6 +19,7 @@ import 'common.dart';
 import 'media_rows.dart';
 import 'section_chrome.dart';
 import '../core/interface_scale.dart' show InterfaceScale;
+import '../core/platform/platform_detector.dart' show PlatformDetector;
 
 /// Square artwork with rounded corners.
 class Artwork extends StatelessWidget {
@@ -665,4 +666,30 @@ class _ThinProgress extends StatelessWidget {
       );
     },
   );
+}
+
+/// On a TV no bar floats over the pages (there it could not be put away). Music shows what is
+/// playing at the top of its own page instead, while something is: OK on it opens the full
+/// player (the cover and the seek bar), its buttons pause, skip and close. Elsewhere this is
+/// nothing.
+class TvNowPlaying extends StatelessWidget {
+  const TvNowPlaying({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!PlatformDetector.isTV()) return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: MusicPlayer.instance,
+      builder: (context, _) {
+        if (MusicPlayer.instance.current == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 24),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 620), child: const MiniPlayer()),
+          ),
+        );
+      },
+    );
+  }
 }

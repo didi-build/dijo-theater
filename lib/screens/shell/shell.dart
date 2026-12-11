@@ -39,7 +39,7 @@ import '../../widgets/dialogs/update_dialog.dart';
 import '../../widgets/common.dart';
 import '../../widgets/tv.dart';
 import '../../widgets/dialogs/p2p_consent.dart';
-import '../../widgets/audiobook_widgets.dart';
+import '../../widgets/music_widgets.dart' show MiniPlayer;
 import '../anime/anime_page.dart';
 import '../discover/discover_page.dart';
 import '../downloads/downloads_page.dart';
@@ -55,8 +55,6 @@ import '../../data/party/rooms.dart';
 import '../../data/party/voice.dart';
 import '../party/rooms_view.dart' show openRoom;
 import '../party/lounges_view.dart' show openLounge;
-import '../manga/manga_page.dart';
-import '../audiobooks/audiobooks_page.dart';
 import '../music/music_shell.dart';
 import '../profile/profile_page.dart';
 import '../search/search_page.dart';
@@ -93,9 +91,7 @@ Widget _tabRoot(NavItem item) => switch (item.id) {
       'downloads' => const DownloadsPage(),
       'history' => const HistoryPage(),
       'servers' => const ServersPage(),
-      'manga' => const MangaPage(),
       'music' => const MusicShell(),
-      'audiobooks' => const AudiobooksPage(),
       'live' => const LiveTvPage(),
       _ => _PlaceholderPage(item: item),
     };
@@ -232,7 +228,7 @@ class _AppShellState extends State<AppShell> {
     return d == (_phone ? TraversalDirection.down : TraversalDirection.left) && _focusNav();
   }
 
-  // The now-playing bar (a song or an audiobook going on while you browse) is a place of its
+  // The now-playing bar (a song going on while you browse) is a place of its
   // own between the page and, on a phone, the navbar under it.
   late final _nowRegion = DpadRegionNode(debugLabel: 'now playing', onExit: _leaveNowPlaying);
 
@@ -669,14 +665,14 @@ class _AppShellState extends State<AppShell> {
         // not would size the whole Stack to itself.)
         if (!PlatformDetector.isTV()) ...[
           if (phone)
-            Positioned(left: 8, right: 8, bottom: 68 + MediaQuery.paddingOf(context).bottom, child: DpadRegion(node: _nowRegion, child: const ActiveMiniPlayer()))
+            Positioned(left: 8, right: 8, bottom: 68 + MediaQuery.paddingOf(context).bottom, child: DpadRegion(node: _nowRegion, child: const MiniPlayer()))
           // Music on a desktop has its own player bar along the bottom
           else if (!(_current == 'music' && Layout.of(context) == FormFactor.desktop))
             Positioned(
               left: Layout.railCollapsed + 24,
               right: 24,
               bottom: 20,
-              child: Center(child: SizedBox(width: 560, child: DpadRegion(node: _nowRegion, child: const ActiveMiniPlayer()))),
+              child: Center(child: SizedBox(width: 560, child: DpadRegion(node: _nowRegion, child: const MiniPlayer()))),
             ),
         ],
         if (phone)

@@ -9,7 +9,7 @@ import 'package:vyse_tv/core/platform/platform_detector.dart';
 import 'package:vyse_tv/screens/home/home_page.dart';
 import 'package:vyse_tv/screens/details/details_page.dart';
 import 'package:vyse_tv/screens/details/person_page.dart';
-import 'package:vyse_tv/widgets/audiobook_widgets.dart' show ActiveMiniPlayer;
+import 'package:vyse_tv/widgets/music_widgets.dart' show MiniPlayer;
 import 'package:vyse_tv/widgets/common.dart';
 import 'package:vyse_tv/screens/search/search_page.dart';
 
@@ -80,7 +80,7 @@ void main() {
     await Bed.pumpShell(t);
     await startMusic(t);
     await Bed.settle(t, rounds: 3);
-    expect(find.byType(ActiveMiniPlayer), findsNothing);
+    expect(find.byType(MiniPlayer), findsNothing);
     await t.pumpWidget(const SizedBox());
     await quiet(t);
   }, variant: tv);

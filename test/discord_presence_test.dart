@@ -180,13 +180,11 @@ PresenceSnapshot snap({
   NowWatching? video,
   NowChannel? channel,
   NowSong? song,
-  NowBook? book,
-  NowReading? reading,
   NowParty? party,
   String section = 'home',
   bool settings = false,
 }) =>
-    PresenceSnapshot(started: t0.subtract(const Duration(minutes: 30)), section: section, inSettings: settings, video: video, channel: channel, song: song, book: book, reading: reading, party: party);
+    PresenceSnapshot(started: t0.subtract(const Duration(minutes: 30)), section: section, inSettings: settings, video: video, channel: channel, song: song, party: party);
 
 /// Every text Discord is sent, for the 2-to-128 rule.
 Iterable<String> texts(Map<String, dynamic> a) sync* {
@@ -449,32 +447,6 @@ void main() {
       expect(act(snap(song: stale, section: 'music'))['details'], 'Browsing Music');
     });
 
-    test('an audiobook: the book, "Chapter 3 of 19 · author", the chapter as a bar', () {
-      final b = NowBook(title: 'The Hobbit', author: 'J.R.R. Tolkien', chapter: 2, chapters: 19, chapterTitle: 'Chapter 3', image: 'https://covers.example.org/hobbit.jpg', position: const Duration(minutes: 3), duration: const Duration(minutes: 40), at: t0);
-      final a = act(snap(book: b));
-      expect(a['type'], 2);
-      expect(a['details'], 'The Hobbit');
-      expect(a['state'], 'Chapter 3 of 19 · J.R.R. Tolkien');
-      expect((a['assets'] as Map)['large_text'], 'The Hobbit by J.R.R. Tolkien');
-      final named = NowBook(title: 'The Hobbit', chapter: 4, chapters: 19, chapterTitle: 'Riddles in the Dark', at: t0);
-      expect((act(snap(book: named))['assets'] as Map)['large_text'], 'Riddles in the Dark');
-      expect(act(snap(book: NowBook(title: 'The Hobbit', chapter: 2, chapters: 19, paused: true, pausedAt: t0, at: t0)))['state'], 'Paused · Chapter 3 of 19');
-      // a book on beats a song left paused
-      expect(act(snap(book: b, song: NowSong(title: 'x y', paused: true, pausedAt: t0, at: t0)))['details'], 'The Hobbit');
-    });
-
-    test('manga: Playing VyseTV, "Reading <title>", chapter and page; adult ones never by name', () {
-      final r = NowReading(title: 'One Piece', chapter: 'Chapter 1084', page: 12, pages: 18, image: 'https://uploads.mangadex.org/covers/x.jpg', since: t0);
-      final a = act(snap(reading: r));
-      expect(a['type'], 0);
-      expect(a['status_display_type'], 0);
-      expect(a['details'], 'Reading One Piece');
-      expect(a['state'], 'Chapter 1084 · Page 12 of 18');
-      final adult = act(snap(reading: NowReading(title: 'Secret', chapter: 'Chapter 1', page: 1, adult: true, since: t0)));
-      expect(adult['details'], 'Reading manga');
-      expect(jsonEncode(adult), isNot(contains('Secret')));
-    });
-
     test('a public Party: its name, "In the voice call" with Discord\'s (3 of 6)', () {
       final p = discordParty(PartyRoom(id: 'r1', name: 'Movie Night', limit: 6, members: people(4)), inCall: true, callSize: 3, since: t0);
       final a = act(snap(party: p));
@@ -517,14 +489,13 @@ void main() {
       expect(a['assets'], {'large_image': VyseDiscord.icon, 'large_text': 'VyseTV', 'large_url': VyseDiscord.site});
     });
 
-    test('what comes first: a video, then Live TV, then audio, then manga, then the Party, then browsing', () {
+    test('what comes first: a video, then Live TV, then audio, then browsing', () {
       final c = NowChannel(name: 'BBC One', since: t0, at: t0);
       final s = NowSong(title: 'Song', artist: 'Artist', at: t0);
-      final r = NowReading(title: 'One Piece', since: t0);
-      expect(act(snap(video: film(), channel: c, song: s, reading: r))['details'], 'Interstellar (2014)');
-      expect(act(snap(channel: c, song: s, reading: r))['details'], 'BBC One');
-      expect(act(snap(song: s, reading: r))['details'], 'Song');
-      expect(act(snap(reading: r))['details'], 'Reading One Piece');
+      expect(act(snap(video: film(), channel: c, song: s))['details'], 'Interstellar (2014)');
+      expect(act(snap(channel: c, song: s))['details'], 'BBC One');
+      expect(act(snap(song: s))['details'], 'Song');
+      expect(act(snap())['details'], 'Browsing Home');
     });
 
     test('Discord\'s text limits: 2 to 128 characters everywhere, cut cleanly', () {
@@ -754,15 +725,15 @@ void main() {
 
   group('the pages\' reports', () {
     test('the latest owner shows; each takes its own off', () {
-      final slot = PresenceSlot<NowReading>();
+      final slot = PresenceSlot<NowChannel>();
       final a = Object(), b = Object();
-      slot.show(a, NowReading(title: 'A', since: t0));
-      slot.show(b, NowReading(title: 'B', since: t0));
-      expect(slot.value!.title, 'B');
-      slot.show(a, NowReading(title: 'A2', since: t0));
-      expect(slot.value!.title, 'A2');
+      slot.show(a, NowChannel(name: 'A', since: t0, at: t0));
+      slot.show(b, NowChannel(name: 'B', since: t0, at: t0));
+      expect(slot.value!.name, 'B');
+      slot.show(a, NowChannel(name: 'A2', since: t0, at: t0));
+      expect(slot.value!.name, 'A2');
       slot.hide(a);
-      expect(slot.value!.title, 'B');
+      expect(slot.value!.name, 'B');
       slot.hide(b);
       expect(slot.value, isNull);
     });

@@ -62,7 +62,6 @@ import '../../data/trackers/tracker_hub.dart';
 import '../../widgets/trackers/import_dialog.dart';
 import '../../widgets/trackers/tracker_signin.dart';
 import '../../widgets/service_logos.dart';
-import '../../data/manga/manga_library.dart';
 import '../../dpad/dpad_traversal.dart';
 import '../../dpad/gamepad.dart' show Gamepad;
 import '../../dpad/dpad_root.dart' show backBindings;
@@ -1190,7 +1189,7 @@ class _DiscordSection extends StatelessWidget {
         if (on)
           _Row(
             title: 'Show titles',
-            subtitle: 'Names and posters of films, shows, songs, books and manga. Off: only "Watching a movie", "Listening to music" and the like',
+            subtitle: 'Names and posters of films, shows and songs. Off: only "Watching a movie", "Listening to music" and the like',
             trailing: _Toggle(AppSettings.discordTitles),
           ),
       ],
@@ -3349,7 +3348,7 @@ class _AboutTab extends StatelessWidget {
                 subtitle: 'Looks for a new version when VyseTV starts, and tells you',
                 trailing: _Toggle(AppSettings.updateAuto),
               ),
-              const _Row(title: 'Movies, Music, Manga, Audiobooks and Live TV', subtitle: 'Everything you watch, read and listen to in one place.'),
+              const _Row(title: 'Movies, Music and Live TV', subtitle: 'Everything you watch and listen to in one place.'),
             ],
           );
         },
@@ -3432,24 +3431,6 @@ class _DangerTab extends StatelessWidget {
                 }
                 await Usenet.reset();
                 if (context.mounted) _done(context, 'Usenet setup forgotten', Icons.dns_outlined);
-              },
-            ),
-          ),
-          _Row(
-            title: 'Clear manga reading history',
-            subtitle: 'Empties Continue reading and forgets every saved page.',
-            trailing: _SmallButton(
-              label: 'Clear',
-              danger: true,
-              onTap: () async {
-                final all = await MangaHistory.load();
-                if (!context.mounted) return;
-                if (all.isEmpty) return _done(context, 'No reading history to clear', Icons.menu_book_rounded);
-                if (!await _confirm(context, 'Clear reading history?', 'Continue reading will be empty (${all.length} ${all.length == 1 ? 'title' : 'titles'}).', 'Clear')) return;
-                for (final p in all) {
-                  await MangaHistory.remove(p.manga);
-                }
-                if (context.mounted) _done(context, 'Reading history cleared', Icons.menu_book_rounded);
               },
             ),
           ),
@@ -4182,7 +4163,8 @@ class _PluginCatalogListState extends State<_PluginCatalogList> {
           ),
         );
       }
-      final listing = [for (final p in info.plugins) if (p.catalogs.isNotEmpty) p];
+      // (comic plugins fed Manga, which this app no longer has)
+      final listing = [for (final p in info.plugins) if (p.catalogs.isNotEmpty && !p.comic) p];
       if (listing.isEmpty) {
         return Center(
           child: Text(
@@ -4196,7 +4178,7 @@ class _PluginCatalogListState extends State<_PluginCatalogList> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Turned on, a plugin's catalogs show on Home, Discover and search, and its titles open on their own pages. A comic plugin's show in Manga.",
+            "Turned on, a plugin's catalogs show on Home, Discover and search, and its titles open on their own pages.",
             style: TextStyle(fontSize: 13, color: VyseColors.textDim, height: 1.35),
           ),
           const SizedBox(height: 12),
@@ -4227,7 +4209,6 @@ class _PluginBrowseRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final names = [for (final c in plugin.catalogs) if (!c.searchOnly) c.name];
     final what = [
-      if (plugin.comic) 'In Manga',
       if (names.isNotEmpty) '${names.length} catalog${names.length == 1 ? '' : 's'}: ${names.take(4).join(', ')}${names.length > 4 ? '…' : ''}',
       if (plugin.catalogs.any((c) => c.search)) 'search',
     ].join(' · ');

@@ -5,11 +5,8 @@ import 'data/account/account.dart';
 import 'data/account/account_sync.dart';
 import 'data/sources/addons.dart' show Addons;
 import 'data/sources/badges.dart' show Badges;
-import 'data/audiobooks/audiobook_player.dart' show AudiobookPlayer;
 import 'data/discord/discord_presence.dart' show DiscordPresence;
 import 'data/playback/now_playing.dart';
-import 'data/manga/manga_library.dart' show MangaFavorites, MangaHistory;
-import 'data/manga/sites/site_list.dart' show MangaSites;
 import 'data/party/alerts.dart' show PartyAlerts;
 import 'data/party/dms.dart' show Dms;
 import 'data/party/friends.dart' show Friends;
@@ -59,7 +56,6 @@ import 'core/platform/webos_window.dart';
 import 'screens/home/up_next.dart' show UpNext;
 import 'screens/shell/intro_screen.dart';
 import 'data/profiles/profiles.dart';
-import 'widgets/section_chrome.dart' show NetImage;
 import 'services/iptv/iptv_settings.dart';
 
 /// Phones: no status bar or navigation buttons. A swipe from the edge shows them for a moment
@@ -139,7 +135,7 @@ Future<void> main() async {
   Voice.start();
   WatchParty.start();
   PartyMusic.start();
-  // music and audiobooks in the media notification and on the lock screen (phones and tablets)
+  // music in the media notification and on the lock screen (phones and tablets)
   NowPlaying.start();
   PartyLive.start();
   unawaited(PartyAlerts.start());
@@ -165,20 +161,6 @@ Future<void> main() async {
       apply: AppSettings.syncApply,
       changes: AppSettings.anySynced,
       remoteWinsFirst: true,
-    ),
-    SyncSource(kind: 'manga_fav', snapshot: MangaFavorites.syncSnapshot, apply: MangaFavorites.syncApply, changes: MangaFavorites.items),
-    SyncSource(
-      kind: 'manga_read',
-      snapshot: MangaHistory.syncSnapshot,
-      apply: MangaHistory.syncApply,
-      changes: MangaHistory.revision,
-      timeOf: (d) => (d['t'] as num?)?.toInt(),
-    ),
-    SyncSource(
-      kind: 'audiobooks',
-      snapshot: AudiobookPlayer.syncSnapshot,
-      apply: AudiobookPlayer.syncApply,
-      changes: AudiobookPlayer.syncRevision,
     ),
     ...MusicLibrary.syncSources,
   ]);
@@ -228,7 +210,6 @@ Future<void> main() async {
     if (isMacNative) windowManager.addListener(_MacFullScreenWatch());
   }
 
-  NetImage.headersFor = MangaSites.headersFor;
   runApp(const VyseApp());
   // game controllers, as the remote's keys (Settings can turn them off)
   Gamepad.instance.start();

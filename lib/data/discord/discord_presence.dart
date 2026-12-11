@@ -16,7 +16,6 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 
 import '../app_settings.dart';
-import '../audiobooks/audiobook_player.dart';
 import '../music/music_player.dart';
 import '../party/rooms.dart';
 import '../party/voice.dart';
@@ -275,36 +274,29 @@ bool sameDiscordActivity(Map<String, dynamic>? a, Map<String, dynamic>? b, {int 
 class _AppInputs {
   final _started = clock.now();
   final _music = MusicPlayer.instance;
-  final _books = AudiobookPlayer.instance;
 
   late final Listenable changes = Listenable.merge([
     DiscordStatus.changes,
     _music,
-    _books,
     AudioFocus.owner,
     Rooms.mine,
     Voice.state,
     Voice.inCall,
   ]);
 
-  // how long a song or a book has been paused, and the voice call going on
-  Object? _songKey, _bookKey;
-  DateTime? _songPaused, _bookPaused, _callSince;
+  // how long a song has been paused, and the voice call going on
+  Object? _songKey;
+  DateTime? _songPaused, _callSince;
 
   PresenceSnapshot read() {
     final now = clock.now();
-    final owner = AudioFocus.owner.value;
-    final song = identical(owner, _books) ? null : _song(now);
-    final book = identical(owner, _music) ? null : _book(now);
     return PresenceSnapshot(
       started: _started,
       section: DiscordStatus.section.value,
       inSettings: DiscordStatus.inSettings.value,
       video: DiscordStatus.video.value,
       channel: DiscordStatus.channel.value,
-      reading: DiscordStatus.reading.value,
-      song: song,
-      book: book,
+      song: _song(now),
       party: _party(now),
     );
   }
@@ -336,38 +328,6 @@ class _AppInputs {
       duration: _music.duration.value,
       paused: paused,
       pausedAt: _songPaused,
-      at: now,
-    );
-  }
-
-  NowBook? _book(DateTime now) {
-    final b = _books.book;
-    if (b == null) {
-      _bookKey = null;
-      return null;
-    }
-    final paused = !_books.playing && !_books.buffering && !_books.loading;
-    final key = '${b.uuid}#${_books.chapter}';
-    if (key != _bookKey) {
-      _bookKey = key;
-      _bookPaused = null;
-    }
-    if (!paused) {
-      _bookPaused = null;
-    } else {
-      _bookPaused ??= now;
-    }
-    return NowBook(
-      title: b.title,
-      author: b.author,
-      image: discordImage(b.coverImage),
-      chapter: _books.chapter,
-      chapters: _books.chapters.length,
-      chapterTitle: _books.currentChapter?.title,
-      position: _books.position.value,
-      duration: _books.duration.value,
-      paused: paused,
-      pausedAt: _bookPaused,
       at: now,
     );
   }

@@ -4,7 +4,7 @@
 
 <p align="center">
   Everything you watch, in one app.<br>
-  Movies, shows, anime, live TV, music, manga and audiobooks, with watch parties built in.
+  Movies, shows, anime, live TV and music, with watch parties built in.
 </p>
 
 <p align="center">
@@ -33,7 +33,6 @@ This is the source code of VyseTV, a free app for Windows, Android, macOS, Linux
   - [Anime](#anime)
   - [Live TV](#live-tv)
   - [Music](#music)
-  - [Manga and audiobooks](#manga-and-audiobooks)
   - [Downloads](#downloads)
   - [Your own servers](#your-own-servers)
   - [Party](#party)
@@ -88,7 +87,7 @@ The catalogue comes from TMDB. Home opens with a spotlight, then what's popular 
 - **Search** finds movies, shows and people. You can also paste a stream link or a magnet into it and it plays.
 - **My List** keeps what you want to watch. **History** keeps what you did watch and where you stopped.
 - **Continue watching** picks a film or episode up at the second you left it.
-- Sign in and your list, your progress, your settings, your manga and your audiobooks follow you from one device to the next.
+- Sign in and your list, your progress and your settings follow you from one device to the next.
 
 <p align="center"><img src="branding/screenshots/discover.webp" alt="The Discover page: a wall of posters with filters" width="100%"></p>
 
@@ -137,11 +136,6 @@ Anime has its own section, browsed from AniList with its filters (season, format
 ### Music
 
 Music is browsed from YouTube Music: search, home, artists, albums, playlists, charts, moods and radio. Your liked songs and playlists are kept with your account, lyrics show while a song plays, and the player keeps going while you use the rest of the app. One thing plays at a time: starting a film pauses the music, and the other way round.
-
-### Manga and audiobooks
-
-- **Manga.** A library and a reader that remembers your page and your reading mode.
-- **Audiobooks.** Search, listen, and pick up where you stopped.
 
 ### Downloads
 
@@ -389,7 +383,7 @@ lib/
                          the built-in film sources, torrents, Knaben, the debrid providers
     playback/            watch progress, intro timings, the local relay, audio focus
     subtitles/           finding, decoding and styling subtitles
-    anime/  manga/  music/  audiobooks/  live_tv/  downloads/
+    anime/  music/  live_tv/  downloads/
     party/               friends, messages, rooms, voice, watching together
     trackers/            AniList, Simkl, Trakt, the outbox
     updates/             the update check and its signature
@@ -400,7 +394,7 @@ lib/
   screens/             one folder per section (home, details, player, live_tv, party, ...),
                          with the widgets only that section uses
   widgets/             shared pieces of interface; dialogs/ holds the shared pop-ups
-  services/, models/   the IPTV, manga, music and audiobook backends
+  services/, models/   the IPTV and music backends
   utils/               the search ranking those backends use
 packages/
   torrserver_flutter/        the torrent engine and its binaries

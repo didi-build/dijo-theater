@@ -11,11 +11,8 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import '../../data/account/account.dart';
 import '../../data/account/account_sync.dart';
 import '../../data/app_settings.dart';
-import '../../data/audiobooks/audiobook_player.dart';
 import '../../data/catalog/tmdb.dart' show MyList;
 import '../../data/live_tv/live_favorites.dart';
-import '../../data/manga/manga_library.dart' show MangaFavorites, MangaHistory;
-import '../../data/manga/sites/site_list.dart' show MangaSites;
 import '../../data/music/music_library.dart';
 import '../../data/music/music_player.dart';
 import '../../data/party/rooms.dart';
@@ -33,7 +30,6 @@ Future<void> switchProfile(String id) async {
   MiniPlayer.close();
   await Future.wait([
     MusicPlayer.stopIfAny().catchError((Object _) {}),
-    AudiobookPlayer.stopIfAny().catchError((Object _) {}),
     if (Rooms.mine.value != null) Rooms.leave().catchError((Object _) {}),
   ]);
   // no syncing while the data changes hands
@@ -53,13 +49,9 @@ Future<void> switchProfile(String id) async {
       UpNext.reload(),
       MyList.reload(),
       MusicLibrary.reload(),
-      MangaFavorites.reload(),
-      MangaSites.reload(),
       LiveFavorites.reload(),
-      AudiobookPlayer.reloadRecents(),
       TrackerHub.reload(),
     ].map((f) => f.catchError((Object _) {})));
-    MangaHistory.reload();
   } finally {
     AccountSync.resume();
   }

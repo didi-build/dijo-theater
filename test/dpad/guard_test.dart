@@ -62,10 +62,6 @@ const rawTaps = [
       'The portal browser picture: the same. To a D-pad the pane is one focus stop and OK on it is full screen.'),
   Reviewed('lib/screens/live_tv/portal_browser_page.dart', 'return GestureDetector(', 1,
       'The pane search box: a click anywhere in the box puts the caret in its text field, which is the focus stop.'),
-  Reviewed('lib/screens/manga/manga_reader_page.dart', 'Widget _scrollView(List<String> pages, double top) => GestureDetector(', 1,
-      'The reader in scroll mode: a tap on the page shows or hides its bar. With keys, holding OK (or Menu) brings the bar up and Back hides it.'),
-  Reviewed('lib/screens/manga/manga_reader_page.dart', 'builder: (context, c) => GestureDetector(', 1,
-      'The reader in page mode: a tap on the left or right third turns the page, in the middle shows or hides the bar. With keys, Left and Right turn pages and holding OK (or Menu) brings the bar up.'),
   Reviewed('lib/screens/party/party_live_player.dart', 'child: GestureDetector(', 1,
       'The picture of a room\'s Live TV: a click shows or hides its controls. To a D-pad the tile is one focus stop and OK fills the window; there OK brings the controls up and Back hides them.'),
   Reviewed('lib/screens/party/party_music_view.dart', 'child: GestureDetector(', 1,
@@ -85,8 +81,6 @@ const passedOver = [
   Reviewed('lib/screens/player/player_episodes.dart', 'focusable: false,', 1,
       'The tick at the end of an episode row (watched or not), for a pointer. Holding OK on the row marks it (t4_journeys_watched_test).'),
   Reviewed('lib/widgets/tv.dart', 'focusable: false,', 1, 'TV M3\'s carousel dots (8 dp each), for a mouse. Slides are browsed in the spotlight: Up from the hero, then Left and Right.'),
-  Reviewed('lib/screens/manga/manga_widgets.dart', 'focusable: false,', 1, 'The × on a manga card. Holding OK on the card removes it.'),
-  Reviewed('lib/widgets/audiobook_widgets.dart', 'focusable: false,', 1, 'The × on a Continue listening book. Holding OK on the card removes it.'),
 ];
 
 /// `autofocus: true` in the files of finished phases.
@@ -125,16 +119,8 @@ const autofocus = <Reviewed>[
       'The PIN box of a Plex Home profile: the box is the one thing in its dialog.'),
   Reviewed('lib/screens/profile/profile_page.dart', 'autofocus: true,', 7,
       'Seven boxes that are about one text field and open with the caret in it: the new display name, the font search, the word that confirms deleting the account, your torrent trackers (Down leaves it with the caret at the end), your FebBox token, your TMDB key, and your own DNS-over-HTTPS server.'),
-  Reviewed('lib/screens/audiobooks/audiobook_player_page.dart', 'autofocus: true,', 1,
-      'The audiobook player itself: with a mouse in charge focus rests on the page (Left and Right skip 30 seconds). Not a focus stop: a D-pad is put straight on its controls.'),
   Reviewed('lib/screens/music/music_player_page.dart', 'autofocus: true,', 1,
       'The same for the music player (Left and Right seek five seconds).'),
-  Reviewed('lib/screens/manga/manga_reader_page.dart', 'autofocus: true,', 1,
-      'The reader: focus rests on the page while reading (the arrows turn pages). Not a focus stop.'),
-  Reviewed('lib/screens/manga/manga_details_page.dart', 'autofocus: true,', 1,
-      'The page-wide key handler of a manga series (Escape leaves), holding focus while a mouse is in charge. Not a focus stop.'),
-  Reviewed('lib/screens/audiobooks/audiobooks_page.dart', 'autofocus: true,', 1,
-      'Audiobooks opens with the caret in its search box, as Search does. Arrows leave the box.'),
   Reviewed('lib/screens/music/music_ui.dart', "TextField(controller: _name, autofocus: true, maxLength: 80, decoration: _field('Name'), onSubmitted: (_) => _save()),", 1,
       'The "new playlist" box opens with the caret in its name field, as a form should.'),
   Reviewed('lib/screens/party/party_music_room.dart', 'child: Focus(autofocus: true, child: view),', 1,
@@ -201,14 +187,11 @@ void main() {
   });
 
   test('the tests and the kit keep out of lib/services and lib/models', () {
-    // The one way in that is allowed: the bed names a few plain data types (a song, a manga and
-    // its chapters, an audiobook and its chapters) so it can hand made-up ones to the pages that take one. Their shapes
-    // came from the analyzer's own messages, not from reading the files. Nothing else in the
-    // tests, the kit or the tool may import from either folder.
+    // The one way in that is allowed: the bed names a plain data type (a song) so it can hand
+    // made-up ones to the pages that take one. Its shape came from the analyzer's own messages,
+    // not from reading the file. Nothing else in the tests, the kit or the tool may import from
+    // either folder.
     const allowed = {
-      "import 'package:vyse_tv/models/audiobook/audiobook_model.dart';",
-      "import 'package:vyse_tv/models/manga/manga.dart';",
-      "import 'package:vyse_tv/models/manga/manga_chapter.dart';",
       "import 'package:vyse_tv/models/music/music_track.dart';",
     };
     final bad = <String>[];

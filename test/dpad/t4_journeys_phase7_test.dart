@@ -1,16 +1,13 @@
-// T4 for phase 7: journeys through Music (its own frame and its players), the audiobook player
-// and the manga reader with arrows, OK and Back only. Nothing plays in the bed (no YouTube
-// Music, no audio engine): the players have a song or a book, a queue and all their controls.
+// T4 for phase 7: journeys through Music (its own frame and its players) with arrows, OK and
+// Back only. Nothing plays in the bed (no YouTube Music, no audio engine): the player has a
+// song, a queue and all its controls.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vyse_tv/data/audiobooks/audiobook_player.dart';
 import 'package:vyse_tv/data/music/music_player.dart';
 import 'package:vyse_tv/dpad/dpad_root.dart';
 import 'package:vyse_tv/dpad/dpad_seek.dart';
 import 'package:vyse_tv/dpad/input_mode_tracker.dart';
-import 'package:vyse_tv/screens/audiobooks/audiobook_player_page.dart';
-import 'package:vyse_tv/screens/manga/manga_reader_page.dart';
 import 'package:vyse_tv/screens/music/music_pages.dart';
 import 'package:vyse_tv/screens/music/music_shell.dart';
 import 'package:vyse_tv/screens/music/music_player_page.dart';
@@ -170,85 +167,6 @@ void main() {
     expect(find.byType(MusicPlayerPage), findsNothing, reason: 'its controls never hide, so one Back closes the player');
     expect(Bed.focused(), isNot('nothing'));
     await quiet(t);
-  }, variant: screen);
-
-  testWidgets('the audiobook player: a D-pad is put on its controls; chapters beside them; Back closes', (t) async {
-    await phase7Pages['Audiobooks, the player']!(t);
-    expect(find.byType(AudiobookPlayerPage), findsOneWidget);
-    expect(_label(), 'audiobook player');
-    await Bed.dpadMode(t);
-    await Bed.settle(t, rounds: 2);
-    expect(Bed.focused(), isNot('nothing'), reason: 'a D-pad taking over is put straight on the controls');
-    for (var i = 0; i < 6 && !Bed.focused().contains('_Chapters'); i++) {
-      await Bed.right(t);
-    }
-    expect(Bed.focused(), contains('_Chapters'), reason: 'Right from the controls reaches the chapter list');
-    await Bed.down(t, times: 2);
-    final chapter = AudiobookPlayer.instance.chapter;
-    await Bed.ok(t);
-    await Bed.settle(t, rounds: 2);
-    expect(AudiobookPlayer.instance.chapter, isNot(chapter), reason: 'OK on a chapter goes to it');
-    await Bed.left(t, times: 6);
-    expect(Bed.focused(), isNot(contains('_Chapters')));
-
-    // Speed is a list that opens from a button drawn as a chip: the button is the stop, and
-    // OK opens its list
-    final speed = find.byWidgetPredicate((w) => w is PopupMenuButton<double>);
-    final speedNode = Focus.of(t.element(find.descendant(of: speed, matching: find.byType(IgnorePointer)).first));
-    speedNode.requestFocus();
-    await Bed.settle(t, rounds: 2);
-    expect(speedNode.hasPrimaryFocus, isTrue, reason: 'the button itself takes focus, not the chip drawn on it');
-    await Bed.ok(t);
-    await Bed.settle(t, rounds: 2);
-    expect(find.byWidgetPredicate((w) => w is PopupMenuItem<double>), findsWidgets, reason: 'OK opens the list of speeds');
-    await Bed.down(t);
-    await Bed.back(t);
-    await Bed.settle(t, rounds: 2);
-    expect(find.byWidgetPredicate((w) => w is PopupMenuItem<double>), findsNothing, reason: 'Back closes the list and only the list');
-    expect(find.byType(AudiobookPlayerPage), findsOneWidget);
-    await Bed.back(t);
-    expect(find.byType(AudiobookPlayerPage), findsNothing);
-    await quiet(t);
-  }, variant: screen);
-
-  testWidgets('the manga reader: arrows read and start no D-pad mode; OK changes the fit; holding OK brings the bar up; Back hides it; Back again leaves', (t) async {
-    MangaReaderPage.debugPages = (c) async => [for (var i = 0; i < 6; i++) 'https://manga.example/${c.id}/p$i.jpg'];
-    addTearDown(() => MangaReaderPage.debugPages = null);
-    await phase7Pages['Manga, the reader']!(t);
-    expect(find.byType(MangaReaderPage), findsOneWidget);
-    expect(_label(), 'reader');
-    expect(find.textContaining('Chapter 2  ·  1 / 6'), findsOneWidget);
-    await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await Bed.settle(t, rounds: 2);
-    expect(find.textContaining('Chapter 2  ·  2 / 6'), findsOneWidget, reason: 'Right is the next page, in scroll mode too (it was the next chapter: a remote ran through them)');
-    expect(InputModeTracker.currentMode, InputMode.pointer, reason: 'reading is not navigating: no ring');
-    expect(_label(), 'reader');
-
-    await Bed.ok(t);
-    expect(find.textContaining(RegExp('^(Fit page|Fit width)\$')), findsOneWidget, reason: 'OK changes the fit, and a toast says to which');
-    expect(_label(), 'reader', reason: 'focus stays on the page');
-    await Bed.dpadMode(t);
-    await t.sendKeyDownEvent(LogicalKeyboardKey.enter);
-    await t.pump(const Duration(milliseconds: 700));
-    await t.sendKeyUpEvent(LogicalKeyboardKey.enter);
-    await Bed.settle(t, rounds: 2);
-    expect(Bed.focused(), contains('GlassIconButton'), reason: 'holding OK puts focus on the bar');
-    expect(find.byType(MangaReaderPage), findsOneWidget, reason: 'letting go of OK presses nothing there');
-    await Bed.right(t, times: 2);
-    await Bed.left(t);
-    expect(find.textContaining('Chapter 2  ·  2 / 6'), findsOneWidget, reason: 'on the bar, arrows move between its buttons; the page stays');
-    await Bed.up(t, times: 6);
-    expect(Bed.focused(), isNot(contains('_WinButton')), reason: 'a held Up stops on the bar');
-
-    await Bed.back(t);
-    expect(find.byType(MangaReaderPage), findsOneWidget, reason: 'the first Back hides the bar');
-    expect(_label(), 'reader');
-    await t.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await Bed.settle(t, rounds: 2);
-    expect(find.textContaining('Chapter 2  ·  1 / 6'), findsOneWidget, reason: 'and the arrows read again');
-    await Bed.back(t);
-    expect(find.byType(MangaReaderPage), findsNothing, reason: 'the second Back leaves');
-    expect(Bed.focused(), isNot('nothing'));
   }, variant: screen);
 
   group('the kit’s pieces by themselves', () {

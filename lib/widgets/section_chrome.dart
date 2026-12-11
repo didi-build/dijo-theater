@@ -18,7 +18,7 @@ import '../dpad/input_mode_tracker.dart';
 import 'common.dart';
 import 'voice_search.dart';
 
-/// Shared furniture for the Manga / Music / Audiobooks / Live TV tabs: the warm glow behind the
+/// Shared furniture for the Music and Live TV tabs: the warm glow behind the
 /// header, the title block, a search field, filter chips and empty states.
 
 /// Right edge padding that matches the TMDB pages.
@@ -545,9 +545,6 @@ class NetImage extends StatelessWidget {
 
   static bool _wide(String url) => url.contains('ytimg.com/');
 
-  /// What a picture is asked for with, when its site wants something (a manga site's Referer).
-  static Map<String, String>? Function(String url)? headersFor;
-
   @override
   Widget build(BuildContext context) {
     final empty = ColoredBox(
@@ -560,7 +557,6 @@ class NetImage extends StatelessWidget {
       note(u, width);
       return CachedNetworkImage(
         imageUrl: u,
-        httpHeaders: headersFor?.call(u),
         fit: fit,
         memCacheWidth: width,
         fadeInDuration: const Duration(milliseconds: 300),
