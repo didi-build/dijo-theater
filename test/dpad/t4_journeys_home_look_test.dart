@@ -267,7 +267,7 @@ void main() {
   testWidgets('Settings > Appearance: the Home choices, and Home after them', (t) async {
     await asDevice(t);
     await Bed.pumpShell(t);
-    await openSettings(t, 'Appearance');
+    await openSettings(t, 'Appearance', part: 'Home');
     await Bed.settle(t);
     for (final row in ['Cards', 'Card size', 'Hero carousel', 'Genre and collection cards', 'On backdrop cards', 'Names under posters']) {
       expect(find.text(row), findsOneWidget, reason: row);

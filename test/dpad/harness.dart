@@ -55,6 +55,8 @@ import 'bed/walker.dart';
 
 export 'bed/fake_net.dart';
 export 'bed/fake_tmdb.dart';
+// The song type the music tests hand to the player; the bed is the one way into lib/models.
+export 'package:vyse_tv/models/music/music_track.dart' show MusicTrack;
 
 /// A window to test in.
 class Screen {

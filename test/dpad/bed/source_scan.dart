@@ -78,6 +78,7 @@ const _phases = <(String, int)>[
   ('lib/screens/profile/avatar_picker.dart', 8),
   ('lib/screens/profile/phone_edit_dialog.dart', 8),
   ('lib/screens/profile/recent_playbacks.dart', 8),
+  ('lib/screens/profile/plugin_index_page.dart', 8), // Settings > a plugin repository's list
   ('lib/screens/profile/usenet_', 8), // Settings > Usenet, its tuner and its statistics
   ('lib/screens/profiles/', 8), // Who's watching? (profiles, 2026-12-04)
   ('lib/widgets/trackers/', 8),

@@ -63,7 +63,7 @@ void main() {
   );
 
   testWidgets('a phone: Settings > Appearance has Play videos sideways, on to start with; OK on its switch turns it off and on', (t) async {
-    await openSettings(t, 'Appearance');
+    await openSettings(t, 'Appearance', part: 'Player');
     expect(sidewaysRow(), findsOneWidget, reason: 'under Player, on a phone');
     expect(AppSettings.playSideways.value, isTrue, reason: 'on to start with');
     await Bed.dpadMode(t);
@@ -138,13 +138,14 @@ void main() {
     TvDetectionService.debugReset();
     await t.runAsync(() => TvDetectionService.getInstance(forceTv: true));
     addTearDown(TvDetectionService.debugReset);
-    await openSettings(t, 'Appearance');
+    await openSettings(t, 'Appearance', part: 'Player');
     expect(sidewaysRow(), findsNothing, reason: 'a TV');
+    await Bed.back(t); // close the part, back to the list of parts
     TvDetectionService.debugReset();
     await t.runAsync(() => TvDetectionService.getInstance(forceTv: false));
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     try {
-      await openSettings(t, 'Appearance');
+      await openSettings(t, 'Appearance', part: 'Player');
       expect(sidewaysRow(), findsNothing, reason: 'a computer');
     } finally {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;

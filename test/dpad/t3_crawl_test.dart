@@ -28,7 +28,7 @@ String _kind(String label) => label.replaceAll(RegExp(r" '[^']*'"), '').replaceA
 
 /// Why OK is not pressed on a control, if it is not.
 String? _notPressed(String label) {
-  if (RegExp(r'_RailItem|_RailProfile|_BottomItem').hasMatch(label)) return 'the navbar (each section is crawled by itself)';
+  if (RegExp(r'_RailItem|_RailProfile|_BottomItem|_SlideItem').hasMatch(label)) return 'the navbar (each section is crawled by itself)';
   if (label.contains('WindowBar')) return 'the window’s own buttons';
   if (RegExp(r"'(Play|Resume|Watch|Listen|Read|Start|Continue)\b|PlayKey|ContinueWatching|_Continue|ChannelTile|_MatchCard|_TrackRow|_SongRow|SongTile|TrackTile|_QueueRow|_EpisodeCard|_ChapterRow|_DownloadRow|DownloadCard|_BookCard|AudiobookCard|_Recent|RecentTile|PlayBubble|_Deck|_ResumeCard").hasMatch(label)) {
     return 'starts something playing (its player is walked by its own phase’s tests)';

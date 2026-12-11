@@ -158,7 +158,7 @@ class Walker {
   final Future<void> Function()? settle;
 
   /// Which places count as the navbar (for R3). Left out: any place in a `_RailItem`,
-  /// `_RailProfile` or `_BottomItem`.
+  /// `_RailProfile`, `_BottomItem` or `_SlideItem` (the phone's sliding bar).
   final bool Function(Place place)? isNavbar;
 
   /// Controls on screen that this walk need not reach, with the reason given by the caller.
@@ -351,7 +351,7 @@ class Walker {
     }
 
     // R3: no traps. Work back from the navbar along the recorded moves.
-    bool navbar(Place p) => isNavbar?.call(p) ?? RegExp(r'_RailItem|_RailProfile|_BottomItem').hasMatch(p.label);
+    bool navbar(Place p) => isNavbar?.call(p) ?? RegExp(r'_RailItem|_RailProfile|_BottomItem|_SlideItem').hasMatch(p.label);
     final back = <String, Set<String>>{};
     report.moves.forEach((from, tos) {
       for (final to in tos.values) {

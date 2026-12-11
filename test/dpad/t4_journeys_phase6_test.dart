@@ -146,9 +146,15 @@ void main() {
     await Bed.down(t);
     expect(Bed.focused(), contains('Try again'));
     await Bed.up(t, times: 4);
-    expect(Bed.focused(), contains('Open folder'), reason: 'Up from the list reaches the page’s own button');
-    await Bed.down(t, times: 3);
-    expect(Bed.focused(), contains('_DownloadCard'), reason: 'Down from there keeps to the right-hand column: each row’s Remove button');
+    expect(Bed.focused(), allOf(contains('Open folder'), isNot(contains('_DownloadCard'))), reason: 'Up from the list reaches the page’s own button');
+    // Since 1.0.8 the newest download has its own Open folder in its corner, under the page's:
+    // Down goes there first, then down the rows to the failed one.
+    await Bed.down(t);
+    expect(Bed.focused(), allOf(contains('_DownloadCard'), contains('Open folder')));
+    await Bed.down(t, times: 2);
+    expect(Bed.focused(), contains('Try again'));
+    await Bed.right(t);
+    expect(Bed.focused(), contains('_DownloadCard'), reason: 'Right from Try again is the row’s Remove button');
     expect(Bed.focused(), isNot(contains("'")), reason: 'the third row’s Remove (an icon, so it has no words)');
 
     // remove the failed one: the question opens on the safe answer
