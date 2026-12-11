@@ -358,8 +358,8 @@ void main() {
       await Bed.down(t);
       await Bed.right(t, times: 2);
     }
-    await Bed.right(t, times: 6);
-    await Bed.left(t);
+    // by name, not by count: the dock gained tools in 1.0.8 (Previous episode, ...)
+    await _goToTool(t, 'Settings (S)');
     await Bed.ok(t);
     expect(_panelOpen(t), isTrue);
     final inMenu = await Walker(t, settle: () async {}, isNavbar: (_) => true, ignore: (label) => !label.contains('player_menus.dart')).run(maxPresses: 1500);
@@ -375,7 +375,7 @@ void main() {
   testWidgets('T7: Back hammered, and held, never does two things at once and ends at rest', (t) async {
     await _open(t);
     await Bed.down(t);
-    await Bed.right(t, times: 3);
+    await _goToTool(t, 'Settings (S)');
     await Bed.ok(t);
     expect(_panelOpen(t), isTrue);
     // held: closes the menu, and no more

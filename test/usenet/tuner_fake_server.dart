@@ -151,7 +151,11 @@ class FakeProvider {
 }
 
 class _Conn {
-  _Conn(this.sock, this.number);
+  _Conn(this.sock, this.number) {
+    // A client that hangs up first (a TLS client answered in plain text does) makes the next
+    // write fail later, on the socket's done future, not in say(): the fake doesn't care.
+    sock.done.then<void>((_) {}, onError: (Object _) {});
+  }
   final Socket sock;
   final int number;
   bool silent = false, authed = false, quit = false, gone = false;

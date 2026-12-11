@@ -407,7 +407,9 @@ void main() {
     useDoh();
     EncryptedDns.start(); // every HttpClient made while it is on gets it
     expect(HttpOverrides.current, isNotNull);
-    final c = HttpClient(context: trust);
+    // straight to the test's servers, whatever proxy the machine running the tests has set
+    // (HTTPS_PROXY in a CI runner or a sandbox): the proxy case has its own test below
+    final c = HttpClient(context: trust)..findProxy = (_) => 'DIRECT';
     expect(await get(c, 'https://good.test:${tls.port}/'), 'tls');
     // bad.test is given the same address, but that server's certificate isn't for bad.test
     await expectLater(get(c, 'https://bad.test:${tls.port}/'), throwsA(isA<HandshakeException>()));

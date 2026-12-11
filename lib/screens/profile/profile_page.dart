@@ -531,9 +531,14 @@ class _SideItem extends StatelessWidget {
             ),
             Icon(tab.icon, size: 19, color: fg),
             const SizedBox(width: 12),
-            Text(
-              tab.label,
-              style: TextStyle(fontSize: 14, fontWeight: selected ? FontWeight.w700 : FontWeight.w600, color: hovered && !danger ? VyseColors.text : fg),
+            // a long name (or a large interface size) ends in an ellipsis instead of overflowing the sidebar
+            Flexible(
+              child: Text(
+                tab.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 14, fontWeight: selected ? FontWeight.w700 : FontWeight.w600, color: hovered && !danger ? VyseColors.text : fg),
+              ),
             ),
           ],
         ),

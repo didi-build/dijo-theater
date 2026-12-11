@@ -113,6 +113,12 @@ void main() {
     await openSettings(t, 'Danger Zone');
     await Bed.right(t);
     expect(Bed.focused(), contains('_SmallButton'));
+    // Right lands on the button level with the tab, further down the page since Usenet's
+    // Forget joined it; Reset preferences is the one that always asks
+    for (var i = 0; i < 6 && !Bed.focused().contains("'Reset'"); i++) {
+      await Bed.up(t);
+    }
+    expect(Bed.focused(), contains("_SmallButton in _Row 'Reset'"));
     await Bed.ok(t);
     await Bed.settle(t, rounds: 3);
     expect(_inBox(), isTrue, reason: 'the reset asks first');

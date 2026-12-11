@@ -109,13 +109,10 @@ void main() {
     addTearDown(signOut);
     await phase9Pages['Party']!(t);
     await Bed.dpadMode(t);
-    final requests = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_TabPill' && find.descendant(of: find.byWidget(w), matching: find.textContaining('Requests')).evaluate().isNotEmpty);
-    if (requests.evaluate().isEmpty) {
-      // (the tab is named for what it holds; fall back to the second pill)
-      await Bed.focus(t, find.byWidgetPredicate((w) => w.runtimeType.toString() == '_TabPill').at(1));
-    } else {
-      await Bed.focus(t, requests.first);
-    }
+    // friend requests, both ways, are under Pending (it was Requests before 1.0.8)
+    final requests = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_TabPill' && find.descendant(of: find.byWidget(w), matching: find.textContaining('Pending')).evaluate().isNotEmpty);
+    expect(requests, findsOneWidget, reason: 'the tab with the requests');
+    await Bed.focus(t, requests.first);
     final tab = FocusManager.instance.primaryFocus!;
     await Bed.ok(t);
     await Bed.settle(t, rounds: 3);
