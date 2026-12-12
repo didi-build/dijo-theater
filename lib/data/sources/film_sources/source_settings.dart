@@ -48,3 +48,17 @@ List<FilmSource> filmSourcesFrom(List<String> ids) {
   final byId = {for (final s in filmSources) s.id: s};
   return [for (final id in ids) ?byId[id]];
 }
+
+/// Signs [s] in to its account with [raw] (a token pasted in Settings). When the source takes it,
+/// [s] is switched on and put first. Returns whose the token is; null when it isn't taken
+/// (nothing changes then). Throws when the source can't be reached.
+Future<String?> signInFilmSource(FilmSource s, String raw) async {
+  final who = await s.account!.signIn(raw);
+  if (who == null) return null;
+  setFilmSourceOn(s, true);
+  setFilmSourceOrder([s, for (final x in orderedFilmSources()) if (x != s) x]);
+  return who;
+}
+
+/// The sources that need a sign-in, in the default order.
+List<FilmSource> get filmSourceAccounts => [for (final s in filmSources) if (s.account != null) s];

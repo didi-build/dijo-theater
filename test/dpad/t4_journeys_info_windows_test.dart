@@ -5,8 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vyse_tv/data/sources/film_sources/common.dart';
-import 'package:vyse_tv/data/sources/film_sources/film_sources.dart';
+import 'package:source_kit/source_kit.dart';
 import 'package:vyse_tv/data/sources/film_sources/source_settings.dart';
 import 'package:vyse_tv/screens/player/player_info.dart';
 import 'package:vyse_tv/screens/player/player_menus.dart';

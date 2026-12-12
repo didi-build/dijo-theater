@@ -6,7 +6,8 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:pointycastle/export.dart';
 
-import 'common.dart';
+import 'package:source_kit/source_kit.dart';
+
 
 /// FebBox (febbox.js): films and shows from your own FebBox account. The title is found through
 /// Showbox's app API, whose share link names a FebBox folder; the account's "ui" cookie then

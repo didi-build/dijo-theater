@@ -8,9 +8,8 @@
 // or paused); here it is what the page asks of them.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:source_kit/source_kit.dart';
 import 'package:vyse_tv/data/app_settings.dart';
-import 'package:vyse_tv/data/sources/film_sources/common.dart';
-import 'package:vyse_tv/data/sources/film_sources/film_sources.dart';
 import 'package:vyse_tv/data/sources/film_sources/source_settings.dart';
 import 'package:vyse_tv/screens/player/picture_shape.dart';
 

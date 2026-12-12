@@ -9,12 +9,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:builtin_sources/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vyse_tv/data/anime/anilist.dart';
 import 'package:vyse_tv/data/anime/anime_sources.dart';
 import 'package:vyse_tv/data/net.dart';
 import 'package:vyse_tv/data/playback/stream_proxy.dart';
-import 'package:vyse_tv/data/sources/film_sources/extra_scrapers.dart';
 import 'package:vyse_tv/data/sources/film_sources/film_sources.dart';
 
 const frieren = Anime(id: 154587, idMal: 52991, romaji: 'Sousou no Frieren', english: 'Frieren: Beyond Journey’s End', native: '葬送のフリーレン', format: 'TV', year: 2023);

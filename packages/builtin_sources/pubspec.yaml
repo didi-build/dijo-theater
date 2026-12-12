@@ -1,0 +1,21 @@
+name: builtin_sources
+description: The film and TV sources built into the app (site-specific scrapers), behind source_kit's FilmSource interface.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.1
+  flutter: '>=3.10.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  source_kit:
+    path: ../source_kit
+  http: ^1.6.0
+  crypto: ^3.0.5
+  pointycastle: 4.0.0
+  flutter_secure_storage: ^10.3.4
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

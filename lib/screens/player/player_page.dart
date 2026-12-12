@@ -3116,7 +3116,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       final s = list[i];
       final l = s.links.where((l) => l.state == FilmState.trying).firstOrNull;
       if (s.state == FilmState.trying || l != null) {
-        return 'Trying ${s.isMovy && l != null ? l.name : s.source.name}  ·  ${i + 1} of ${list.length}';
+        return 'Trying ${s.hasServers && l != null ? l.name : s.source.name}  ·  ${i + 1} of ${list.length}';
       }
     }
     return null;
@@ -5919,8 +5919,8 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
             id: s.source.id,
             name: s.source.name,
             note: s.source.note,
-            servers: s.isMovy,
-            state: s.isMovy ? SourceState.ready : shown(s.state),
+            servers: s.hasServers,
+            state: s.hasServers ? SourceState.ready : shown(s.state),
             links: [
               for (final l in s.links)
                 MenuLink(
@@ -5937,7 +5937,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                   onTap: () => _tapLink(l),
                 ),
             ],
-            onOpen: s.isMovy ? null : () => session.scrape(s),
+            onOpen: s.hasServers ? null : () => session.scrape(s),
           ),
       ],
     );

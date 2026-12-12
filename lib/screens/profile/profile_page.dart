@@ -18,8 +18,6 @@ import '../../data/net.dart' show EncryptedDns;
 import '../home/addon_home.dart' show AddonHome;
 import '../home/home_look.dart';
 import '../../data/catalog/unreleased.dart';
-import '../../data/sources/film_sources/febbox.dart' show FebBoxUser;
-import '../../data/sources/film_sources/febbox_account.dart';
 import '../../data/sources/film_sources/film_sources.dart';
 import '../../data/sources/film_sources/source_settings.dart';
 import '../../data/sources/torrents.dart';
@@ -44,6 +42,7 @@ import '../../data/usenet/usenet.dart' show Usenet;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:source_kit/source_kit.dart' show SourceAccount;
 
 import '../../core/accent.dart';
 import '../../core/compat.dart' show reorderTo;
@@ -4540,7 +4539,7 @@ class _SourcesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([AppSettings.sourceOrder, AppSettings.sourcesOff, FebBox.signedIn]),
+    listenable: Listenable.merge([AppSettings.sourceOrder, AppSettings.sourcesOff, for (final s in filmSourceAccounts) s.account!.signedIn]),
     builder: (context, _) {
       final list = orderedFilmSources();
       final firstOn = list.indexWhere(filmSourceOn);
@@ -4552,7 +4551,7 @@ class _SourcesTab extends StatelessWidget {
       }
 
       return Column(children: [
-        const _FebBoxSection(),
+        for (final s in filmSourceAccounts) _SourceAccountSection(source: s),
         _Section(
         title: 'Film and TV sources',
         subtitle: 'When a film or episode starts these are asked from the top down, and the first to answer plays. '
@@ -4590,7 +4589,7 @@ class _SourcesTab extends StatelessWidget {
           ),
           _Row(
             title: 'Default order',
-            subtitle: 'Movy first and every source on',
+            subtitle: 'The original order, every source on',
             trailing: _SmallButton(
               label: 'Reset',
               icon: Icons.restart_alt_rounded,
@@ -4607,58 +4606,62 @@ class _SourcesTab extends StatelessWidget {
   );
 }
 
-/// Settings → Sources → FebBox, above the list: your FebBox account's "ui" token. FebBox checks
-/// it; a valid account's token is kept in the keychain, and the FebBox source is switched on
-/// and put first in the list below.
-class _FebBoxSection extends StatefulWidget {
-  const _FebBoxSection();
+/// Settings → Sources, above the list: the token of a source that needs an account (FebBox's
+/// "ui" token). The source checks it; a valid account's token is kept in the keychain, and the
+/// source is switched on and put first in the list below.
+class _SourceAccountSection extends StatefulWidget {
+  const _SourceAccountSection({required this.source});
+  final FilmSource source;
 
   @override
-  State<_FebBoxSection> createState() => _FebBoxSectionState();
+  State<_SourceAccountSection> createState() => _SourceAccountSectionState();
 }
 
-class _FebBoxSectionState extends State<_FebBoxSection> {
-  bool _stale = false; // FebBox no longer takes the saved token
+class _SourceAccountSectionState extends State<_SourceAccountSection> {
+  bool _stale = false; // the source no longer takes the saved token
+
+  SourceAccount get _account => widget.source.account!;
+  String get _name => widget.source.name;
 
   @override
   void initState() {
     super.initState();
-    if (FebBox.signedIn.value && FebBox.user.value == null) _look();
+    if (_account.signedIn.value && _account.user.value == null) _look();
   }
 
-  /// Whose the saved token is, for the row. (FebBox not reached: the row says a token is
+  /// Whose the saved token is, for the row. (The source not reached: the row says a token is
   /// saved, and no more.)
   Future<void> _look() async {
     try {
-      final u = await FebBox.check();
+      final u = await _account.check();
       if (mounted) setState(() => _stale = u == null);
     } catch (_) {}
   }
 
   Future<void> _ask() async {
-    final u = await showDialog<FebBoxUser>(context: context, builder: (_) => const _FebBoxTokenDialog());
+    final u = await showDialog<String>(context: context, builder: (_) => _SourceTokenDialog(source: widget.source));
     if (u == null || !mounted) return;
     setState(() => _stale = false);
-    showToast(context, const Text('FebBox is on and asked first', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)), icon: Icons.check_circle_rounded);
+    showToast(context, Text('$_name is on and asked first', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)), icon: Icons.check_circle_rounded);
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([FebBox.signedIn, FebBox.user]),
+    listenable: Listenable.merge([_account.signedIn, _account.user]),
     builder: (context, _) {
-      final on = FebBox.signedIn.value;
-      final u = FebBox.user.value;
+      final on = _account.signedIn.value;
+      final u = _account.user.value;
       return _Section(
-        title: 'FebBox',
-        subtitle: "Films and shows from your own FebBox account. Its token stays in this device's keychain and never goes to your VyseTV account.",
+        title: _name,
+        subtitle: _account.about,
         children: [
           _Row(
-            title: !on ? 'FebBox UI token' : (_stale ? 'Token not accepted' : (u == null ? 'Token saved' : 'Signed in')),
+            title: !on ? _account.tokenName : (_stale ? 'Token not accepted' : (u == null ? 'Token saved' : 'Signed in')),
             subtitle: !on
-                ? 'Add it, and FebBox is switched on and asked first'
+                ? 'Add it, and $_name is switched on and asked first'
                 : _stale
-                ? 'FebBox no longer takes the saved token. Add a new one'
-                : (u?.describe ?? 'FebBox is asked with it'),
+                ? '$_name no longer takes the saved token. Add a new one'
+                : (u ?? '$_name is asked with it'),
             trailing: on ? null : _SmallButton(label: 'Add token', icon: Icons.key_rounded, primary: true, onTap: _ask),
             below: !on
                 ? null
@@ -4673,7 +4676,7 @@ class _FebBoxSectionState extends State<_FebBoxSection> {
                         danger: true,
                         onTap: () {
                           setState(() => _stale = false);
-                          FebBox.signOut();
+                          _account.signOut();
                         },
                       ),
                     ],
@@ -4685,16 +4688,20 @@ class _FebBoxSectionState extends State<_FebBoxSection> {
   );
 }
 
-/// The box the FebBox token is pasted into. "Check and save" asks FebBox whose it is: a token
-/// FebBox doesn't take stays in the box with the reason under it, and nothing is saved.
-class _FebBoxTokenDialog extends StatefulWidget {
-  const _FebBoxTokenDialog();
+/// The box a source's token is pasted into. "Check and save" asks the source whose it is: a
+/// token it doesn't take stays in the box with the reason under it, and nothing is saved.
+class _SourceTokenDialog extends StatefulWidget {
+  const _SourceTokenDialog({required this.source});
+  final FilmSource source;
 
   @override
-  State<_FebBoxTokenDialog> createState() => _FebBoxTokenDialogState();
+  State<_SourceTokenDialog> createState() => _SourceTokenDialogState();
 }
 
-class _FebBoxTokenDialogState extends State<_FebBoxTokenDialog> {
+class _SourceTokenDialogState extends State<_SourceTokenDialog> {
+  SourceAccount get _account => widget.source.account!;
+  String get _name => widget.source.name;
+
   final _token = TextEditingController();
   bool _busy = false;
   String? _error;
@@ -4712,12 +4719,12 @@ class _FebBoxTokenDialogState extends State<_FebBoxTokenDialog> {
       _busy = true;
       _error = null;
     });
-    FebBoxUser? u;
-    var problem = "FebBox didn't accept that token. Check you copied all of it";
+    String? u;
+    var problem = "$_name didn't accept that token. Check you copied all of it";
     try {
-      u = await FebBox.signIn(text);
+      u = await signInFilmSource(widget.source, text);
     } catch (_) {
-      problem = "Couldn't reach FebBox. Try again in a moment";
+      problem = "Couldn't reach $_name. Try again in a moment";
     }
     if (!mounted) return;
     if (u != null) return Navigator.pop(context, u);
@@ -4731,7 +4738,7 @@ class _FebBoxTokenDialogState extends State<_FebBoxTokenDialog> {
   Widget build(BuildContext context) => AlertDialog(
     backgroundColor: VyseColors.surface,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    title: const Text('FebBox UI token', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+    title: Text(_account.tokenName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
     content: SizedBox(
       width: 420,
       child: Column(
@@ -4739,7 +4746,7 @@ class _FebBoxTokenDialogState extends State<_FebBoxTokenDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Sign in at febbox.com in a browser, then copy the value of its "ui" cookie and paste it here.',
+            _account.howToGet,
             style: TextStyle(color: VyseColors.textDim, height: 1.35),
           ),
           const SizedBox(height: 16),
@@ -4754,7 +4761,7 @@ class _FebBoxTokenDialogState extends State<_FebBoxTokenDialog> {
             cursorColor: VyseColors.accent,
             style: const TextStyle(fontSize: 14),
             decoration: InputDecoration(
-              hintText: 'Paste your FebBox UI token',
+              hintText: 'Paste your ${_account.tokenName}',
               hintStyle: TextStyle(color: VyseColors.textFaint, fontSize: 14),
               errorText: _error,
               errorMaxLines: 3,
@@ -4794,7 +4801,7 @@ class _SourceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = source;
     final on = filmSourceOn(s);
-    final ready = filmSourceReady(s); // (FebBox: only with its token on this device)
+    final ready = filmSourceReady(s); // (a source with an account: only with its token on this device)
     final phone = Layout.isPhone(context);
     final handle = ReorderableDragStartListener(
       index: index,

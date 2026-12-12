@@ -1,0 +1,16 @@
+name: source_kit
+description: The contract between the app and a film/TV source provider. The app implements SourceHost; providers describe their sources as FilmSource values.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.1
+  flutter: '>=3.10.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.6.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

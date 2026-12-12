@@ -3,10 +3,9 @@
 // still shows no volume of its own (the remote sets it), and nothing there goes past 100%.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:source_kit/source_kit.dart';
 import 'package:vyse_tv/core/platform/platform_detector.dart';
 import 'package:vyse_tv/core/theme.dart';
-import 'package:vyse_tv/data/sources/film_sources/common.dart';
-import 'package:vyse_tv/data/sources/film_sources/film_sources.dart';
 import 'package:vyse_tv/data/sources/film_sources/source_settings.dart';
 import 'package:vyse_tv/screens/party/party_live_player.dart';
 import 'package:vyse_tv/screens/player/player_page.dart';

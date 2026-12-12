@@ -97,6 +97,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.2"
+  builtin_sources:
+    dependency: "direct main"
+    description:
+      path: "packages/builtin_sources"
+      relative: true
+    source: path
+    version: "0.1.0"
   cached_network_image:
     dependency: "direct main"
     description:
@@ -1065,6 +1072,13 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  source_kit:
+    dependency: "direct main"
+    description:
+      path: "packages/source_kit"
+      relative: true
+    source: path
+    version: "0.1.0"
   source_span:
     dependency: transitive
     description:

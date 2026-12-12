@@ -31,7 +31,7 @@ import '../../../core/platform/platform_detector.dart' show PlatformDetector;
 import '../../../core/platform/webos.dart';
 import '../../../core/platform/tizen_tv.dart';
 import '../../net.dart';
-import '../film_sources/common.dart';
+import 'package:source_kit/source_kit.dart';
 import 'web_crypto.dart';
 
 const _maxPlugins = 100;

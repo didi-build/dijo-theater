@@ -26,9 +26,13 @@ import 'data/usenet/usenet.dart';
 import 'data/sources/torrents.dart' show Torrents;
 import 'data/music/music_library.dart' show MusicLibrary;
 import 'data/sources/debrid/debrid.dart' show Debrid;
-import 'data/sources/film_sources/febbox_account.dart' show FebBox;
+import 'data/sources/film_sources/film_sources.dart' show registerFilmSources;
+import 'data/sources/film_sources/source_host.dart';
+import 'data/sources/film_sources/source_settings.dart' show filmSourceAccounts;
 import 'data/playback/watch_progress.dart';
 import 'data/trackers/tracker_hub.dart';
+import 'package:builtin_sources/builtin_sources.dart';
+import 'package:source_kit/source_kit.dart' show installSourceHost;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -104,6 +108,10 @@ Future<void> main() async {
   // from here on (package:http, images, WebSockets, the relays) looks names up with it
   // (data/net.dart). Before anything else goes online, so the long-lived clients get it too.
   EncryptedDns.start();
+  // The film and TV sources (Settings → Sources): the app runs them through source_kit; this is
+  // the one place that names the package they come from.
+  installSourceHost(const AppSourceHost());
+  registerFilmSources(builtinSources);
   // On a TV the interface is drawn the lean way (fewer frames, less paint), unless Settings says not
   Lean.decide();
   await Torrents.initialize(); // iPhone and iPad: is the engine in this build (instant elsewhere)
@@ -112,7 +120,7 @@ Future<void> main() async {
   Badges.start();
   // Read together: each of these reads only its own saved data and the settings above, never
   // what another of them reads, and the first frame waits for all of them. One after another,
-  // every keychain read (Debrid's five, FebBox's, the TMDB key's, Usenet's) was a trip to the
+  // every keychain read (Debrid's five, the source accounts', the TMDB key's, Usenet's) was a trip to the
   // Android side and back before the next was even asked for; now they are all asked at once
   // (the keychain still answers them in turn) while the rest is read in the meantime.
   await Future.wait([
@@ -121,7 +129,8 @@ Future<void> main() async {
     MyList.initialize(),
     MusicLibrary.initialize(),
     Debrid.initialize(),
-    FebBox.initialize(), // (its token, from the keychain: the FebBox source is asked with one)
+    // the source accounts' tokens, from the keychain (FebBox): a source with one is asked
+    for (final s in filmSourceAccounts) s.account!.initialize(),
     TmdbKey.initialize(), // (your own TMDB key, from the keychain: TMDB is asked with it)
     // Usenet: your providers and indexers (keychain), what releases did; no engine unless kept warm
     Usenet.initialize(),

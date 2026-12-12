@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:source_kit/source_kit.dart' show SubtitleTrack;
 
 import '../app_settings.dart';
 import 'codepages.dart';
@@ -9,39 +10,9 @@ import '../net.dart';
 import '../catalog/tmdb.dart';
 import '../catalog/tmdb_key.dart';
 
+export 'package:source_kit/source_kit.dart' show SubtitleTrack;
+
 const _ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-
-class SubtitleTrack {
-  const SubtitleTrack({
-    required this.id,
-    required this.provider,
-    required this.lang,
-    required this.language,
-    required this.release,
-    required this.url,
-    this.format = 'srt',
-    this.translated = false,
-    this.headers = const {},
-  });
-  final String id;
-  final String provider;
-  final String lang;
-  final String language;
-
-  /// The file's release name, when the provider gives one.
-  final String release;
-  final String url;
-  final String format;
-
-  /// Machine translated on demand (SubtitleCat), not a real file in this language.
-  final bool translated;
-
-  /// What the file's host wants asked with it (a Cinejoy server's captions: its Referer and
-  /// Origin; without them they answer 404). Empty for most.
-  final Map<String, String> headers;
-
-  bool get hearingImpaired => RegExp(r'\b(sdh|hi|cc|hearing)\b', caseSensitive: false).hasMatch(release);
-}
 
 /// The subtitle language picked in Settings, as a code ("en", "es"…).
 String preferredLang() => exactLanguage(AppSettings.subtitleLanguage.value) ?? 'en';

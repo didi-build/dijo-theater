@@ -9,13 +9,13 @@
 // Made-up hosts on this machine stand in for the real ones.
 import 'dart:io';
 
+import 'package:builtin_sources/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:source_kit/source_kit.dart';
 import 'package:vyse_tv/data/playback/playback_failure.dart';
 import 'package:vyse_tv/data/playback/playback_report.dart';
 import 'package:vyse_tv/data/playback/player_engine.dart';
-import 'package:vyse_tv/data/sources/film_sources/common.dart';
 import 'package:vyse_tv/data/sources/film_sources/film_sources.dart';
-import 'package:vyse_tv/data/sources/film_sources/scrapers.dart';
 import 'package:vyse_tv/data/subtitles/subtitles.dart';
 
 void main() {

@@ -8,7 +8,7 @@ import '../../core/platform/tizen_tv.dart';
 import '../anime/anilist.dart';
 import '../app_settings.dart';
 import 'badges.dart';
-import 'film_sources/common.dart' show getTmdbMetadata, fetchText, HttpError;
+import 'package:source_kit/source_kit.dart' show getTmdbMetadata, fetchText, HttpError;
 import 'knaben.dart';
 import '../usenet/usenet_engine.dart' show UsenetEngine;
 import '../usenet/usenet_play.dart' show UsenetFallback;

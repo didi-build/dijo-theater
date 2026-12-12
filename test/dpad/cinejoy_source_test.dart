@@ -6,12 +6,12 @@
 // Polaris's video out of its PNG pictures is in cinejoy_relay_test.dart.
 import 'dart:convert';
 
+import 'package:builtin_sources/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:source_kit/source_kit.dart';
 import 'package:vyse_tv/data/app_settings.dart';
-import 'package:vyse_tv/data/sources/film_sources/common.dart';
 import 'package:vyse_tv/data/sources/film_sources/film_sources.dart';
-import 'package:vyse_tv/data/sources/film_sources/scrapers.dart';
 import 'package:vyse_tv/data/sources/film_sources/source_settings.dart';
 
 import 'bed/phase8_pages.dart';

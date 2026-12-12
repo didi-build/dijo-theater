@@ -7,12 +7,11 @@
 // account (a token, the sizes of a file, the film playing): not run, there was none here.
 import 'dart:convert';
 
+import 'package:builtin_sources/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:source_kit/source_kit.dart';
 import 'package:vyse_tv/data/app_settings.dart';
-import 'package:vyse_tv/data/sources/film_sources/common.dart';
-import 'package:vyse_tv/data/sources/film_sources/febbox.dart';
-import 'package:vyse_tv/data/sources/film_sources/febbox_account.dart';
 import 'package:vyse_tv/data/sources/film_sources/film_sources.dart';
 import 'package:vyse_tv/data/sources/film_sources/source_settings.dart';
 
@@ -28,6 +27,8 @@ const _form =
     'data=eyJhcHBfa2V5IjoiNjQwNWMyZTYwNDVmNjU5YjdmZGNkOTU3ZmU1MmZlOWEiLCJ2ZXJpZnkiOiIwODVjODNhODBjYjhhZGY1M2ZkYTA1NWQwMmQ0NzNjZSIsImVuY3J5cHRfZGF0YSI6Im1kZVBLdi9ER2hNeVZCejlIVUpwS0ZXZjVlR3RUQnRjK1Nrc2lORkdBazNEdkNla2U3b1l2djdjcFZOeHpnMUVKMC9HTzBKejRYOXdwVGdNcElHMzhMSkhGTnk0WlcxUmNYbUJkQWY4N1p2NUNLM0gwSkJFb1hTVXZqU1M4Rkp2Ukc5TTY1V1IveGo3ODNsZkd5bzhXbTNlUHVmcXhDTTJFYXRhNjVCSXphY05mbklJbEJUMVUzdzIvZTVJYWFUaStEM240eE9VWXhjPSJ9&appid=27&platform=android&version=129&medium=Website';
 
 const _good = 'good-token'; // the one token the made-up FebBox takes
+
+FilmSource get _febbox => filmSources.firstWhere((s) => s.id == 'febbox');
 
 String _sizes(int fid) => '''
 <div class="quality_list">
@@ -125,7 +126,7 @@ void main() {
   });
   tearDown(() async {
     Bed.http.route = route;
-    await FebBox.signOut();
+    await _febbox.account!.signOut();
     AppSettings.sourceOrder.set('');
     AppSettings.sourcesOff.set('');
   });
@@ -188,7 +189,7 @@ void main() {
     expect(await febbox(const FilmQuery(tmdbId: 693134, isTv: false)), isEmpty);
     expect(Bed.http.seen.where((s) => s.contains('shegu') || s.contains('febbox')), isEmpty);
     expect(filmSources.last.id, 'febbox', reason: 'last in the default order: Movy stays first for everyone without an account');
-    expect((filmSourceReady(FebBox.source), filmSourceOn(FebBox.source)), (false, false), reason: 'off, though nobody switched it off');
+    expect((filmSourceReady(_febbox), filmSourceOn(_febbox)), (false, false), reason: 'off, though nobody switched it off');
     expect(activeFilmSources().any((s) => s.id == 'febbox'), isFalse);
     expect(activeFilmSources().first.id, 'movy');
   });
@@ -199,25 +200,25 @@ void main() {
     AppSettings.sourcesOff.set('febbox,vidup');
     final before = [for (final s in orderedFilmSources()) s.id];
 
-    expect(await FebBox.signIn('not-a-token'), isNull);
-    expect((febboxToken, FebBox.signedIn.value, FebBox.user.value), (null, false, null));
+    expect(await signInFilmSource(_febbox, 'not-a-token'), isNull);
+    expect((febboxToken, _febbox.account!.signedIn.value, _febbox.account!.user.value), (null, false, null));
     expect([for (final s in orderedFilmSources()) s.id], before);
     expect(AppSettings.sourcesOff.value, 'febbox,vidup');
 
     down = true;
-    await expectLater(FebBox.signIn(_good), throwsA(anything), reason: 'FebBox not answering is not "a wrong token"');
-    expect(FebBox.signedIn.value, isFalse);
+    await expectLater(signInFilmSource(_febbox, _good), throwsA(anything), reason: 'FebBox not answering is not "a wrong token"');
+    expect(_febbox.account!.signedIn.value, isFalse);
     down = false;
 
-    final user = await FebBox.signIn('  ui=$_good;  '); // (pasted as the browser shows the cookie)
-    expect(user?.describe, 'ayla · VIP · 80 GB of 100 GB left');
-    expect((febboxToken, FebBox.signedIn.value, FebBox.user.value?.name), (_good, true, 'ayla'));
+    final user = await signInFilmSource(_febbox, '  ui=$_good;  '); // (pasted as the browser shows the cookie)
+    expect(user, 'ayla · VIP · 80 GB of 100 GB left');
+    expect((febboxToken, _febbox.account!.signedIn.value, _febbox.account!.user.value), (_good, true, 'ayla · VIP · 80 GB of 100 GB left'));
     expect([for (final s in orderedFilmSources()) s.id], ['febbox', ...before.where((id) => id != 'febbox')], reason: 'pulled to the top; the rest as they were');
     expect(AppSettings.sourcesOff.value, 'vidup', reason: 'FebBox on; what else was off stays off');
     expect([for (final s in activeFilmSources().take(3)) s.id], ['febbox', 'cno', 'movy']);
 
-    await FebBox.signOut();
-    expect((febboxToken, FebBox.signedIn.value), (null, false));
+    await _febbox.account!.signOut();
+    expect((febboxToken, _febbox.account!.signedIn.value), (null, false));
     expect(orderedFilmSources().first.id, 'febbox', reason: 'it stays where it is in the list');
     expect(activeFilmSources().first.id, 'cno', reason: 'and is skipped');
   });
@@ -249,7 +250,7 @@ void main() {
     await t.tap(find.text('Check and save'));
     await Bed.settle(t, rounds: 4);
     expect(find.textContaining("FebBox didn't accept that token"), findsOneWidget);
-    expect(FebBox.signedIn.value, isFalse);
+    expect(_febbox.account!.signedIn.value, isFalse);
 
     await t.enterText(find.byType(TextField).last, _good);
     await t.testTextInput.receiveAction(TextInputAction.done); // (Enter, or the keyboard's Done)
@@ -267,7 +268,7 @@ void main() {
     await t.ensureVisible(find.text('Remove'));
     await t.tap(find.text('Remove'));
     await Bed.settle(t, rounds: 4);
-    expect(FebBox.signedIn.value, isFalse);
+    expect(_febbox.account!.signedIn.value, isFalse);
     expect(find.text('Add token'), findsOneWidget);
     expect(find.text('Needs its token'), findsOneWidget);
   }, variant: OnScreens([Screens.laptop, Screens.tv]));

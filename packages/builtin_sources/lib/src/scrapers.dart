@@ -8,19 +8,17 @@ import 'package:crypto/crypto.dart' as crypto;
 import 'package:http/http.dart' as http;
 import 'package:pointycastle/export.dart' as pc;
 
-import '../../net.dart';
-import '../../playback/stream_proxy.dart' show qualityLabel;
-import '../../subtitles/subtitles.dart' show SubtitleTrack, streamSubtitle;
-import 'common.dart';
+import 'package:source_kit/source_kit.dart';
+
 import 'extra_scrapers.dart';
 import 'febbox.dart';
-import 'film_sources.dart' show FilmSource;
+import 'febbox_account.dart' show FebBoxAccount;
+import 'sdk.dart';
+
 /// The film and TV scrapers ported from the Vyla SDK (`src/sources/*.js`) that passed VyseTV's
 /// checks: each found a stream for a real title, played it through the relay (or straight, for
 /// files) and kept playing after a seek far into it. Each keeps its JS logic: requests, headers,
-/// decoding and extraction. Which failed, and why, is in SOURCES_REPORT.md at the project root.
-
-typedef Scraper = Future<List<FoundStream>> Function(FilmQuery q);
+/// decoding and extraction.
 
 /// Every ported source that passed, in the default order (after Movy), each under the
 /// site's own name. The first five are the user's own order: Cinejoy (right under Movy), CNO,
@@ -81,7 +79,7 @@ const portedSources = [
   FilmSource(id: 'insertunit', name: 'InsertUnit', note: 'Films and shows, Russian audio', scraper: insertunit),
   // (not from the SDK: it plays from your own FebBox account, and is only asked once its token
   // is on this device; Settings then switches it on and puts it first)
-  FilmSource(id: 'febbox', name: 'FebBox', note: 'Films and shows from your own FebBox account, up to 4K', scraper: febbox, ready: febboxReady), // febbox.js
+  FilmSource(id: 'febbox', name: 'FebBox', note: 'Films and shows from your own FebBox account, up to 4K', scraper: febbox, ready: febboxReady, account: FebBoxAccount()), // febbox.js
 ];
 
 /// vidlink.js — token from enc-dec.app, streams from vidlink.pro

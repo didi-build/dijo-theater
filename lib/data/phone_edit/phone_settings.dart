@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter/foundation.dart';
+import 'package:source_kit/source_kit.dart' show SourceAccount;
 
 import '../../core/interface_scale.dart' show InterfaceScale;
 import '../../core/platform/tizen_tv.dart';
@@ -19,7 +20,6 @@ import '../playback/intro_db.dart' show SegmentKind;
 import '../playback/player_engine.dart';
 import '../sources/addons.dart';
 import '../sources/debrid/debrid.dart';
-import '../sources/film_sources/febbox_account.dart';
 import '../sources/film_sources/film_sources.dart' show FilmSource;
 import '../sources/film_sources/source_settings.dart';
 import '../sources/torrents.dart';
@@ -378,32 +378,36 @@ class _DebridKey extends PhoneItem {
   }
 }
 
-/// The FebBox token, pasted on the phone: checked with FebBox, then kept in the TV's keychain
-/// like one typed on the TV (and FebBox is switched on and asked first). It never comes back to
-/// the phone.
-class _FebBoxToken extends PhoneItem {
-  _FebBoxToken() : super('febbox.token', 'FebBox UI token', "For films and shows from your own FebBox account. Kept in this TV's keychain; it never goes to your VyseTV account.");
+/// A source's account token (FebBox's), pasted on the phone: checked with the source, then
+/// kept in the TV's keychain like one typed on the TV (and the source is switched on and asked
+/// first). It never comes back to the phone.
+class _SourceToken extends PhoneItem {
+  _SourceToken(this.source)
+    : super('${source.id}.token', source.account!.tokenName, "${source.note}. Kept in this TV's keychain; it never goes to your VyseTV account.");
+  final FilmSource source;
+  SourceAccount get _account => source.account!;
   @override
   String get kind => 'secret';
   @override
   Map<String, Object?> get fields => {
-    'value': FebBox.signedIn.value ? 'saved' : '',
-    'placeholder': 'Paste your FebBox UI token',
+    'value': _account.signedIn.value ? 'saved' : '',
+    'placeholder': 'Paste your ${_account.tokenName}',
     'button': 'Save',
   };
 
   @override
-  List<Listenable> get watched => [FebBox.signedIn];
+  List<Listenable> get watched => [_account.signedIn];
   @override
   Future<PhoneTook?> take(Map<String, Object?> change) async {
     final token = change['v'];
     if (token is! String || token.trim().isEmpty || token.length > 2000) return null;
+    final name = source.name;
     try {
-      final u = await FebBox.signIn(token);
-      if (u == null) return const PhoneTook(null, PhoneNote("FebBox didn't accept that token. Check you copied all of it.", bad: true));
-      return PhoneTook('FebBox is on and asked first', PhoneNote('Signed in to FebBox (${u.describe}). It is on and asked first.'));
+      final u = await signInFilmSource(source, token);
+      if (u == null) return PhoneTook(null, PhoneNote("$name didn't accept that token. Check you copied all of it.", bad: true));
+      return PhoneTook('$name is on and asked first', PhoneNote('Signed in to $name ($u). It is on and asked first.'));
     } catch (_) {
-      return const PhoneTook(null, PhoneNote("Couldn't reach FebBox. Try again in a moment.", bad: true));
+      return PhoneTook(null, PhoneNote("Couldn't reach $name. Try again in a moment.", bad: true));
     }
   }
 }
@@ -1165,7 +1169,7 @@ List<PhoneSection> phoneSections({required List<SubtitleFontChoice> fonts}) {
       ),
     ]),
     PhoneSection('sources', 'Sources', 'Where films and shows play from, and in what order.', [
-      _FebBoxToken(),
+      for (final s in filmSourceAccounts) _SourceToken(s),
       _Order<FilmSource>(
         'sources',
         'Film and TV sources',
@@ -1180,7 +1184,7 @@ List<PhoneSection> phoneSections({required List<SubtitleFontChoice> fonts}) {
           AppSettings.sourceOrder.set('');
           AppSettings.sourcesOff.set('');
         },
-        watched: [AppSettings.sourceOrder, AppSettings.sourcesOff, FebBox.signedIn],
+        watched: [AppSettings.sourceOrder, AppSettings.sourcesOff, for (final s in filmSourceAccounts) s.account!.signedIn],
       ),
     ]),
     PhoneSection('addons', 'Addons', 'Stremio addons for sources and subtitles.', [_TmdbKey(), _Addons()]),

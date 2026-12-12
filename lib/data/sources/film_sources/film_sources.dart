@@ -2,63 +2,40 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:source_kit/source_kit.dart';
 
 import '../../net.dart';
-import '../sources.dart';
 import '../../playback/stream_proxy.dart';
-import 'common.dart';
-import 'scrapers.dart';
 
-/// Where films and shows play from (Settings → Sources): Movy, and the sources ported from the
-/// Vyla SDK that passed VyseTV's checks (a real title found, played through the relay, and a
-/// seek far into it). They're asked in the order Settings gives; the first to answer plays.
-///
-/// Each goes by the site's own name.
-class FilmSource {
-  const FilmSource({required this.id, required this.name, required this.note, this.scraper, this.filmsOnly = false, this.showsOnly = false, this.ready});
+export 'package:source_kit/source_kit.dart' show FilmSource;
 
-  /// Stable key, kept in the saved order ('movy', or the SDK's key for the source).
-  final String id;
-  final String name;
+/// Where films and shows play from (Settings → Sources). The sources themselves come from a
+/// provider package (source_kit's [FilmSource]): this file runs them. It asks them in the order
+/// Settings gives, checks each link really plays, and the first that does plays.
 
-  /// One line about it for Settings.
-  final String note;
+/// Every source, in the default order: those registered as the app starts.
+List<FilmSource> get filmSources => _registered;
+List<FilmSource> _registered = const [];
 
-  /// Null for Movy, which has servers of its own.
-  final Scraper? scraper;
-
-  /// Only asked for films: it has nothing for episodes, or failed the checks with them.
-  final bool filmsOnly;
-
-  /// Only asked for episodes, the same way round.
-  final bool showsOnly;
-
-  /// Whether it can be asked at all. Null: always. FebBox: once your account's token is on
-  /// this device; until then it counts as off, whatever its switch says.
-  final bool Function()? ready;
-}
-
-const movySource = FilmSource(id: 'movy', name: 'Movy', note: '17 servers, some in other languages');
-
-/// Every source, in the default order: Movy first.
-final List<FilmSource> filmSources = [movySource, ...portedSources];
+/// Called once, as the app starts, with the sources it was built with.
+void registerFilmSources(List<FilmSource> sources) => _registered = List.unmodifiable(sources);
 
 enum FilmState { untried, trying, ready, dead }
 
-/// One way to play the title: one of Movy's servers (asked when it's tried), or one of the
-/// streams a ported source found.
+/// One way to play the title: one of a server source's servers (asked when it's tried), or one
+/// of the streams a scraper found.
 class FilmLink {
   // ignore: prefer_initializing_formals
-  FilmLink._(this.source, this.name, {this.audio, MovyServer? movy, FoundStream? found}) : _movy = movy, _found = found;
+  FilmLink._(this.source, this.name, {this.audio, SourceServer? server, FoundStream? found}) : _server = server, _found = found;
   final FilmSource source;
 
-  /// Movy: the server ('Miami'). The others: 'Link 2'.
+  /// A server source: the server ('Miami'). The others: 'Link 2'.
   final String name;
 
-  /// The language of its sound, when the server or source says: a Movy server dubbed into it,
-  /// or another source's link in it ('Hindi', 'English sub').
+  /// The language of its sound, when the server or source says: a server dubbed into it, or a
+  /// scraper's link in it ('Hindi', 'English sub').
   final String? audio;
-  final MovyServer? _movy;
+  final SourceServer? _server;
   final FoundStream? _found;
 
   FilmState state = FilmState.untried;
@@ -66,8 +43,9 @@ class FilmLink {
   /// What plays, once it answered.
   StreamSource? stream;
 
-  /// What a party shares: Movy's server, or the source (its links differ from device to device).
-  String get partyKey => _movy != null ? 'movy/${_movy.key}' : source.id;
+  /// What a party shares: the server ('movy/miami'), or the source (a scraper's links differ
+  /// from device to device).
+  String get partyKey => _server != null ? '${source.id}/${_server.key}' : source.id;
 
   /// '4K', '1080p'… when it's known; empty when the stream decides.
   String get quality => switch (stream?.quality) {
@@ -91,30 +69,31 @@ class FilmSourceState {
   FilmSourceState._(this.source);
   final FilmSource source;
 
-  /// Its own lookup. Movy's servers are known from the start, so it's ready at once.
+  /// Its own lookup. A server source's servers are known from the start, so it's ready at once.
   FilmState state = FilmState.untried;
   List<FilmLink> links = const [];
 
-  bool get isMovy => source.scraper == null;
+  bool get hasServers => source.hasServers;
 }
 
-/// One title's lookups, source by source. Movy's details and seed are fetched once and shared.
+/// One title's lookups, source by source. A server source's lookup (its details of the title)
+/// is made once and shared by its servers.
 class FilmSession {
   FilmSession({required int tmdbId, required bool isTv, int? season, int? episode, required List<FilmSource> order, this.onChange, this.dash = true})
-    : movy = MovySession(tmdbId: tmdbId, isTv: isTv, season: season, episode: episode),
-      _query = FilmQuery(tmdbId: tmdbId, isTv: isTv, season: isTv ? (season ?? 1) : null, episode: isTv ? (episode ?? 1) : null),
+    : _query = FilmQuery(tmdbId: tmdbId, isTv: isTv, season: isTv ? (season ?? 1) : null, episode: isTv ? (episode ?? 1) : null),
       sources = [
         for (final s in order)
           if (!(isTv && s.filmsOnly) && !(!isTv && s.showsOnly)) FilmSourceState._(s),
       ] {
-    for (final s in sources.where((s) => s.isMovy)) {
-      s.links = [for (final m in movyServers) FilmLink._(s.source, m.name, audio: m.audio, movy: m)];
+    for (final s in sources.where((s) => s.hasServers)) {
+      _lookups[s.source] = s.source.lookup!(_query);
+      s.links = [for (final m in s.source.servers) FilmLink._(s.source, m.name, audio: m.audio, server: m)];
       s.state = FilmState.ready;
     }
   }
 
-  final MovySession movy;
   final FilmQuery _query;
+  final _lookups = <FilmSource, ServerLookup>{};
 
   /// In the order they're asked: yours, or the party host's.
   final List<FilmSourceState> sources;
@@ -131,7 +110,11 @@ class FilmSession {
 
   Iterable<FilmLink> get links => sources.expand((s) => s.links);
 
-  void warmUp() => movy.warmUp();
+  void warmUp() {
+    for (final l in _lookups.values) {
+      l.warmUp();
+    }
+  }
 
   /// Looks up what [s] has: once, or again after it found nothing.
   Future<void> scrape(FilmSourceState s) {
@@ -154,7 +137,7 @@ class FilmSession {
     }();
   }
 
-  /// Gets [l] ready to play: asks Movy's server, or checks the stream really serves video
+  /// Gets [l] ready to play: asks its server, or checks the stream really serves video
   /// (its playlist and first piece, or a file's first bytes). Null when it doesn't.
   Future<StreamSource?> open(FilmLink l) {
     if (l.stream != null) return Future.value(l.stream);
@@ -163,9 +146,9 @@ class FilmSession {
       _changed();
       StreamSource? got;
       try {
-        final m = l._movy, f = l._found;
+        final m = l._server, f = l._found;
         if (m != null) {
-          got = await movy.fetch(m);
+          got = await _lookups[l.source]!.fetch(m);
         } else if (f != null) {
           final h = _withAgent(f.headers);
           if (f.type == 'dash' && !dash) {
@@ -201,8 +184,8 @@ class FilmSession {
   /// The first link that plays, one source at a time in order: a source is only looked up when
   /// it's reached, and at most three of its links are tried. Stops at the first that answers.
   /// [first] (a party host's [FilmLink.partyKey]) is tried before the rest; [after] carries on
-  /// from a link that didn't work out. Movy's dubbed servers wait until they're picked; another
-  /// source's links are tried in its own order, whatever language each says it's in.
+  /// from a link that didn't work out. A server source's dubbed servers wait until they're
+  /// picked; a scraper's links are tried in its own order, whatever language each says it's in.
   Future<FilmLink?> firstHit({String? first, FilmLink? after, required bool Function() stop}) async {
     if (first != null && after == null) {
       final hit = await _tryKey(first, stop);
@@ -220,8 +203,8 @@ class FilmSession {
           started = l == after;
           continue;
         }
-        if ((s.isMovy && l.audio != null) || l.state == FilmState.dead) continue;
-        if (!s.isMovy && tried++ >= 3) break;
+        if ((s.hasServers && l.audio != null) || l.state == FilmState.dead) continue;
+        if (!s.hasServers && tried++ >= 3) break;
         final got = await open(l);
         if (stop()) return null;
         if (got != null) return l;
@@ -232,14 +215,17 @@ class FilmSession {
   }
 
   Future<FilmLink?> _tryKey(String key, bool Function() stop) async {
-    final movyName = key.startsWith('movy/') ? key.substring(5) : null;
-    final s = sources.where((s) => movyName != null ? s.isMovy : s.source.id == key).firstOrNull;
-    if (s == null) return null;
+    // 'movy/miami': a server of a server source; 'cinejoy': a scraper source
+    final cut = key.indexOf('/');
+    final id = cut < 0 ? key : key.substring(0, cut);
+    final server = cut < 0 ? null : key.substring(cut + 1);
+    final s = sources.where((s) => s.source.id == id).firstOrNull;
+    if (s == null || (server != null) != s.hasServers) return null;
     await scrape(s);
     if (stop()) return null;
     var tried = 0;
     for (final l in s.links) {
-      if (movyName != null ? l._movy?.key != movyName : tried++ >= 3) continue;
+      if (server != null ? l._server?.key != server : tried++ >= 3) continue;
       final got = await open(l);
       if (stop()) return null;
       if (got != null) return l;

@@ -4,8 +4,9 @@ import 'dart:typed_data';
 
 import 'package:pointycastle/export.dart' as pc;
 
-import '../../subtitles/subtitles.dart' show SubtitleTrack, streamSubtitle;
-import 'common.dart';
+import 'package:source_kit/source_kit.dart';
+
+import 'sdk.dart';
 
 /// More film and TV sources, ported from a providers engine's own scrapers (the one behind the
 /// downloads on the user's Oscar server). Each keeps its site's requests, headers and decoding;
