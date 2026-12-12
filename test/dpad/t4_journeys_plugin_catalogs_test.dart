@@ -269,7 +269,16 @@ void main() {
       tmdb(false);
       addTearDown(() => tmdb(true));
       await Bed.pumpShell(t);
-      final row = find.byKey(ValueKey('catalog/$_list|movie|turk/new'));
+      // (below the hero, which shows the plugin's titles: built, but off screen until scrolled to)
+      // (the row around the shelf carries its key too: the shelf is the one inside)
+      const key = ValueKey('catalog/$_list|movie|turk/new');
+      final row = find.byWidgetPredicate((w) => w is CatalogShelf && w.key == key);
+      final built = find.byWidgetPredicate((w) => w is CatalogShelf && w.key == key, skipOffstage: false);
+      for (var i = 0; i < 30 && built.evaluate().isEmpty; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await Bed.settle(t, rounds: 1);
+      }
+      await t.ensureVisible(built);
       for (var i = 0; i < 30 && find.descendant(of: row, matching: find.byType(PosterCard)).evaluate().isEmpty; i++) {
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
         await Bed.settle(t, rounds: 1);
@@ -277,7 +286,7 @@ void main() {
       expect(row, findsOneWidget);
       expect(find.descendant(of: row, matching: find.text('Turk · Yeni Filmler · Movies')), findsOneWidget);
       expect(t.widgetList<PosterCard>(find.descendant(of: row, matching: find.byType(PosterCard))).map((c) => c.media.title), ['Film Bir']);
-      expect(find.byType(CatalogShelf), findsNWidgets(2), reason: 'both of its catalogs');
+      expect(find.byType(CatalogShelf, skipOffstage: false), findsNWidgets(2), reason: 'both of its catalogs');
       await Bed.picture(t, 'plugin_catalogs_home');
     }, variant: desktop);
   });
