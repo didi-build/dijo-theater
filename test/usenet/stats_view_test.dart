@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vyse_tv/data/usenet/usenet_sources.dart';
 import 'package:vyse_tv/data/usenet/usenet_stats.dart';
-import 'package:vyse_tv/screens/profile/usenet_stats_view.dart';
+import 'package:vyse_tv/screens/profile/settings/usenet_stats_view.dart';
 
 const widths = [340.0, 620.0, 1000.0];
 

@@ -56,6 +56,7 @@ import '../../data/party/voice.dart';
 import '../party/rooms_view.dart' show openRoom;
 import '../party/lounges_view.dart' show openLounge;
 import '../music/music_shell.dart';
+import '../profile/profile_avatar.dart';
 import '../profile/profile_page.dart';
 import '../search/search_page.dart';
 import '../servers/servers_page.dart';

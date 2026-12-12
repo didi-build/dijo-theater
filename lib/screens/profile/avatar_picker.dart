@@ -13,7 +13,7 @@ import '../../data/catalog/tmdb.dart';
 import '../../widgets/common.dart';
 import '../../widgets/section_chrome.dart';
 import '../party/party_widgets.dart';
-import 'profile_page.dart';
+import 'profile_avatar.dart';
 
 const _img = 'https://image.tmdb.org/t/p/w185';
 

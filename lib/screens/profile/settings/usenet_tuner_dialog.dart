@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/platform/platform_detector.dart';
-import '../../core/theme.dart';
-import '../../data/app_settings.dart';
-import '../../data/usenet/nntp.dart';
-import '../../data/usenet/nntp_tuner.dart';
-import '../../data/usenet/usenet_play.dart';
-import '../../data/usenet/usenet_sources.dart';
-import '../../dpad/dpad_traversal.dart' show DpadStart;
+import '../../../core/platform/platform_detector.dart';
+import '../../../core/theme.dart';
+import '../../../data/app_settings.dart';
+import '../../../data/usenet/nntp.dart';
+import '../../../data/usenet/nntp_tuner.dart';
+import '../../../data/usenet/usenet_play.dart';
+import '../../../data/usenet/usenet_sources.dart';
+import '../../../dpad/dpad_traversal.dart' show DpadStart;
 
 /// Settings > Usenet > a provider > Tune connections: finds how many connections the account
 /// accepts from here, which port is fastest and how many connections reach full speed, then

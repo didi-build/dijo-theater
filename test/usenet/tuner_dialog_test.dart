@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vyse_tv/data/usenet/nntp.dart';
 import 'package:vyse_tv/data/usenet/nntp_tuner.dart';
 import 'package:vyse_tv/data/usenet/usenet_sources.dart';
-import 'package:vyse_tv/screens/profile/usenet_tuner_dialog.dart';
+import 'package:vyse_tv/screens/profile/settings/usenet_tuner_dialog.dart';
 
 final provider = UsenetProvider(id: 'p1', name: 'Main news', host: 'news.example.com', port: 563, tls: true, username: 'me', password: 'pw', connections: 100);
 

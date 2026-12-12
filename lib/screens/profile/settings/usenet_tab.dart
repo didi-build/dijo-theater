@@ -1,22 +1,50 @@
-part of 'profile_page.dart';
+/// Settings → Usenet: built-in Usenet, VyseTV's own source of Usenet releases. Your Newznab
+/// indexers are searched from this device, and what they find plays straight from your NNTP
+/// providers through the Usenet engine (lib/data/usenet). The master switch is the built-in
+/// Usenet addon's own on and off (Settings → Addons shows the same one). Providers, indexers,
+/// filters and sorting are kept in the keychain (UsenetSourcesStore); the engine's settings are
+/// this device's (AppSettings.usenet*). Every change is saved as it is made.
+library;
 
-// ───────────────────────── Usenet ─────────────────────────
-//
-// Settings → Usenet: built-in Usenet, VyseTV's own source of Usenet releases. Your Newznab
-// indexers are searched from this device, and what they find plays straight from your NNTP
-// providers through the Usenet engine (lib/data/usenet). The master switch is the built-in
-// Usenet addon's own on and off (Settings → Addons shows the same one). Providers, indexers,
-// filters and sorting are kept in the keychain (UsenetSourcesStore); the engine's settings are
-// this device's (AppSettings.usenet*). Every change is saved as it is made.
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData, FilteringTextInputFormatter, LengthLimitingTextInputFormatter, TextInputFormatter;
+
+import '../../../core/layout.dart';
+import '../../../core/lean.dart';
+import '../../../core/platform/platform_detector.dart' show PlatformDetector;
+import '../../../core/theme.dart';
+import '../../../data/app_settings.dart';
+import '../../../data/phone_edit/phone_session.dart';
+import '../../../data/sources/addons.dart';
+import '../../../data/usenet/newznab.dart' show Newznab;
+import '../../../data/usenet/nntp.dart' show NntpResult, NntpTarget, nntpResultText, testProvider;
+import '../../../data/usenet/usenet_engine.dart' show UsenetEngine;
+import '../../../data/usenet/usenet_play.dart' show UsenetPlay;
+import '../../../data/usenet/usenet_profile_json.dart';
+import '../../../data/usenet/usenet_sources.dart';
+import '../../../dpad/dpad_traversal.dart';
+import '../../../widgets/common.dart';
+import '../../party/party_widgets.dart';
+import '../phone_edit_dialog.dart';
+import 'usenet_stats_view.dart' show UsenetDiagnosticsCard, UsenetStatisticsSection;
+import 'usenet_tuner_dialog.dart' show showConnectionTuner;
+import 'settings_kit.dart';
 
 const _usenetGood = Color(0xFF3DDC97);
+
 const _usenetCaution = Color(0xFFFFC23A);
 
 const _usenetProviderHint = 'Providers of the same priority share the work. Lower priorities are only asked for articles the higher ones are missing.';
+
 const _usenetIndexerHint = "Enter the indexer's address; the API path (usually /api) is added to it. Newznab indexers work, and Prowlarr and NZBHydra too.";
+
 const _usenetIndexerPriorityHint =
     'Priority orders your indexers. It decides which copy of a repeated release is kept when Hide repeated releases is on, '
     'and which indexers are searched first when Search lower priorities only as fallback is on.';
+
 const _usenetFetchHint =
     'Results read per search from this indexer before the filters. Unlimited reads every page there is, which can take longer and uses more API hits. '
     'NZBHydra counts as one indexer.';
@@ -69,16 +97,13 @@ Future<void> _setUsenetOn(BuildContext context, bool on) async {
 
 /// Settings → Addons: the built-in Usenet row's switch goes through [_setUsenetOn] (the notice);
 /// every other addon's is set as it is.
-void _setAddonOn(BuildContext context, Addon a, bool on) {
+void setAddonOn(BuildContext context, Addon a, bool on) {
   if (a.manifestUrl == Addon.usenet.manifestUrl) {
     unawaited(_setUsenetOn(context, on));
   } else {
     Addons.setEnabled(a, on);
   }
 }
-
-/// Settings → Addons → Usenet's settings button: this page's Usenet tab.
-void _openUsenetTab(BuildContext context) => context.findAncestorStateOfType<_ProfilePageState>()?._pick(_Tab.usenet);
 
 /// A sheet of fields: a dialog, or on a phone a sheet from the bottom (on the root navigator,
 /// so the navbar never covers its foot).
@@ -142,7 +167,7 @@ Future<bool> _confirmUsenetDelete(BuildContext context) async =>
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete source', style: TextStyle(color: _danger, fontWeight: FontWeight.w700)),
+            child: const Text('Delete source', style: TextStyle(color: settingsDanger, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -209,15 +234,15 @@ class _UsenetNotice extends StatelessWidget {
 }
 
 /// Settings → Addons, under the built-in Usenet row: what it still needs before it can search.
-class _UsenetAddonNote extends StatefulWidget {
-  const _UsenetAddonNote({required this.on});
+class UsenetAddonNote extends StatefulWidget {
+  const UsenetAddonNote({super.key, required this.on});
   final bool on;
 
   @override
-  State<_UsenetAddonNote> createState() => _UsenetAddonNoteState();
+  State<UsenetAddonNote> createState() => _UsenetAddonNoteState();
 }
 
-class _UsenetAddonNoteState extends State<_UsenetAddonNote> {
+class _UsenetAddonNoteState extends State<UsenetAddonNote> {
   @override
   void initState() {
     super.initState();
@@ -242,14 +267,15 @@ class _UsenetAddonNoteState extends State<_UsenetAddonNote> {
 
 // ── the tab ──
 
-class _UsenetTab extends StatefulWidget {
-  const _UsenetTab();
+/// Settings → Usenet.
+class UsenetTab extends StatefulWidget {
+  const UsenetTab({super.key});
 
   @override
-  State<_UsenetTab> createState() => _UsenetTabState();
+  State<UsenetTab> createState() => _UsenetTabState();
 }
 
-class _UsenetTabState extends State<_UsenetTab> {
+class _UsenetTabState extends State<UsenetTab> {
   /// Which sections are open, kept while VyseTV runs. Closed at first, but for providers and
   /// indexers while there are none: what still has to be set up opens by itself.
   static final _open = <String, bool>{};
@@ -324,14 +350,14 @@ class _UsenetTabState extends State<_UsenetTab> {
           title: 'Search built-in indexers',
           subtitle:
               "Usenet results show with your addons' sources (with Streaming mode off). Logins and API keys stay in this device's keychain and never go to your VyseTV account.",
-          trailing: _Switch(value: on, onChanged: (v) => unawaited(_setUsenetOn(context, v))),
+          trailing: SettingsSwitch(value: on, onChanged: (v) => unawaited(_setUsenetOn(context, v))),
         ),
         if (on && !s.usable) const _UWarn('Add and turn on at least one provider and one indexer to search.'),
         if (PlatformDetector.isTV() && PhoneSession.available)
           _URow(
             title: 'Set up from your phone',
             subtitle: 'Type server addresses, passwords and API keys on your phone instead of with the remote.',
-            control: _SmallButton(label: 'Edit on your phone', icon: Icons.qr_code_2_rounded, onTap: () => showPhoneEditDialog(context)),
+            control: SettingsButton(label: 'Edit on your phone', icon: Icons.qr_code_2_rounded, onTap: () => showPhoneEditDialog(context)),
           ),
       ],
     );
@@ -448,12 +474,12 @@ class _UsenetTabState extends State<_UsenetTab> {
           _URow(
             title: 'Search lower priorities only as fallback',
             subtitle: 'Off: every indexer is searched. On: lower-priority indexers are searched only when the higher ones find nothing, which saves API hits.',
-            trailing: _Switch(value: s.indexerFallback, onChanged: (v) => unawaited(_storeUsenet(_now.copyWith(indexerFallback: v)))),
+            trailing: SettingsSwitch(value: s.indexerFallback, onChanged: (v) => unawaited(_storeUsenet(_now.copyWith(indexerFallback: v)))),
           ),
           _URow(
             title: 'Hide repeated releases',
             subtitle: 'A release found by several indexers is listed once, from the indexer with the highest priority.',
-            trailing: _Switch(value: s.hideDuplicates, onChanged: (v) => unawaited(_storeUsenet(_now.copyWith(hideDuplicates: v)))),
+            trailing: SettingsSwitch(value: s.hideDuplicates, onChanged: (v) => unawaited(_storeUsenet(_now.copyWith(hideDuplicates: v)))),
           ),
         ],
       );
@@ -526,7 +552,7 @@ class _UsenetTabState extends State<_UsenetTab> {
     }
 
     Widget toggle(String title, String? subtitle, bool value, UsenetSources Function(UsenetSources, bool) apply) =>
-        _URow(title: title, subtitle: subtitle, trailing: _Switch(value: value, onChanged: (v) => unawaited(_storeUsenet(apply(_now, v)))));
+        _URow(title: title, subtitle: subtitle, trailing: SettingsSwitch(value: value, onChanged: (v) => unawaited(_storeUsenet(apply(_now, v)))));
 
     String noLimit(int v, String Function(int) f) => v == 0 ? 'No limit' : f(v);
 
@@ -576,13 +602,13 @@ class _UsenetTabState extends State<_UsenetTab> {
           subtitle: custom == null
               ? 'Quality tiers, priorities and scoring rules of your own. Once it is saved, it is the sorting profile.'
               : '${UsenetProfileJson.nameOf(custom)}: ${UsenetProfileJson.summary(custom)}. ${s.preset == UsenetPreset.custom ? 'In use.' : 'Pick it above to use it.'}',
-          control: _SmallButton(label: custom == null ? 'Create' : 'Edit', icon: custom == null ? Icons.add_rounded : Icons.edit_outlined, onTap: () => _editProfile(context)),
+          control: SettingsButton(label: custom == null ? 'Create' : 'Edit', icon: custom == null ? Icons.add_rounded : Icons.edit_outlined, onTap: () => _editProfile(context)),
         ),
         if (PlatformDetector.isTV() && PhoneSession.available)
           _URow(
             title: 'Edit sorting from your phone',
             subtitle: 'Choose a profile and a language on your phone, or paste a profile of your own there.',
-            control: _SmallButton(label: 'Edit on your phone', icon: Icons.qr_code_2_rounded, onTap: () => showPhoneEditDialog(context)),
+            control: SettingsButton(label: 'Edit on your phone', icon: Icons.qr_code_2_rounded, onTap: () => showPhoneEditDialog(context)),
           ),
         if (s.preset == UsenetPreset.original)
           _URow(
@@ -733,7 +759,7 @@ class _UsenetTabState extends State<_UsenetTab> {
             subtitle:
                 'Lets providers, and NZB and provider addresses from addons, be on your local network or this device. Only for addons and services you trust. '
                 'Link-local addresses stay blocked. Applies to the next stream.',
-            trailing: _Toggle(AppSettings.usenetAllowPrivate),
+            trailing: SettingsToggle(AppSettings.usenetAllowPrivate),
           ),
           _uaRow(
             context,
@@ -750,7 +776,7 @@ class _UsenetTabState extends State<_UsenetTab> {
           _URow(
             title: 'Automatic Usenet fallback',
             subtitle: "When a Usenet release won't play, the next Usenet results are tried, up to the attempts below. Torrents and other sources never switch by themselves.",
-            trailing: _Toggle(AppSettings.usenetFallback),
+            trailing: SettingsToggle(AppSettings.usenetFallback),
           ),
           _URow(
             title: 'Maximum fallback attempts',
@@ -763,7 +789,7 @@ class _UsenetTabState extends State<_UsenetTab> {
           _URow(
             title: 'Fill missing articles',
             subtitle: 'Carries on through small gaps in a damaged video. What is missing can glitch the picture or sound, and some videos still fail. Applies to the next stream.',
-            trailing: _Toggle(AppSettings.usenetHoleFilling),
+            trailing: SettingsToggle(AppSettings.usenetHoleFilling),
           ),
           if (AppSettings.usenetHoleFilling.value) ...[
             _URow(
@@ -796,27 +822,27 @@ class _UsenetTabState extends State<_UsenetTab> {
           _URow(
             title: 'Prefetch the first Usenet result',
             subtitle: 'Prepares the first Usenet result as soon as the sources list shows, and keeps it ready for up to two minutes. Uses provider connections and some data.',
-            trailing: _Toggle(AppSettings.usenetPrefetch),
+            trailing: SettingsToggle(AppSettings.usenetPrefetch),
           ),
           _URow(
             title: 'Cache NZB files',
             subtitle: 'Keeps NZB files of up to 64 MB each, 256 MB in all, across restarts. One unused for 14 days goes, and the least used go first when room is needed. Turned off, the ones kept are deleted.',
-            trailing: _Toggle(AppSettings.usenetCacheNzb),
+            trailing: SettingsToggle(AppSettings.usenetCacheNzb),
           ),
           _URow(
             title: 'Fast MKV start',
             subtitle: 'Prepares the start of a video and its seek index together. Uses a little more data and memory. Applies to the next stream.',
-            trailing: _Toggle(AppSettings.usenetFastMkv),
+            trailing: SettingsToggle(AppSettings.usenetFastMkv),
           ),
           _URow(
             title: 'Fast NZB fetch',
             subtitle: 'Asks for NZB files compressed, so playback starts sooner. Applies to the next stream.',
-            trailing: _Toggle(AppSettings.usenetFastNzb),
+            trailing: SettingsToggle(AppSettings.usenetFastNzb),
           ),
           _URow(
             title: 'Pre-warm the Usenet engine',
             subtitle: 'Keeps the engine ready while you browse. Uses extra memory; by itself it opens no provider connections.',
-            trailing: _Switch(
+            trailing: SettingsSwitch(
               value: AppSettings.usenetPrewarm.value,
               onChanged: (v) {
                 AppSettings.usenetPrewarm.set(v);
@@ -916,7 +942,7 @@ class _UCard extends StatelessWidget {
         if (subtitle != null) ...[const SizedBox(height: 5), Text(subtitle!, style: TextStyle(fontSize: 13, color: VyseColors.textDim, height: 1.35))],
         const SizedBox(height: 14),
         DecoratedBox(
-          decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(14), border: Border.all(color: VyseColors.stroke)),
+          decoration: BoxDecoration(color: settingsCard, borderRadius: BorderRadius.circular(14), border: Border.all(color: VyseColors.stroke)),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
             child: Column(
@@ -986,7 +1012,7 @@ class _UFold extends StatelessWidget {
         ),
       ),
     );
-    final card = BoxDecoration(color: _card, borderRadius: BorderRadius.circular(14), border: Border.all(color: VyseColors.stroke));
+    final card = BoxDecoration(color: settingsCard, borderRadius: BorderRadius.circular(14), border: Border.all(color: VyseColors.stroke));
     if (apart) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 14),
@@ -1133,7 +1159,7 @@ class _USourceRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            _Kind(on ? 'On' : 'Off', on ? Icons.check_rounded : Icons.block_rounded),
+            SettingsKind(on ? 'On' : 'Off', on ? Icons.check_rounded : Icons.block_rounded),
             const SizedBox(width: 2),
             Icon(Icons.chevron_right_rounded, size: 20, color: VyseColors.textFaint),
           ],
@@ -1210,7 +1236,7 @@ class _UBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = bad ? _danger : VyseColors.accent;
+    final color = bad ? settingsDanger : VyseColors.accent;
     return Container(
       margin: const EdgeInsets.only(bottom: 18),
       padding: const EdgeInsets.all(16),
@@ -1304,7 +1330,7 @@ class _UOption extends StatelessWidget {
         child: Row(
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 19, color: danger ? _danger : VyseColors.textDim),
+              Icon(icon, size: 19, color: danger ? settingsDanger : VyseColors.textDim),
               const SizedBox(width: 12),
             ],
             Expanded(
@@ -1316,7 +1342,7 @@ class _UOption extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 14.5, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: danger ? _danger : VyseColors.text),
+                    style: TextStyle(fontSize: 14.5, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: danger ? settingsDanger : VyseColors.text),
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
@@ -1473,9 +1499,9 @@ class _UMessage extends StatelessWidget {
       if (busy)
         const Padding(padding: EdgeInsets.only(top: 1), child: SizedBox.square(dimension: 15, child: CircularProgressIndicator(strokeWidth: 2)))
       else
-        Icon(bad ? Icons.error_outline_rounded : (good ? Icons.check_circle_rounded : Icons.info_outline_rounded), size: 17, color: bad ? _danger : (good ? _usenetGood : VyseColors.textDim)),
+        Icon(bad ? Icons.error_outline_rounded : (good ? Icons.check_circle_rounded : Icons.info_outline_rounded), size: 17, color: bad ? settingsDanger : (good ? _usenetGood : VyseColors.textDim)),
       const SizedBox(width: 8),
-      Expanded(child: Text(text, style: TextStyle(fontSize: 13, color: bad ? _danger : VyseColors.textDim, height: 1.35))),
+      Expanded(child: Text(text, style: TextStyle(fontSize: 13, color: bad ? settingsDanger : VyseColors.textDim, height: 1.35))),
     ],
   );
 }
@@ -1739,7 +1765,7 @@ class _UProviderEditorState extends State<_UProviderEditor> {
               ),
             ),
             const SizedBox(width: 12),
-            _Switch(value: _tls, onChanged: _setTls),
+            SettingsSwitch(value: _tls, onChanged: _setTls),
           ],
         ),
         _UField(controller: _user, label: 'Username', maxLength: 500),
@@ -1758,9 +1784,9 @@ class _UProviderEditorState extends State<_UProviderEditor> {
           _UMessage(_result!, bad: !_resultOk, good: _resultOk),
       ],
       actions: [
-        _SmallButton(label: 'Cancel', onTap: () => Navigator.of(context).pop()),
-        _SmallButton(label: _testing ? 'Testing…' : 'Test provider', icon: Icons.wifi_tethering_rounded, onTap: _test),
-        _SmallButton(label: _saving ? 'Saving…' : 'Save', icon: Icons.check_rounded, primary: true, onTap: _save),
+        SettingsButton(label: 'Cancel', onTap: () => Navigator.of(context).pop()),
+        SettingsButton(label: _testing ? 'Testing…' : 'Test provider', icon: Icons.wifi_tethering_rounded, onTap: _test),
+        SettingsButton(label: _saving ? 'Saving…' : 'Save', icon: Icons.check_rounded, primary: true, onTap: _save),
       ],
     );
   }
@@ -1924,9 +1950,9 @@ class _UIndexerEditorState extends State<_UIndexerEditor> {
           _UMessage(_result!, bad: !_resultOk, good: _resultOk),
       ],
       actions: [
-        _SmallButton(label: 'Cancel', onTap: () => Navigator.of(context).pop()),
-        _SmallButton(label: _testing ? 'Testing…' : 'Test indexer', icon: Icons.wifi_tethering_rounded, onTap: _test),
-        _SmallButton(label: _saving ? 'Saving…' : 'Save', icon: Icons.check_rounded, primary: true, onTap: _save),
+        SettingsButton(label: 'Cancel', onTap: () => Navigator.of(context).pop()),
+        SettingsButton(label: _testing ? 'Testing…' : 'Test indexer', icon: Icons.wifi_tethering_rounded, onTap: _test),
+        SettingsButton(label: _saving ? 'Saving…' : 'Save', icon: Icons.check_rounded, primary: true, onTap: _save),
       ],
     );
   }
@@ -2257,8 +2283,8 @@ class _URankingEditorState extends State<_URankingEditor> {
   Widget _move(List<dynamic> list, int i) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      _IconAction(icon: Icons.arrow_upward_rounded, tooltip: 'Move up', onTap: i == 0 ? null : () => _set(() => list.insert(i - 1, list.removeAt(i)))),
-      _IconAction(icon: Icons.arrow_downward_rounded, tooltip: 'Move down', onTap: i == list.length - 1 ? null : () => _set(() => list.insert(i + 1, list.removeAt(i)))),
+      SettingsIconAction(icon: Icons.arrow_upward_rounded, tooltip: 'Move up', onTap: i == 0 ? null : () => _set(() => list.insert(i - 1, list.removeAt(i)))),
+      SettingsIconAction(icon: Icons.arrow_downward_rounded, tooltip: 'Move down', onTap: i == list.length - 1 ? null : () => _set(() => list.insert(i + 1, list.removeAt(i)))),
     ],
   );
 
@@ -2280,8 +2306,8 @@ class _URankingEditorState extends State<_URankingEditor> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _SmallButton(label: 'Balanced', icon: Icons.auto_awesome_rounded, onTap: () => _start(UsenetProfileJson.balanced())),
-                _SmallButton(label: 'An empty profile', onTap: () => _start(UsenetProfileJson.empty())),
+                SettingsButton(label: 'Balanced', icon: Icons.auto_awesome_rounded, onTap: () => _start(UsenetProfileJson.balanced())),
+                SettingsButton(label: 'An empty profile', onTap: () => _start(UsenetProfileJson.empty())),
               ],
             ),
           ),
@@ -2348,9 +2374,9 @@ class _URankingEditorState extends State<_URankingEditor> {
                     number: i + 1,
                     title: UsenetProfileJson.keyLabels[key] ?? key,
                     actions: [
-                      _SmallButton(label: UsenetProfileJson.directionLabel(key, desc), icon: desc ? Icons.south_rounded : Icons.north_rounded, onTap: () => _set(() => e['descending'] = !desc)),
+                      SettingsButton(label: UsenetProfileJson.directionLabel(key, desc), icon: desc ? Icons.south_rounded : Icons.north_rounded, onTap: () => _set(() => e['descending'] = !desc)),
                       _move(_sort, i),
-                      _IconAction(icon: Icons.close_rounded, tooltip: 'Remove', danger: true, onTap: _sort.length == 1 ? null : () => _set(() => _sort.removeAt(i))),
+                      SettingsIconAction(icon: Icons.close_rounded, tooltip: 'Remove', danger: true, onTap: _sort.length == 1 ? null : () => _set(() => _sort.removeAt(i))),
                     ],
                   );
                 }(),
@@ -2359,7 +2385,7 @@ class _URankingEditorState extends State<_URankingEditor> {
                   padding: const EdgeInsets.only(top: 6),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: _SmallButton(label: 'Add priority', icon: Icons.add_rounded, onTap: () => _set(() => _sort.add({'key': unused.first, 'descending': true}))),
+                    child: SettingsButton(label: 'Add priority', icon: Icons.add_rounded, onTap: () => _set(() => _sort.add({'key': unused.first, 'descending': true}))),
                   ),
                 ),
             ],
@@ -2382,7 +2408,7 @@ class _URankingEditorState extends State<_URankingEditor> {
                   },
                   actions: [
                     _move(_tiers, i),
-                    _IconAction(icon: Icons.close_rounded, tooltip: 'Remove', danger: true, onTap: () => _set(() => _tiers.removeAt(i))),
+                    SettingsIconAction(icon: Icons.close_rounded, tooltip: 'Remove', danger: true, onTap: () => _set(() => _tiers.removeAt(i))),
                   ],
                 ),
               if (_tiers.length < 24)
@@ -2390,7 +2416,7 @@ class _URankingEditorState extends State<_URankingEditor> {
                   padding: const EdgeInsets.only(top: 6),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: _SmallButton(
+                    child: SettingsButton(
                       label: 'Add tier',
                       icon: Icons.add_rounded,
                       onTap: () async {
@@ -2430,7 +2456,7 @@ class _URankingEditorState extends State<_URankingEditor> {
                   },
                   actions: [
                     _move(_rules, i),
-                    _IconAction(icon: Icons.close_rounded, tooltip: 'Remove', danger: true, onTap: () => _set(() => _rules.removeAt(i))),
+                    SettingsIconAction(icon: Icons.close_rounded, tooltip: 'Remove', danger: true, onTap: () => _set(() => _rules.removeAt(i))),
                   ],
                 ),
               if (_rules.length < 80)
@@ -2438,7 +2464,7 @@ class _URankingEditorState extends State<_URankingEditor> {
                   padding: const EdgeInsets.only(top: 6),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: _SmallButton(
+                    child: SettingsButton(
                       label: 'Add rule',
                       icon: Icons.add_rounded,
                       onTap: () async {
@@ -2466,8 +2492,8 @@ class _URankingEditorState extends State<_URankingEditor> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _SmallButton(label: 'Copy', icon: Icons.copy_rounded, onTap: _copy),
-                    _SmallButton(label: 'Paste', icon: Icons.content_paste_rounded, onTap: _paste),
+                    SettingsButton(label: 'Copy', icon: Icons.copy_rounded, onTap: _copy),
+                    SettingsButton(label: 'Paste', icon: Icons.content_paste_rounded, onTap: _paste),
                   ],
                 ),
         ),
@@ -2477,8 +2503,8 @@ class _URankingEditorState extends State<_URankingEditor> {
         if (_error != null) _UMessage(_error!, bad: true),
       ],
       actions: [
-        _SmallButton(label: 'Cancel', onTap: () => Navigator.of(context).pop()),
-        _SmallButton(label: 'Save', icon: Icons.check_rounded, primary: true, onTap: _save),
+        SettingsButton(label: 'Cancel', onTap: () => Navigator.of(context).pop()),
+        SettingsButton(label: 'Save', icon: Icons.check_rounded, primary: true, onTap: _save),
       ],
     );
   }
@@ -2550,8 +2576,8 @@ class _UTierEditorState extends State<_UTierEditor> {
     ],
     footer: [if (_error != null) _UMessage(_error!, bad: true)],
     actions: [
-      _SmallButton(label: 'Cancel', onTap: () => Navigator.of(context).pop()),
-      _SmallButton(label: 'Done', icon: Icons.check_rounded, primary: true, onTap: _done),
+      SettingsButton(label: 'Cancel', onTap: () => Navigator.of(context).pop()),
+      SettingsButton(label: 'Done', icon: Icons.check_rounded, primary: true, onTap: _done),
     ],
   );
 }
@@ -2684,7 +2710,7 @@ class _URuleEditorState extends State<_URuleEditor> {
         Row(
           children: [
             const Expanded(child: Text('On', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700))),
-            _Switch(value: _enabled, onChanged: (v) => setState(() => _enabled = v)),
+            SettingsSwitch(value: _enabled, onChanged: (v) => setState(() => _enabled = v)),
           ],
         ),
         Wrap(
@@ -2734,7 +2760,7 @@ class _URuleEditorState extends State<_URuleEditor> {
                   children: [
                     Expanded(child: Text('Condition ${i + 1}', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: VyseColors.textDim))),
                     if (_conditions.length > 1)
-                      _IconAction(
+                      SettingsIconAction(
                         icon: Icons.close_rounded,
                         tooltip: 'Remove this condition',
                         danger: true,
@@ -2775,7 +2801,7 @@ class _URuleEditorState extends State<_URuleEditor> {
         if (_conditions.length < 8)
           Align(
             alignment: Alignment.centerLeft,
-            child: _SmallButton(
+            child: SettingsButton(
               label: 'Add condition',
               icon: Icons.add_rounded,
               onTap: () => setState(() {
@@ -2788,8 +2814,8 @@ class _URuleEditorState extends State<_URuleEditor> {
       ],
       footer: [if (_error != null) _UMessage(_error!, bad: true)],
       actions: [
-        _SmallButton(label: 'Cancel', onTap: () => Navigator.of(context).pop()),
-        _SmallButton(label: 'Done', icon: Icons.check_rounded, primary: true, onTap: _done),
+        SettingsButton(label: 'Cancel', onTap: () => Navigator.of(context).pop()),
+        SettingsButton(label: 'Done', icon: Icons.check_rounded, primary: true, onTap: _done),
       ],
     );
   }
