@@ -101,7 +101,7 @@ const autofocus = <Reviewed>[
       'Leave VyseTV? (an LG or a Samsung TV, Back at Home): the safe answer is the one Enter gives.'),
   Reviewed('lib/screens/player/player_chrome.dart', 'autofocus: true,', 1,
       'Play: where a D-pad lands when the controls of the player come up. The picture holds focus until then, so it takes nothing by itself.'),
-  Reviewed('lib/screens/player/player_page.dart', 'autofocus: true, // with a D-pad, the controls start here when they come up', 1,
+  Reviewed('lib/screens/player/player_overlays.dart', 'autofocus: true, // with a D-pad, the controls start here when they come up', 1,
       'The same, for the Play button a narrow screen has in the middle of the picture.'),
   Reviewed('lib/screens/player/player_page.dart', 'autofocus: true,', 1,
       'Picture-in-picture on a desktop: the key handler of the small window (Escape, Space). Not a focus stop.'),

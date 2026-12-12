@@ -26,7 +26,7 @@ import 'package:vyse_tv/data/playback/player_engine.dart';
 import 'package:vyse_tv/data/sources/film_sources/source_settings.dart';
 import 'package:vyse_tv/mpv/mpv.dart';
 import 'package:vyse_tv/screens/player/player_menus.dart';
-import 'package:vyse_tv/screens/player/player_page.dart';
+import 'package:vyse_tv/screens/player/player_overlays.dart';
 import 'package:vyse_tv/widgets/common.dart';
 
 import 'harness.dart';

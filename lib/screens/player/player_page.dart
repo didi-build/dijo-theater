@@ -3,89 +3,87 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:screen_brightness/screen_brightness.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:screen_brightness/screen_brightness.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../../core/layout.dart';
-import '../../core/nav.dart' show rootNavigatorKey;
 import '../../core/logs/sub_log.dart';
+import '../../core/nav.dart' show rootNavigatorKey;
+import '../../core/nav_sections.dart';
+import '../../core/platform/platform_detector.dart' show PlatformDetector;
 import '../../core/theme.dart';
-import '../../data/app_settings.dart';
-import '../../data/playback/audio_focus.dart';
-import '../../data/playback/decode_check.dart';
+import '../../data/account/account.dart' show Account;
 import '../../data/anime/anilist.dart' show Anime, AniList;
-import '../../data/sources/addons.dart';
-import '../../data/sources/badges.dart';
-import '../../data/sources/debrid/debrid.dart';
-import '../../data/downloads/downloads.dart';
-import '../../data/sources/torrents.dart';
-import '../../data/usenet/usenet_engine.dart';
-import '../../data/usenet/usenet_play.dart';
-import '../../data/usenet/usenet_stats.dart' show UsenetDiagnostics, UsenetStartupTrace;
 import '../../data/anime/anime_sources.dart';
 import '../../data/anime/anime_tmdb.dart';
-import '../../data/playback/intro_db.dart';
+import '../../data/app_settings.dart';
+import '../../data/catalog/content_warning.dart';
+import '../../data/catalog/meta_addons.dart';
+import '../../data/catalog/tmdb.dart' hide Video;
+import '../../data/discord/discord_status.dart';
+import '../../data/downloads/downloads.dart';
+import '../../data/live_tv/iptv_playback.dart' show IptvPlayback;
 import '../../data/party/party.dart' show PartyPresence;
 import '../../data/party/rooms.dart' show Rooms;
-import '../../data/party/voice.dart';
-import '../party/party_strip.dart';
-import '../party/rooms_view.dart' show openRoom;
 import '../../data/party/watch_party.dart';
-import '../../data/account/account.dart' show Account;
-import '../../data/sources/film_sources/film_sources.dart';
-import '../../data/sources/film_sources/source_settings.dart';
-import '../../data/live_tv/iptv_playback.dart' show IptvPlayback;
+import '../../data/playback/audio_focus.dart';
+import '../../data/playback/decode_check.dart';
+import '../../data/playback/intro_db.dart';
 import '../../data/playback/outside_play.dart';
 import '../../data/playback/playback_failure.dart';
 import '../../data/playback/playback_report.dart';
 import '../../data/playback/player_engine.dart';
-import '../../data/sources/sources.dart';
 import '../../data/playback/stream_proxy.dart';
-import '../../mpv/mpv.dart' as pz;
-import '../../mpv/support/relay_log.dart';
 import '../../data/playback/watch_progress.dart';
-import '../../data/trackers/media_ref.dart';
-import '../../data/trackers/tracker_hub.dart';
+import '../../data/sources/addons.dart';
+import '../../data/sources/badges.dart';
+import '../../data/sources/debrid/debrid.dart';
+import '../../data/sources/film_sources/film_sources.dart';
+import '../../data/sources/film_sources/source_settings.dart';
+import '../../data/sources/last_source.dart';
+import '../../data/sources/sources.dart';
+import '../../data/sources/torrents.dart';
 import '../../data/subtitles/auto_sync.dart';
 import '../../data/subtitles/mkv_subtitle_index.dart';
 import '../../data/subtitles/sound_listener.dart';
 import '../../data/subtitles/sound_sync.dart';
-import '../../data/subtitles/subtitle_style.dart';
 import '../../data/subtitles/subtitle_match.dart';
+import '../../data/subtitles/subtitle_style.dart';
 import '../../data/subtitles/subtitles.dart' as sub;
-import '../../data/catalog/meta_addons.dart';
-import '../../data/catalog/tmdb.dart' hide Video;
-import '../../data/discord/discord_status.dart';
-import '../../widgets/common.dart';
-import '../../widgets/dialogs/debrid_consent.dart';
-import '../../widgets/dialogs/p2p_consent.dart';
-import '../../widgets/hero_carousel.dart' show screenDecodeWidth;
-import '../shell/shell.dart' show WindowBar;
+import '../../data/trackers/media_ref.dart';
+import '../../data/trackers/tracker_hub.dart';
+import '../../data/usenet/usenet_engine.dart';
+import '../../data/usenet/usenet_play.dart';
+import '../../data/usenet/usenet_stats.dart' show UsenetDiagnostics, UsenetStartupTrace;
 import '../../dpad/dpad_picture.dart';
 import '../../dpad/dpad_root.dart' show backBindings;
 import '../../dpad/dpad_traversal.dart';
 import '../../dpad/focusable_wrapper.dart';
 import '../../dpad/input_mode_tracker.dart';
+import '../../media_servers/media_servers.dart' show serverError;
+import '../../mpv/mpv.dart' as pz;
+import '../../mpv/support/relay_log.dart';
+import '../../widgets/common.dart';
+import '../../widgets/dialogs/debrid_consent.dart';
+import '../../widgets/dialogs/p2p_consent.dart';
+import '../party/party_strip.dart';
+import '../party/rooms_view.dart' show openRoom;
+import '../shell/shell.dart' show WindowBar;
+import 'caption_overlay.dart';
+import 'content_warning_overlay.dart';
+import 'picture_shape.dart';
 import 'player_chrome.dart';
 import 'player_episodes.dart';
-import 'content_warning_overlay.dart';
-import '../../data/sources/last_source.dart';
-import '../../data/catalog/content_warning.dart';
 import 'player_info.dart';
 import 'player_menus.dart';
-import 'caption_overlay.dart';
-import 'picture_shape.dart';
+import 'player_overlays.dart';
 import 'seek_burst.dart';
 import 'sources_page.dart';
-import 'volume_slider.dart';
-import '../../media_servers/media_servers.dart' show serverError;
 import 'subtitle_sync_panel.dart';
-import '../../core/platform/platform_detector.dart' show PlatformDetector;
-import '../../core/nav_sections.dart';
+import 'volume_slider.dart';
 
 /// The episode being played, when the title is a show.
 class PlayerEpisode {
@@ -214,13 +212,11 @@ Future<Widget> partyPlayer(Media media, PlayerEpisode? episode, {Key? key, bool 
 }
 
 typedef _Tab = MenuTab;
+
 typedef _Srv = SourceState;
 
-
-
-
-
 const _speeds = [.5, .75, 1.0, 1.25, 1.5, 2.0];
+
 const _moreSpeeds = [.25, 1.75, 2.5, 3.0, 4.0, 8.0]; // the player goes 0.25x to 8x
 
 String _speedLabel(double s) => s == 1 ? 'Normal' : '${s == s.roundToDouble() ? s.toInt() : s}×';
@@ -4733,7 +4729,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       color: Colors.transparent,
       child: _MiniWindow(
         video: pz.VyseVideo(key: _videoKey, player: _player),
-        cover: _veil ? const ColoredBox(color: Colors.black) : (_started ? null : RepaintBoundary(child: _Backdrop(media: widget.media))),
+        cover: _veil ? const ColoredBox(color: Colors.black) : (_started ? null : RepaintBoundary(child: PlayerBackdrop(media: widget.media))),
         busy: _loadingSources || _buffering,
         error: _error,
         playing: _playing,
@@ -5449,10 +5445,10 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                   Positioned.fill(child: IgnorePointer(child: ColoredBox(color: Colors.black.withValues(alpha: (100 - _pictureBrightness) / 100)))),
                 if (_veil) const Positioned.fill(child: ColoredBox(color: Colors.black)),
                 if (!_started)
-                  Positioned.fill(child: RepaintBoundary(child: _Backdrop(media: widget.media))),
+                  Positioned.fill(child: RepaintBoundary(child: PlayerBackdrop(media: widget.media))),
                 // on a phone the middle button turns into the spinner while the controls are up
                 if (_loadingSources || (_buffering && (!phone || !_chromeUp)))
-                  Center(child: RepaintBoundary(child: _Spinner(note: _error ?? _note ?? _loadNote ?? (_torrent != null ? _torrentNote : _searchNote))))
+                  Center(child: RepaintBoundary(child: PlayerSpinner(note: _error ?? _note ?? _loadNote ?? (_torrent != null ? _torrentNote : _searchNote))))
                 // the player gave the video up: why, where the spinner was
                 else if (_failureNow case final f? when !(phone && _chromeUp))
                   Center(child: RepaintBoundary(child: PlaybackProblem(title: f.title, why: f.why, hint: f.hint))),
@@ -5463,9 +5459,9 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                     bottom: 0,
                     left: _tapSkip < 0 ? side + 24 : null,
                     right: _tapSkip > 0 ? side + 24 : null,
-                    child: Center(child: _SkipBadge(forward: _tapSkip > 0, seconds: _tapSkips * AppSettings.seekSeconds.value)),
+                    child: Center(child: PlayerSkipBadge(forward: _tapSkip > 0, seconds: _tapSkips * AppSettings.seekSeconds.value)),
                   ),
-                if (_held) Positioned(top: top + 18, left: 0, right: 0, child: const Center(child: _FastBadge())),
+                if (_held) Positioned(top: top + 18, left: 0, right: 0, child: const Center(child: PlayerFastBadge())),
                 // the content warning, top left (under the title while the controls are up)
                 if (_warning case final w?)
                   Positioned(
@@ -5534,14 +5530,14 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                       padding: EdgeInsets.fromLTRB(side - 10, top + (phone ? 10 : 18), side - 10, 0),
                       child: DpadRail(onEdge: _picture.toWindowBar, child: Row(children: [
                         if (!widget.embedded || widget.expanded) ...[
-                          _IconBtn(icon: Icons.arrow_back_rounded, tooltip: widget.embedded ? 'Back to the room (Esc)' : 'Back (Esc)', onTap: _back),
+                          PlayerIconButton(icon: Icons.arrow_back_rounded, tooltip: widget.embedded ? 'Back to the room (Esc)' : 'Back (Esc)', onTap: _back),
                           const SizedBox(width: 8),
                         ],
                         if (widget.onMinimize != null)
-                          _IconBtn(icon: Icons.keyboard_arrow_down_rounded, tooltip: 'Minimize: keep watching in a small window (M)', size: 28, onTap: _minimize),
+                          PlayerIconButton(icon: Icons.keyboard_arrow_down_rounded, tooltip: 'Minimize: keep watching in a small window (M)', size: 28, onTap: _minimize),
                         const Spacer(),
-                        if (widget.party) const _VoiceButtons(),
-                        if (_touch) _IconBtn(icon: Icons.lock_open_rounded, tooltip: 'Lock', onTap: () => _setLocked(true)),
+                        if (widget.party) const PlayerVoiceButtons(),
+                        if (_touch) PlayerIconButton(icon: Icons.lock_open_rounded, tooltip: 'Lock', onTap: () => _setLocked(true)),
                       ])),
                     ),
                   ),
@@ -5549,7 +5545,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                 if (phone && !_loadingSources)
                   _fade(
                     Center(
-                      child: _PhoneTransport(
+                      child: PlayerPhoneTransport(
                         paused: !_playing,
                         buffering: _buffering,
                         note: _error ?? _note,
@@ -5762,7 +5758,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                       child: AnimatedOpacity(
                         opacity: (_chrome && !_locked) || _waitingFor.isNotEmpty ? 1 : 0,
                         duration: const Duration(milliseconds: 200),
-                        child: Center(child: _PartyPill(host: _host, control: WatchParty.canCommand, waitingFor: _waitingFor)),
+                        child: Center(child: PlayerPartyPill(host: _host, control: WatchParty.canCommand, waitingFor: _waitingFor)),
                       ),
                     ),
                   ),
@@ -5790,7 +5786,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                     ),
                     child: _segNow == null || _upNext != null || _sync || _episodes || _locked || _panel
                         ? const SizedBox.shrink()
-                        : _SkipButton(
+                        : PlayerSkipButton(
                             key: ValueKey(_segNow),
                             segment: _segNow!,
                             position: _position,
@@ -5849,7 +5845,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                         child: AnimatedOpacity(
                           opacity: _lockHint ? 1 : 0,
                           duration: const Duration(milliseconds: 200),
-                          child: _UnlockButton(onTap: () => _setLocked(false)),
+                          child: PlayerUnlockButton(onTap: () => _setLocked(false)),
                         ),
                       ),
                     ),
@@ -5857,7 +5853,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                 if (_hud != null)
                   Align(
                     alignment: const Alignment(0, -.55),
-                    child: IgnorePointer(child: _SwipeHud(brightness: _hud == 'brightness', value: _hudValue, maxVolume: volumeTopOf(_player))),
+                    child: IgnorePointer(child: PlayerSwipeHud(brightness: _hud == 'brightness', value: _hudValue, maxVolume: volumeTopOf(_player))),
                   ),
                 // "Choose another source": the same sources list, over the video that keeps playing
                 if (_sourcesOverlay)
@@ -6217,460 +6213,6 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     // (in the card it is reached from More, and goes back to it; a TV has a key for it)
     _Tab.info => InfoPane(report: _report, onRefresh: () => unawaited(_refreshReport()), onBack: tvMenus ? null : () => setState(() => _tab = _Tab.more)),
   };
-}
-
-// ───────────────────────── Backdrop & loading ─────────────────────────
-
-class _Backdrop extends StatelessWidget {
-  const _Backdrop({required this.media});
-  final Media media;
-
-  @override
-  Widget build(BuildContext context) {
-    final url = media.backdrop(Layout.isPhone(context) ? 'w1280' : 'original');
-    return Stack(fit: StackFit.expand, children: [
-      if (url != null)
-        CachedNetworkImage(
-          imageUrl: url,
-          fit: BoxFit.cover,
-          filterQuality: FilterQuality.low,
-          memCacheWidth: screenDecodeWidth(context),
-          fadeInDuration: const Duration(milliseconds: 500),
-          placeholder: (_, _) => media.backdrop() == null
-              ? const ColoredBox(color: Colors.black)
-              : Image(image: ResizeImage(CachedNetworkImageProvider(media.backdrop()!), width: screenDecodeWidth(context)), fit: BoxFit.cover),
-          errorWidget: (_, _, _) => const ColoredBox(color: Colors.black),
-        ),
-      ColoredBox(color: Colors.black.withValues(alpha: .55)),
-      const DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0x99000000), Color(0x00000000), Color(0x00000000), Color(0xCC000000)],
-            stops: [0, .2, .65, 1],
-          ),
-        ),
-      ),
-    ]);
-  }
-}
-
-/// What taps on a side of the picture skipped, at that side.
-class _SkipBadge extends StatelessWidget {
-  const _SkipBadge({required this.forward, required this.seconds});
-  final bool forward;
-  final int seconds;
-
-  @override
-  Widget build(BuildContext context) {
-    final icon = Icon(forward ? Icons.fast_forward_rounded : Icons.fast_rewind_rounded, size: 22, color: Colors.white);
-    return IgnorePointer(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(28)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (!forward) ...[icon, const SizedBox(width: 6)],
-          Text(
-            '${forward ? '+' : '−'}${seconds}s',
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white, fontFeatures: [FontFeature.tabularFigures()]),
-          ),
-          if (forward) ...[const SizedBox(width: 6), icon],
-        ]),
-      ),
-    );
-  }
-}
-
-/// Shown while the picture is held down: playing at 2x.
-class _FastBadge extends StatelessWidget {
-  const _FastBadge();
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(18)),
-      child: const Row(mainAxisSize: MainAxisSize.min, children: [
-        Text('2x', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white)),
-        SizedBox(width: 4),
-        Icon(Icons.fast_forward_rounded, size: 18, color: Colors.white),
-      ]),
-    ),
-  );
-}
-
-class _Spinner extends StatelessWidget {
-  const _Spinner({this.note});
-  final String? note;
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: Column(mainAxisSize: MainAxisSize.min, children: [
-      SizedBox.square(
-        dimension: 46,
-        child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white, strokeCap: StrokeCap.round),
-      ),
-      AnimatedSize(
-        duration: const Duration(milliseconds: 200),
-        child: note == null
-            ? const SizedBox(width: 0)
-            : Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: Text(note!, style: const TextStyle(fontSize: 13, color: VyseDark.textDim)),
-              ),
-      ),
-    ]),
-  );
-}
-
-/// Why the video is not playing, where the spinner was: what happened, why, and what to do.
-class PlaybackProblem extends StatelessWidget {
-  const PlaybackProblem({super.key, required this.title, required this.why, required this.hint});
-  final String title;
-  final String why;
-  final String hint;
-
-  static String _sentence(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: LayoutBuilder(
-      builder: (context, box) {
-        // A watch party's tile is too small for the three lines: there, what happened and why.
-        if (box.maxHeight < 260 || box.maxWidth < 300) {
-          return Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(
-              why.isEmpty ? title : '$title: $why',
-              textAlign: TextAlign.center,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12.5, height: 1.3, fontWeight: FontWeight.w600, color: Colors.white),
-            ),
-          );
-        }
-        return ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.error_outline_rounded, size: 34, color: Colors.white),
-              const SizedBox(height: 12),
-              Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
-              for (final line in [why, hint])
-                if (line.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(_sentence(line), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, height: 1.35, color: VyseDark.textDim)),
-                  ),
-            ]),
-          ),
-        );
-      },
-    ),
-  );
-}
-
-class _PhoneTransport extends StatelessWidget {
-  const _PhoneTransport({required this.paused, required this.buffering, required this.note, required this.onPause, required this.onSeek, required this.position});
-  final bool paused;
-  final bool buffering;
-  final String? note;
-  final VoidCallback onPause;
-  final ValueChanged<Duration> onSeek;
-  final ValueListenable<Duration> position;
-
-  @override
-  Widget build(BuildContext context) {
-    final seek = AppSettings.seekSeconds.value;
-    final (back, fwd) = switch (seek) {
-      5 => (Icons.replay_5_rounded, Icons.forward_5_rounded),
-      10 => (Icons.replay_10_rounded, Icons.forward_10_rounded),
-      30 => (Icons.replay_30_rounded, Icons.forward_30_rounded),
-      _ => (Icons.fast_rewind_rounded, Icons.fast_forward_rounded), // no numbered icon for 15
-    };
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Row(mainAxisSize: MainAxisSize.min, children: [
-        _IconBtn(icon: back, tooltip: 'Back ${seek}s', size: 30, onTap: () => onSeek(position.value - Duration(seconds: seek))),
-        const SizedBox(width: 36),
-        Pressable(
-          onTap: onPause,
-          autofocus: true, // with a D-pad, the controls start here when they come up
-          builder: (context, _, pressed) => AnimatedScale(
-            scale: pressed ? .92 : 1,
-            duration: const Duration(milliseconds: 120),
-            // buffering: the spinner takes the button's place (it still pauses), not a ring
-            // squeezed round its corners
-            child: SizedBox.square(
-              dimension: 72,
-              child: Center(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 160),
-                  child: buffering && !paused
-                      ? const SizedBox.square(
-                          key: ValueKey('wait'),
-                          dimension: 46,
-                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white, strokeCap: StrokeCap.round),
-                        )
-                      : Container(
-                          key: const ValueKey('button'),
-                          width: 62,
-                          height: 62,
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                          child: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 36, color: Colors.black),
-                        ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 36),
-        _IconBtn(icon: fwd, tooltip: 'Forward ${seek}s', size: 30, onTap: () => onSeek(position.value + Duration(seconds: seek))),
-      ]),
-      if (note != null) ...[
-        const SizedBox(height: 14),
-        // (a short note sits as it did; a long one, why a link did not play, wraps in the middle)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Text(note!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: VyseDark.textDim)),
-        ),
-      ],
-    ]);
-  }
-}
-
-class _IconBtn extends StatelessWidget {
-  const _IconBtn({required this.icon, required this.tooltip, required this.onTap, this.size = 24});
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Pressable(
-    tooltip: tooltip,
-    onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
-      scale: pressed ? .88 : (hovered ? 1.12 : 1),
-      duration: const Duration(milliseconds: 130),
-      child: SizedBox.square(
-        dimension: size + 20,
-        child: Icon(icon, size: size, color: hovered ? Colors.white : const Color(0xFFE8E9F0)),
-      ),
-    ),
-  );
-}
-
-/// "Skip intro" and friends: a glass pill with a thin line showing how far through the part
-/// playback is.
-class _SkipButton extends StatelessWidget {
-  const _SkipButton({super.key, required this.segment, required this.position, required this.duration, required this.compact, required this.onTap});
-  final Segment segment;
-  final ValueListenable<Duration> position;
-  final ValueListenable<Duration> duration;
-  final bool compact;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Pressable(
-    onTap: onTap,
-    builder: (context, hovered, pressed) => AnimatedScale(
-      scale: pressed ? .95 : (hovered ? 1.03 : 1),
-      duration: const Duration(milliseconds: 140),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(compact ? 22 : 26),
-        child: Container(
-          decoration: BoxDecoration(
-            color: hovered ? const Color(0xF51A1C26) : const Color(0xE6101118),
-            border: Border.all(color: Colors.white.withValues(alpha: hovered ? .28 : .14)),
-            borderRadius: BorderRadius.circular(compact ? 22 : 26),
-          ),
-          child: Stack(children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(compact ? 16 : 20, compact ? 10 : 13, compact ? 14 : 18, compact ? 10 : 13),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(
-                  segment.kind.action,
-                  style: TextStyle(fontSize: compact ? 13.5 : 15, fontWeight: FontWeight.w800, letterSpacing: -.1),
-                ),
-                const SizedBox(width: 8),
-                Icon(Icons.fast_forward_rounded, size: compact ? 18 : 20, color: VyseColors.accent),
-              ]),
-            ),
-            // progress through the part
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: ValueListenableBuilder<Duration>(
-                valueListenable: position,
-                builder: (context, p, _) {
-                  final end = segment.end ?? duration.value;
-                  final span = (end - segment.start).inMilliseconds;
-                  final f = span <= 0 ? 0.0 : ((p - segment.start).inMilliseconds / span).clamp(0.0, 1.0);
-                  return Align(
-                    alignment: Alignment.centerLeft,
-                    child: FractionallySizedBox(
-                      widthFactor: f,
-                      child: Container(height: 2.5, color: VyseColors.accent.withValues(alpha: .85)),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ]),
-        ),
-      ),
-    ),
-  );
-}
-
-class _UnlockButton extends StatelessWidget {
-  const _UnlockButton({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Pressable(
-    tooltip: 'Unlock',
-    onTap: onTap,
-    builder: (context, _, pressed) => AnimatedScale(
-      scale: pressed ? .92 : 1,
-      duration: const Duration(milliseconds: 120),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 18, 12),
-        decoration: BoxDecoration(color: Colors.black.withValues(alpha: .6), borderRadius: BorderRadius.circular(28)),
-        child: const Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.lock_rounded, size: 22),
-          SizedBox(width: 8),
-          Text('Tap to unlock', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-        ]),
-      ),
-    ),
-  );
-}
-
-/// The level while a swipe changes volume or brightness. The volume's bar runs to [maxVolume],
-/// marked at 100%; above it (the boost) the bar's end and the number wear the accent.
-class _SwipeHud extends StatelessWidget {
-  const _SwipeHud({required this.brightness, required this.value, this.maxVolume = fullVolume});
-  final bool brightness;
-
-  /// Brightness: 0 to 1. Volume: 0 to [maxVolume], in percent.
-  final double value;
-  final double maxVolume;
-
-  @override
-  Widget build(BuildContext context) {
-    final percent = brightness ? value * 100 : value;
-    final boosted = !brightness && volumeBoosted(percent);
-    final icon = brightness
-        ? (value < .35 ? Icons.brightness_low_rounded : (value < .7 ? Icons.brightness_medium_rounded : Icons.brightness_high_rounded))
-        : (value == 0 ? Icons.volume_off_rounded : (value < 50 ? Icons.volume_down_rounded : Icons.volume_up_rounded));
-    final boost = !brightness && maxVolume > fullVolume;
-    return Container(
-      width: 200,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      decoration: BoxDecoration(color: Colors.black.withValues(alpha: .62), borderRadius: BorderRadius.circular(24)),
-      child: Row(children: [
-        Icon(icon, size: 20, color: boosted ? VyseColors.accent : null),
-        const SizedBox(width: 12),
-        Expanded(
-          child: LevelBar(
-            value: brightness ? value : value / maxVolume,
-            mark: boost ? fullVolume / maxVolume : null,
-          ),
-        ),
-        const SizedBox(width: 12),
-        // as wide as "100%" at any text size, so the number never drops to a second line
-        Stack(alignment: Alignment.centerRight, children: [
-          const Opacity(opacity: 0, child: Text('100%', softWrap: false, style: _number)),
-          Text(
-            '${percent.round()}%',
-            softWrap: false,
-            semanticsLabel: brightness ? 'Brightness ${percent.round()}%' : 'Volume ${percent.round()}%',
-            style: boosted ? _number.copyWith(color: VyseColors.accent) : _number,
-          ),
-        ]),
-      ]),
-    );
-  }
-
-  static const _number = TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()]);
-}
-
-/// "Watch party" over the video: who's in charge.
-class _PartyPill extends StatelessWidget {
-  const _PartyPill({required this.host, this.control = false, this.waitingFor = const []});
-  final bool host;
-  final bool control; // may play and pause for everyone
-  final List<String> waitingFor; // people still loading
-
-  @override
-  Widget build(BuildContext context) {
-    final n = waitingFor.length;
-    return Glass(
-      solid: true, // over the video: a blur can't see the player's native video surface
-      radius: 20,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(n > 0 ? Icons.hourglass_top_rounded : Icons.groups_rounded, size: 16, color: VyseColors.accent),
-          const SizedBox(width: 8),
-          Text(
-            n > 0
-                ? 'Waiting for ${n == 1 ? waitingFor.first : '${waitingFor.first} and ${n - 1} more'} to load…'
-                : host
-                ? "Watch party · you're the host"
-                : control
-                ? 'Watch party · you can play and pause for everyone'
-                : 'Watch party · the host controls playback',
-            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Mute and deafen for the room's voice call, without leaving the video.
-class _VoiceButtons extends StatelessWidget {
-  const _VoiceButtons();
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([Voice.state, Voice.micOn, Voice.noMic, Voice.deafened, Voice.pushToTalk, Voice.talking]),
-    builder: (context, _) {
-      if (Voice.state.value != VoiceState.on) return const SizedBox.shrink();
-      final deaf = Voice.deafened.value;
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // (a device with no microphone listens only: no mic button)
-          if (Voice.noMic.value)
-            const SizedBox.shrink()
-          else if (Voice.pushToTalk.value)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Icon(
-                Voice.talking.value ? Icons.mic_rounded : Icons.mic_none_rounded,
-                size: 22,
-                color: Voice.talking.value ? const Color(0xFF3DDC97) : VyseDark.textDim,
-              ),
-            )
-          else
-            _IconBtn(
-              icon: Voice.micOn.value && !deaf ? Icons.mic_rounded : Icons.mic_off_rounded,
-              tooltip: Voice.micOn.value && !deaf ? 'Mute' : 'Unmute',
-              onTap: Voice.toggleMic,
-            ),
-          _IconBtn(icon: deaf ? Icons.headset_off_rounded : Icons.headset_rounded, tooltip: deaf ? 'Undeafen' : 'Deafen', onTap: Voice.toggleDeafen),
-          const SizedBox(width: 6),
-        ],
-      );
-    },
-  );
 }
 
 /// The desktop mini player: drag it anywhere, hover for play/pause and "back to the full window".

@@ -8,6 +8,7 @@ import 'package:source_kit/source_kit.dart';
 import 'package:vyse_tv/data/app_settings.dart';
 import 'package:vyse_tv/data/playback/playback_failure.dart';
 import 'package:vyse_tv/data/sources/film_sources/source_settings.dart';
+import 'package:vyse_tv/screens/player/player_overlays.dart';
 import 'package:vyse_tv/screens/player/player_page.dart';
 
 import 'harness.dart';

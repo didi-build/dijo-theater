@@ -24,7 +24,7 @@ void main() {
     await Bed.openPlayer(t);
     await Bed.down(t);
     // (a narrow screen has its own Play, in the middle of the picture)
-    final play = OnScreens.current == Screens.phone ? '_PhoneTransport' : 'PlayKey';
+    final play = OnScreens.current == Screens.phone ? 'PlayerPhoneTransport' : 'PlayKey';
     expect(Bed.focused(), contains(play), reason: 'the controls come up with focus on Play');
     final controls = await _walk(t, 'controls');
     controls.expectClean();

@@ -94,14 +94,14 @@ void main() {
     await Bed.left(t);
     expect(Bed.focused(), contains('PlayerRail'), reason: 'on the seek bar Left and Right seek; focus stays');
     await Bed.up(t, times: 8);
-    expect(Bed.focused(), contains('_IconBtn'), reason: 'Up, however long it is held, ends on the top bar (Back and Minimise), not on the Close button of the window');
+    expect(Bed.focused(), contains('PlayerIconButton'), reason: 'Up, however long it is held, ends on the top bar (Back and Minimise), not on the Close button of the window');
     await Bed.right(t, times: 2);
     expect(Bed.focused(), contains('_WinButton'), reason: 'Right from the end of the top bar leads to the buttons of the window');
     await Bed.right(t, times: 4);
     await Bed.up(t);
     expect(Bed.focused(), contains('_WinButton'));
     await Bed.down(t);
-    expect(Bed.focused(), contains('_IconBtn'), reason: 'Down (or Left off their first) leads back');
+    expect(Bed.focused(), contains('PlayerIconButton'), reason: 'Down (or Left off their first) leads back');
     expect(_controlsUp(t), isTrue, reason: 'pressing keys keeps the controls up');
 
     await Bed.back(t);
@@ -343,7 +343,7 @@ void main() {
 
   testWidgets('T3: every control, and every menu tab, can be reached with arrows; nothing is cut off', (t) async {
     await _open(t);
-    final report = await Walker(t, settle: () async {}, isNavbar: (p) => p.label.contains('_IconBtn')).run(maxPresses: 1200);
+    final report = await Walker(t, settle: () async {}, isNavbar: (p) => p.label.contains('PlayerIconButton')).run(maxPresses: 1200);
     debugPrint('walked ${report.places.length} places in ${report.presses} presses, ${report.problems.length} problem(s)');
     for (final p in report.problems) {
       debugPrint('PROBLEM $p', wrapWidth: 2000);
