@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme.dart';
-import '../../../data/usenet/usenet_sources.dart';
-import '../../../data/usenet/usenet_stats.dart';
-import '../../../dpad/focusable_wrapper.dart';
-import '../../../widgets/common.dart' show Pressable;
+import '../../../../core/theme.dart';
+import '../../../../data/usenet/usenet_sources.dart';
+import '../../../../data/usenet/usenet_stats.dart';
+import '../../../../dpad/focusable_wrapper.dart';
+import '../../../../widgets/common.dart' show Pressable;
 
 const _card = Color(0xFF0D0F18);
 const _danger = Color(0xFFF26B6B);

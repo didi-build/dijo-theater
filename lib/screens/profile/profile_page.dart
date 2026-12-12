@@ -29,7 +29,7 @@ import 'settings/playback_tab.dart';
 import 'settings/settings_kit.dart';
 import 'settings/sources_tab.dart';
 import 'settings/subtitles_tab.dart';
-import 'settings/usenet_tab.dart';
+import 'settings/usenet/usenet_tab.dart';
 
 /// Profile & settings, opened from the avatar at the bottom of the rail.
 ///

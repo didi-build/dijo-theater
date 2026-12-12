@@ -20,7 +20,7 @@ import '../../../widgets/common.dart';
 import '../../home/addon_home.dart' show AddonHome;
 import '../plugin_index_page.dart';
 import 'settings_kit.dart';
-import 'usenet_tab.dart';
+import 'usenet/usenet_tab.dart';
 
 /// Settings > Addons: sources come from your addons and plugins only with Streaming mode off. Says
 /// which way it is, with the switch right there (the button stays put either way, so a remote's
