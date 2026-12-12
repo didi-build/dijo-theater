@@ -71,6 +71,7 @@ import '../shell/shell.dart' show WindowBar;
 import 'caption_overlay.dart';
 import 'content_warning_overlay.dart';
 import 'picture_shape.dart';
+import 'playback_report_card.dart';
 import 'player_chrome.dart';
 import 'player_episodes.dart';
 import 'player_info.dart';
@@ -751,7 +752,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
         // the film comes first: it has stopped to load while its sound was being listened to
         if (v && _autoSync.earAtWork && _started && !_reopening && DateTime.now().difference(_seekAt) > const Duration(seconds: 3)) _autoSync.earGivesWay();
         // the report card counts a stop to load again (a seek's own loading is not one)
-        if (v && _reportFrame && !_reopening && DateTime.now().difference(_seekAt) > const Duration(seconds: 3)) _editReport((r) => r.withRebuffer());
+        if (v && _card.frameShown && !_reopening && DateTime.now().difference(_seekAt) > const Duration(seconds: 3)) _card.edit((r) => r.withRebuffer());
         if (!widget.party) return;
         _stallTimer?.cancel();
         if (v) {
@@ -964,7 +965,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     SubLog.line('==== player closed');
     _letGoOfTurn();
     // (kept after the page has gone: Settings shows the last playback's report card)
-    if (_report.value case final r?) unawaited(PlaybackReport.keep(r.closed(_reportClock.elapsedMilliseconds)));
+    _card.close();
     for (final setting in _subtitleSettings) {
       setting.removeListener(_subtitleStyleChanged);
     }
@@ -1064,11 +1065,11 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     // The report card keeps what Media3 knew of the video and what it gave it up for; the next
     // first frame is mpv's.
     final facts = _player.handOverFacts ?? const <String, Object?>{};
-    _reportFrame = false;
-    _editReport(
+    _card.engineChanged();
+    _card.edit(
       (r) => r
           .withMedia3((facts['stats'] as Map?)?.cast<String, Object?>() ?? const {})
-          .withHandOver(kind: why?.kind ?? 'error', reason: why?.reason ?? '', detail: facts['detail'] as String? ?? '', afterMs: facts['afterMs'] as int? ?? _reportClock.elapsedMilliseconds),
+          .withHandOver(kind: why?.kind ?? 'error', reason: why?.reason ?? '', detail: facts['detail'] as String? ?? '', afterMs: facts['afterMs'] as int? ?? _card.elapsedMs),
     );
     // (held a little longer than other notes: it is what a tester reads back to us)
     _switch(PlayerEngine.handOverNote(why), () {}, hold: const Duration(seconds: 5));
@@ -1626,7 +1627,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
         if (stats['videoTrackSupport'] is String) stats['videoTrackSupport'] as String,
         if (stats['videoDecoderLimit'] is String) stats['videoDecoderLimit'] as String,
       ].join('\n');
-      _editReport((r) => r.withStepDown(from: from, to: label, why: said));
+      _card.edit((r) => r.withStepDown(from: from, to: label, why: said));
       await _pickQuality(to, note: "This TV can't decode $from here · playing $label");
       if (mounted && !_started && _sources.isNotEmpty && _sources[_source] == src) _watchStart(src, _openSeq);
     }());
@@ -3838,7 +3839,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   void _watchForDroppedPart(pz.PlayerLog l) {
     // a Samsung TV: the video went to the TV's basic player (player_tizen.dart)
     if (l.prefix == 'tv-basic') {
-      _editReport((r) => r.withTvBasicPlayer(l.text.trim()));
+      _card.edit((r) => r.withTvBasicPlayer(l.text.trim()));
       SubLog.line("the TV's streaming player gave way to its basic player: ${l.text.trim()}");
       return;
     }
@@ -3855,7 +3856,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     if (!_droppedParts.add(part)) return;
     // (the track playing now: mpv deselects it right after this line)
     final track = _audioNow ?? _audioTracks.firstOrNull;
-    _editReport((r) => r.withDropped(part, l.text.trim()));
+    _card.edit((r) => r.withDropped(part, l.text.trim()));
     SubLog.line('mpv gave up the $part of this video: ${l.text.trim()}');
     unawaited(part == 'audio' ? _soundDropped(track) : _pictureDropped());
   }
@@ -3868,7 +3869,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     final line = l.text.trim();
     final secs = int.tryParse(RegExp(r'in (\d+) s').firstMatch(line)?[1] ?? '') ?? 30;
     SubLog.line('the server is busy: $line');
-    _editReport((r) => r.withServerBusy(line));
+    _card.edit((r) => r.withServerBusy(line));
     _switch('The server is busy · trying again in $secs s', () {}, hold: Duration(seconds: secs < 3 ? 3 : (secs > 65 ? 65 : secs)));
     final w = _watched;
     if (w != null && !_started) _watchStart(w.$1, w.$2, extra: Duration(seconds: secs + 5));
@@ -3911,7 +3912,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     } catch (_) {}
     if (!mounted || seq != _openSeq || (vid != null && vid != 'no')) return;
     const w = (title: 'No picture', why: "this device can't decode this video's picture", hint: 'Pick another source');
-    _editReport((r) => r.withFailure('no picture'));
+    _card.edit((r) => r.withFailure('no picture'));
     setState(() {
       _failure = w;
       _error = PlaybackFailure.line(w);
@@ -3936,7 +3937,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     // (a picture too big for the decoder, with a smaller quality to go to: that one plays instead)
     if (e.cause == pz.PlayerError.videoTooBig && _stepDown(e)) return;
     final relay = RelayLog.instance;
-    _editReport((r) => relay.used ? r.withFailure(e.message).withRelay(relay.line) : r.withFailure(e.message));
+    _card.edit((r) => relay.used ? r.withFailure(e.message).withRelay(relay.line) : r.withFailure(e.message));
     final ended = _gaveUp ||
         const {pz.PlayerError.playerInitFailed, pz.PlayerError.serverHttp404, pz.PlayerError.serverHttp500, pz.PlayerError.audioOutputFailed}.contains(e.cause);
     _gaveUp = false;
@@ -4040,31 +4041,15 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   // ── Stream info and the report card (player_info.dart, data/playback/playback_report.dart) ──
 
   /// What is playing and how it went, for the Stream info menu; the newest is kept for Settings.
-  final _report = ValueNotifier<PlaybackReport?>(null);
-  final _reportClock = Stopwatch(); // since this video was opened
-  bool _reportFrame = false; // its first frame has shown
-
-  void _editReport(PlaybackReport Function(PlaybackReport r) change) {
-    final r = _report.value;
-    // (not once the page has gone: what was kept as it closed is the last word)
-    if (r == null || !mounted) return;
-    final next = change(r);
-    if (identical(next, r)) return;
-    _report.value = next;
-    unawaited(PlaybackReport.keep(next));
-  }
+  final _card = PlaybackReportCard();
 
   /// A new report, for [src] being opened now.
   void _beginReport(StreamSource src) {
     final l = _films ? _playingLink : null;
     final addon = _pick?.stream.addon.name;
     final ep = _ep;
-    _reportClock
-      ..reset()
-      ..start();
-    _reportFrame = false;
     _saidLesser = false;
-    _report.value = PlaybackReport.begin(
+    _card.begin(PlaybackReport.begin(
       title: ep == null ? widget.media.title : '${widget.media.title} · ${episodeLabel(ep.season, ep.number)}',
       source: l?.source.name ?? addon ?? widget.server?.label ?? src.server,
       link: _torrent != null
@@ -4075,15 +4060,11 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       url: src.url,
       // (a Media3 player that has handed one video to mpv plays the next ones on mpv too)
       engine: _tvPlayer ? _player.playerType : (!_media3 ? 'mpv' : (_player.mpvCore ? 'mpv-kept' : 'media3')),
-    );
-    unawaited(PlaybackReport.keep(_report.value!));
-    unawaited(PlaybackReport.device().then((caps) => _editReport((r) => r.withDevice(caps))));
+    ));
   }
 
   void _reportFirstFrame() {
-    if (_reportFrame || _report.value == null) return; // (a seek shows a first frame too)
-    _reportFrame = true;
-    _editReport((r) => r.withFirstFrame(_reportClock.elapsedMilliseconds));
+    if (!_card.firstFrame()) return;
     unawaited(_refreshReport().then((_) => _sayLesser()));
   }
 
@@ -4095,7 +4076,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   /// the player is read once more when it had nothing to say of it yet.
   Future<void> _sayLesser({bool again = true}) async {
     if (!mounted || _saidLesser || widget.mini) return;
-    final report = _report.value;
+    final report = _card.report.value;
     if (report == null) return;
     final line = report.lesser;
     if (line == null) {
@@ -4114,48 +4095,21 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     );
   }
 
-  /// mpv's own names for what the report shows, where the engine has no stats call (a desktop).
-  static const _reportProperties = [
-    'video-codec', 'video-params/w', 'video-params/h', 'video-params/gamma', 'video-bitrate', 'container-fps', 'hwdec-current',
-    'audio-codec-name', 'audio-params/samplerate', 'audio-params/hr-channels', 'audio-params/format', 'audio-out-params/hr-channels',
-    'current-tracks/audio/codec-profile',
-    'current-tracks/audio/demux-channel-count', 'current-tracks/audio/demux-samplerate',
-  ];
-
   /// Reads the player again for the report: the picture and the sound as the engine has them,
   /// and the audio track and subtitle in use. Asked for when the first frame shows, and every
   /// couple of seconds while Stream info is open.
   Future<void> _refreshReport() async {
-    if (_report.value == null) return;
+    if (_card.report.value == null) return;
     // a Usenet release: what the engine says of it now
     final u = _usenet;
     if (u != null && _onUsenet) {
       unawaited(UsenetEngine.instance.diagnostics(u.id).then((d) {
-        if (d != null && mounted && _usenet?.id == u.id) _editReport((r) => r.withUsenet(UsenetPlay.liveFacts(u, d)));
+        if (d != null && mounted && _usenet?.id == u.id) _card.edit((r) => r.withUsenet(UsenetPlay.liveFacts(u, d)));
       }));
     }
-    final media3 = _media3 && !_player.mpvCore;
-    Map<String, Object?> facts;
-    try {
-      facts = await _player.getStats();
-      if (!media3 && facts['video-params/w'] == null && _player.mpvCore && _player.playerType != 'exoplayer') {
-        facts = {
-          for (final name in _reportProperties) name: await _player.getProperty(name),
-          'dvSourceProfile': int.tryParse(await _player.getProperty('current-tracks/video/dolby-vision-profile') ?? ''),
-        };
-      }
-    } catch (_) {
-      facts = const {};
-    }
-    if (!mounted) return;
     final audio = _audioNow;
     final t = _activeSubTrack;
-    _editReport((r) {
-      r = _tvPlayer ? r.withTv(facts) : (media3 ? r.withMedia3(facts) : r.withMpv(facts));
-      r = r.withSoundSettings(
-        passthrough: AppSettings.audioPassthrough.value,
-        decodeForced: AppSettings.volumeLevelling.value || AppSettings.audioChannels.value == 'stereo',
-      );
+    await _card.refresh(_player, media3: _media3 && !_player.mpvCore, tv: _tvPlayer, also: (r) {
       if (audio != null) r = r.withAudio(language: _audioName(audio), codec: audio.codec, channels: audio.channels, sampleRate: audio.sampleRate);
       return t == null
           ? r.withSubtitle()
@@ -5079,7 +5033,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
         if (_zoom != 100) '$_zoom%',
         if (_sleepMinutes != null) 'Sleep',
       ].join(' · '),
-    _Tab.info => _report.value?.title ?? '',
+    _Tab.info => _card.report.value?.title ?? '',
   };
 
   @override
@@ -5983,7 +5937,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       ],
     ),
     // (in the card it is reached from More, and goes back to it; a TV has a key for it)
-    _Tab.info => InfoPane(report: _report, onRefresh: () => unawaited(_refreshReport()), onBack: tvMenus ? null : () => setState(() => _tab = _Tab.more)),
+    _Tab.info => InfoPane(report: _card.report, onRefresh: () => unawaited(_refreshReport()), onBack: tvMenus ? null : () => setState(() => _tab = _Tab.more)),
   };
 }
 
