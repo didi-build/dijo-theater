@@ -27,6 +27,7 @@ import '../../data/discord/discord_status.dart';
 import '../../data/downloads/downloads.dart';
 import '../../data/live_tv/iptv_playback.dart' show IptvPlayback;
 import '../../data/party/party.dart' show PartyPresence;
+import '../../data/party/party_catch_up.dart';
 import '../../data/party/rooms.dart' show Rooms;
 import '../../data/party/watch_party.dart';
 import '../../data/playback/audio_focus.dart';
@@ -699,8 +700,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   bool _partySubExact = false; // what's on is the host's own file (this device's link to it)
   String? _partySubSaid; // the host's subtitle we said wouldn't load here (said once)
   final _subFailed = <String>{}; // subtitle links that wouldn't load for this video
-  DateTime? _partyJumpAt; // when a follower last jumped to catch up
-  DateTime _partySteadyAt = DateTime.now(); // when playback last came back from buffering
+  final _catchUp = PartyCatchUp(); // a follower keeping up with the host (data/party/party_catch_up.dart)
   Timer? _stallTimer;
   Timer? _startTimer;
   (StreamSource, int)? _watched; // what the start-up watch is on: the source and its load
@@ -758,8 +758,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
         if (v) {
           _stallTimer = Timer(const Duration(seconds: 1), () => _setStalled(true));
         } else {
-          _partySteadyAt = DateTime.now();
-          _partyJumpAt = null;
+          _catchUp.loaded();
           _setStalled(false);
         }
       }))
@@ -4765,10 +4764,8 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     }
   }
 
-  /// Followers match the host: speed, subtitle file and timing, play/pause, then position.
-  /// Syncplay's thresholds: over 5 s behind or 4 s ahead jumps (the room waits while that
-  /// loads), smaller gaps close by playing a touch faster or slower. Never while buffering or just
-  /// after it.
+  /// Followers match the host: speed, subtitle file and timing, play/pause, then position (how
+  /// far off is worth a jump, or a touch faster or slower: [PartyCatchUp]).
   void _partyFollow() {
     final s = WatchParty.state.value;
     if (s == null || !_follower || s.mine || !mounted) return;
@@ -4798,20 +4795,16 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
 
     if (s.playing != _playing && _started) s.playing ? _player.play() : _player.pause();
 
-    var rate = s.rate;
-    final now = DateTime.now(), jump = _partyJumpAt;
-    if (jump != null && !_buffering && now.difference(jump) > const Duration(seconds: 4)) _partyJumpAt = null; // landed in what was already loaded
-    final steady = !_buffering && _partyJumpAt == null && now.difference(_partySteadyAt) > const Duration(milliseconds: 1500);
-    if (_started && !_reopening && _seekTarget == null && _sources.isNotEmpty && steady) {
-      final want = s.now + (s.playing ? .1 : 0); // ~what the message took to arrive
-      final diff = want - _position.value.inMilliseconds / 1000; // > 0: behind the host
-      if (s.playing ? (diff > 5 || diff < -4) : diff.abs() > 1.5) {
-        _partyJumpAt = DateTime.now();
-        _seekTo(Duration(milliseconds: (want * 1000).round()));
-      } else if (s.playing && diff.abs() > .3) {
-        rate = s.rate * (1 + (diff > 0 ? 1 : -1) * (diff.abs() > 2 ? .1 : .05));
-      }
-    }
+    final move = _catchUp.next(
+      hostAt: s.now,
+      hostPlaying: s.playing,
+      hostRate: s.rate,
+      here: _position.value.inMilliseconds / 1000,
+      buffering: _buffering,
+      canSeek: _started && !_reopening && _seekTarget == null && _sources.isNotEmpty,
+    );
+    if (move.seekTo case final to?) _seekTo(Duration(milliseconds: (to * 1000).round()));
+    final rate = move.rate;
     if (_speed != s.rate && mounted) setState(() => _speed = s.rate);
     if ((_player.state.rate - rate).abs() > .001) _player.setRate(rate);
   }
