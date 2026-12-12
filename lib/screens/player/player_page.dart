@@ -46,10 +46,6 @@ import '../../data/sources/film_sources/source_settings.dart';
 import '../../data/sources/last_source.dart';
 import '../../data/sources/sources.dart';
 import '../../data/sources/torrents.dart';
-import '../../data/subtitles/auto_sync.dart';
-import '../../data/subtitles/mkv_subtitle_index.dart';
-import '../../data/subtitles/sound_listener.dart';
-import '../../data/subtitles/sound_sync.dart';
 import '../../data/subtitles/subtitle_match.dart';
 import '../../data/subtitles/subtitle_style.dart';
 import '../../data/subtitles/subtitles.dart' as sub;
@@ -82,6 +78,7 @@ import 'player_menus.dart';
 import 'player_overlays.dart';
 import 'seek_burst.dart';
 import 'sources_page.dart';
+import 'subtitle_auto_sync.dart';
 import 'subtitle_sync_panel.dart';
 import 'volume_slider.dart';
 
@@ -682,26 +679,12 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   List<pz.AudioTrack> _audioTracks = const [];
   pz.AudioTrack? _audioNow;
   List<SyncCue> _cues = const []; // lines of the subtitle in use, for the sync panel
-  // ── automatic subtitle sync (data/subtitles/auto_sync.dart): the downloaded file in use is
-  // timed by the video's own subtitles, read from the video file's index, or heard as the film
-  // plays (mpv keeps the video's own track on, hidden, as its second subtitle) ──
-  List<Span>? _syncFile; // the file being timed; null when nothing is
-  int _syncRun = 0; // the newest attempt: an older one that answers late is dropped
-  SyncMap? _syncMap; // where the file's lines belong, followed as the film plays
+  // ── automatic subtitle sync (subtitle_auto_sync.dart): it finds the timing, the page applies it ──
+  late final _autoSync = SubtitleAutoSync(_AutoSyncPlayback(this), onFit: (_) => _applySyncMap(_position.value.inMilliseconds / 1000));
   bool _syncSaid = false; // the "synced" note was shown for this file
-  String? _indexFor; // the video whose index was read for this file
-  AutoSync? _autoSync; // listening by ear, for the file in use; null when not
-  String? _autoSyncSid; // the video's own track it listens to (mpv's number for it)
-  String? _autoSyncUrl; // the video it listens on: another one starts it over
-  int _autoSyncLooked = 0; // lines heard at the last look
-  bool _autoSyncBusy = false; // a look is under way
   DateTime _syncReported = DateTime(0); // when a party last heard of a change
   double? _autoOffset; // the delay it set last (the next file may be timed too); null once you set one
   pz.Media? _lastOpened; // what the player opened last (the sound is heard from it)
-  String? _earFor; // the video listened to by ear for this file
-  bool _earAtWork = false; // a stretch of the film's sound is being fetched and heard right now
-  String? _earGaveWayFor; // the video whose listening was stopped because the film had to load
-  final _ear = SoundListener(); // hears stretches of its sound (sound_listener.dart)
   String _subtitle = AppSettings.autoSubtitles.value ? AppSettings.subtitleLanguage.value : 'Off';
   double _speed = 1;
   double _volume = playersHaveVolume ? 80 : 100; // (on a TV the remote sets the volume)
@@ -766,7 +749,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
         if (!mounted) return;
         setState(() => _buffering = v);
         // the film comes first: it has stopped to load while its sound was being listened to
-        if (v && _earAtWork && _started && !_reopening && DateTime.now().difference(_seekAt) > const Duration(seconds: 3)) _earGivesWay();
+        if (v && _autoSync.earAtWork && _started && !_reopening && DateTime.now().difference(_seekAt) > const Duration(seconds: 3)) _autoSync.earGivesWay();
         // the report card counts a stop to load again (a seek's own loading is not one)
         if (v && _reportFrame && !_reopening && DateTime.now().difference(_seekAt) > const Duration(seconds: 3)) _editReport((r) => r.withRebuffer());
         if (!widget.party) return;
@@ -792,7 +775,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
           _discord(); // (Discord's bar too)
         }
         final secs = p.inMilliseconds / 1000;
-        _autoSync?.position(secs);
+        _autoSync.position(secs);
         _applySyncMap(secs);
         if (_veil && !_buffering && mounted) setState(() => _veil = false);
         // mpv reports the position every frame; the bar only needs a few updates a second,
@@ -998,7 +981,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     if (pz.Pip.active.value) unawaited(pz.Pip.exit());
     _sleepTimer?.cancel();
     _tapSkipTimer?.cancel();
-    _ear.stop();
+    _autoSync.dispose();
     unawaited(_display.restore());
     _scanTimer?.cancel();
     _saveProgress();
@@ -2531,7 +2514,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       }
     }
     _pickBuiltIn(id);
-    unawaited(_autoSyncArm());
+    unawaited(_autoSync.arm());
   }
 
   /// The badges for what's on screen: the addon stream's, or the picture size on our own servers.
@@ -3708,28 +3691,19 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     );
   }
 
-  // ── automatic subtitle sync ──
+  // ── automatic subtitle sync (the timing itself: subtitle_auto_sync.dart) ──
 
-  /// Starts timing the downloaded file just put on by the video's own subtitles: from the video
-  /// file's index when it keeps one (whatever the engine), and on mpv also as it plays, with the
-  /// video's own track on, hidden; with none of its own, by the speech in its sound (whatever
-  /// the engine). Not when it is off in Settings, for a party guest on the
-  /// host's subtitles (the host's timing comes with them), or when the timing is yours: set by
-  /// hand, or remembered that way. And never for a subtitle that came with the video (inside its
-  /// file, or a file in its torrent): that one is in time already.
+  /// Starts timing the downloaded file just put on. Not when it is off in Settings, for a party
+  /// guest on the host's subtitles (the host's timing comes with them), or when the timing is
+  /// yours: set by hand, or remembered that way. And never for a subtitle that came with the
+  /// video (inside its file, or a file in its torrent): that one is in time already.
   void _autoSyncStart() {
     if (_cameWithVideo(_activeSubTrack)) return _autoSyncLeaves();
     _autoSyncStop();
     if (!AppSettings.autoSyncSubtitles.value || (_follower && !_ownSubs) || _subPath == null || _cues.isEmpty) return;
     if (_subOffset != 0 && _subOffset != _autoOffset) return;
-    final file = _syncFile = [for (final c in _cues) (c.start, c.end)];
     _syncSaid = false;
-    if (!_notMpv) {
-      _autoSync = AutoSync(file);
-      _autoSyncUrl = _playUrl;
-      _autoSyncLooked = 0;
-    }
-    unawaited(_autoSyncArm());
+    _autoSync.start(_cues);
   }
 
   /// A subtitle that came with the video is on: nothing times it, and a delay the automatic sync
@@ -3744,104 +3718,13 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     _applySubDelay();
   }
 
-  /// The video's own text subtitle to time a file by: a full one (not only the forced lines),
-  /// plain before styled (ASS signs and songs blur the timing), without sound descriptions when
-  /// there is a choice, in the file's language first, then English.
-  sub.SubtitleTrack? _autoSyncRef() {
-    final want = _activeSubTrack?.lang;
-    int rank(sub.SubtitleTrack t) =>
-        (t.format == 'ass' ? 8 : 0) + (RegExp(r'\b(SDH|CC)\b').hasMatch(t.release) ? 4 : 0) + (t.lang == want ? 0 : (t.lang == 'en' ? 1 : 2));
-    sub.SubtitleTrack? best;
-    for (final t in _builtIn) {
-      if (!t.url.startsWith('mpv-sid:') || t.release.contains('Forced')) continue;
-      if (best == null || rank(t) < rank(best)) best = t;
-    }
-    return best;
-  }
-
-  /// Looks for the video's own subtitles, again after each open: in the file's index (once for
-  /// each video), and on mpv as it plays, with the video's own track as its hidden second subtitle
-  /// (every open starts with none). Another video (a source or server switch) starts over.
-  Future<void> _autoSyncArm() async {
-    final file = _syncFile;
-    if (file == null) return;
-    final src = _source < _sources.length ? _sources[_source] : null;
-    if (src != null && !src.hls && _playUrl.isNotEmpty && _indexFor != _playUrl) {
-      _indexFor = _playUrl;
-      unawaited(_autoSyncFromIndex(_syncRun, _playUrl, src.headers, file));
-    }
-    // a website's stream keeps no index (and rarely subtitles of its own): by ear
-    if (src != null && src.hls) unawaited(_autoSyncByEar());
-    if (_autoSync == null || _notMpv) return;
-    final ref = _autoSyncRef();
-    if (ref == null) return; // nothing of the video's own to go by (yet)
-    if (_autoSyncUrl != _playUrl) {
-      _autoSync = AutoSync(file);
-      _autoSyncUrl = _playUrl;
-      _autoSyncLooked = 0;
-    }
-    final sid = ref.url.substring('mpv-sid:'.length);
-    if (sid == _autoSyncSid && _player.state.track.secondarySubtitle?.id == sid) return;
-    _autoSyncSid = sid;
-    SubLog.line('AUTO-SYNC listening to built-in #$sid (${ref.language}${ref.release.isEmpty ? '' : ' · ${ref.release}'}, ${ref.format})');
-    try {
-      await _player.setProperty('secondary-sub-visibility', 'no'); // first: it never shows
-      await _player.setProperty('secondary-sub-delay', '0');
-      if (_autoSyncSid != sid) return; // stopped meanwhile (another subtitle, your own timing)
-      await _player.setProperty('secondary-sid', sid);
-    } catch (e) {
-      SubLog.line('  AUTO-SYNC could not put it on: $e');
-    }
-  }
-
-  /// The video's own subtitles from the file's index: the whole film at once. A fit is followed
-  /// from then on, and the hidden track is taken off (there is nothing more to learn). With no
-  /// index, by ear.
-  Future<void> _autoSyncFromIndex(int run, String url, Map<String, String> headers, List<Span> file) async {
-    final tracks = await MkvSubtitleIndex.read(url, headers: headers);
-    if (run != _syncRun || !mounted) return;
-    // a full text track (not only the forced lines), plain before styled (ASS signs and songs
-    // blur the timing), without sound descriptions when there is a choice, in the file's
-    // language first, then English
-    final want = (_activeSubTrack?.lang ?? '').toLowerCase();
-    bool same(String a, String b) => a.length >= 2 && b.length >= 2 && a.substring(0, 2) == b.substring(0, 2);
-    int rank(MkvSubtitleTrack t) =>
-        (t.codec.contains('ASS') || t.codec.contains('SSA') ? 8 : 0) +
-        (t.hearingImpaired || RegExp(r'\b(SDH|CC)\b').hasMatch(t.name) ? 4 : 0) +
-        (same(t.lang.toLowerCase(), want) ? 0 : (t.lang.toLowerCase().startsWith('en') ? 1 : 2));
-    MkvSubtitleTrack? ref;
-    for (final t in tracks ?? const <MkvSubtitleTrack>[]) {
-      if (!t.text || t.forced || t.lines.length < 50) continue;
-      if (ref == null || rank(t) < rank(ref)) ref = t;
-    }
-    if (ref == null) {
-      SubLog.line('AUTO-SYNC no index of the video\'s own subtitles${tracks == null ? '' : ' (${tracks.length} subtitle tracks indexed)'}');
-      return _autoSyncByEar();
-    }
-    final end = math.max(ref.lines.last.$2, _duration.value.inMilliseconds / 1000);
-    final v = await fitInBackground(ref.lines, file, [(0, end + 1)], whole: true);
-    if (run != _syncRun || !mounted) return;
-    SubLog.line('AUTO-SYNC from the index ($ref): ${v.kind.name}: ${v.why}');
-    if (v.kind != AutoSyncKind.fits) return; // (mpv may still hear something as it plays)
-    _stopListening();
-    _follow(v.map!);
-  }
-
-  /// Takes the video's own track off mpv's second subtitle.
-  void _stopListening() {
-    _autoSync = null;
-    final sid = _autoSyncSid;
-    _autoSyncSid = null;
-    if (sid != null && !_notMpv) unawaited(_player.setProperty('secondary-sid', 'no').catchError((Object _) {}));
-  }
-
   /// "Sync automatically" turned off or on while you watch (in the subtitle menu, or Settings):
   /// off stops it and undoes a timing it set; on lines the file up now, even over a timing of
   /// your own (you asked it to).
   void _autoSyncSetting() {
     if (!mounted) return;
     if (AppSettings.autoSyncSubtitles.value) {
-      if (_syncFile == null && _subPath != null && !_cameWithVideo(_activeSubTrack) && !(_follower && !_ownSubs)) {
+      if (!_autoSync.active && _subPath != null && !_cameWithVideo(_activeSubTrack) && !(_follower && !_ownSubs)) {
         _autoOffset = _subOffset;
         _autoSyncStart();
       }
@@ -3861,137 +3744,26 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   /// What "Sync automatically" is doing for this video, under it in the subtitle menu.
   String get _autoSyncNote {
     final on = AppSettings.autoSyncSubtitles.value;
-    if (on && _syncMap != null) return 'Synced to the video';
+    if (on && _autoSync.map != null) return 'Synced to the video';
     if (on && _cameWithVideo(_activeSubTrack)) return 'Not for built-in subtitles';
     if (on && _follower && !_ownSubs) return "The host's timing is used";
     if (on && _subPath != null && _subOffset != 0 && _subOffset != _autoOffset) return 'Your own timing comes first';
     return 'Lines them up with the video';
   }
 
-  void _autoSyncStop() {
-    _syncRun++;
-    _syncFile = null;
-    _syncMap = null;
-    _indexFor = null;
-    _ear.stop();
-    _earFor = null;
-    _stopListening();
-  }
+  void _autoSyncStop() => _autoSync.stop();
 
-  /// The file timed by the film's speech (sound_sync.dart), for a video with nothing of its own
-  /// to go by: no index, and on mpv no text subtitles to follow as it plays. Once the film is
-  /// playing, two stretches of its sound, where the file has dialogue, are decoded ahead by
-  /// mpv's listener core (nothing is played out loud) and heard for speech; then two more if
-  /// that wasn't clear. Only a clear fit is followed. Not for a torrent: the stretches would
-  /// come from its peers, taking from the film's own download.
-  Future<void> _autoSyncByEar() async {
-    final media = _lastOpened;
-    if (_syncFile == null || media == null || _earFor == media.uri || _syncMap != null) return;
-    _earFor = media.uri;
-    final run = _syncRun;
-    // the film playing, its length and tracks known (and not competing with its start)
-    for (var i = 0; i < 90 && (!_started || _duration.value <= Duration.zero || _reopening); i++) {
-      await Future<void>.delayed(const Duration(seconds: 1));
-      if (run != _syncRun || !mounted) return;
-    }
-    if (!_started || _syncMap != null || _torrent != null) return;
-    // (an LG TV has no second player to hear the film with: its one decoder is showing it)
-    if (_tvPlayer) return;
-    if (!_notMpv && _autoSyncRef() != null) return; // its own subtitles, followed as it plays
-    if (_earGaveWayFor == media.uri) return; // (the film had to stop for it once: not again)
-    final lines = spokenLines([for (final c in _cues) (c.start, c.end, c.text)]);
-    // What is listened to: the smallest version of the stream there is. The sound is the same in
-    // every size and comes inside the picture's own pieces, so the 4K one costs ten times the
-    // 480p one for nothing. With no smaller version it is the film's own stream.
-    var url = media.uri, headers = media.headers ?? const <String, String>{};
-    var offset = _offset; // (a stream opened part way along counts its time from there)
-    var tall = StreamVariant.linesOf(qualityLabel(_videoW, _videoH));
-    final src = _sources.isEmpty || _source >= _sources.length ? null : _sources[_source];
-    final light = _variants.length > 1 ? StreamVariant.lightest(_variants) : null;
-    if (src != null && light != null && light.url != _playUrl) {
-      try {
-        url = src.hls ? await StreamProxy.instance.wrap(light.url) : light.url;
-        headers = src.hls ? const {} : src.headers;
-        offset = 0;
-        tall = light.lines;
-      } catch (_) {}
-      if (run != _syncRun || !mounted) return;
-    }
-    if (tooHeavyToHear(lines: tall, tv: PlatformDetector.isTV())) {
-      SubLog.line('AUTO-SYNC by ear: not on a TV for a ${tall}p stream with no smaller version (it would take from the film)');
-      return;
-    }
-    final spots = listenAt(lines, _duration.value.inMilliseconds / 1000, _position.value.inMilliseconds / 1000);
-    SubLog.line('AUTO-SYNC by ear: listening at ${spots.map((s) => '${s.round()}s').join(', ')}${light != null && offset == 0 && url != media.uri ? ' (to the ${light.label} version)' : ''}');
-    final heard = <Heard>[];
-    try {
-      for (var k = 0; k < spots.length; k++) {
-        _earAtWork = true;
-        final h = await _ear.hear(url, headers, spots[k] - offset);
-        _earAtWork = false;
-        if (_earGaveWayFor == media.uri) return;
-        if (run != _syncRun || !mounted || _syncMap != null) return;
-        SubLog.line('  heard ${spots[k].round()}s: ${h == null ? 'nothing' : '${(h.speech.where((x) => x == 1).length / h.speech.length * 100).round()}% speech'}');
-        if (h != null) heard.add(Heard(spots[k], h.speech));
-        if (heard.length < 2 || (k != 1 && k != spots.length - 1)) continue;
-        final v = await fitToSpeechInBackground(heard, lines);
-        if (run != _syncRun || !mounted) return;
-        SubLog.line('AUTO-SYNC by ear: ${v.kind.name}: ${v.why}');
-        if (v.kind == AutoSyncKind.fits) return _follow(v.map!);
-      }
-    } finally {
-      _earAtWork = false;
-      if (run == _syncRun && mounted) _ear.stop(); // nothing more to hear
-    }
-  }
-
-  /// The film stopped to load while its sound was being listened to: the listening ends there,
-  /// for this video. Timing the subtitles is not worth a film that stutters; they keep the
-  /// timing they have.
-  void _earGivesWay() {
-    _earAtWork = false;
-    _earGaveWayFor = _lastOpened?.uri;
-    _ear.stop();
-    SubLog.line('AUTO-SYNC by ear: the film stopped to load, so the listening stops for this video');
-  }
-
-  /// A line of the video's own track, as it shows (hidden). Every 8 lines once there are enough
-  /// (every 40 after a couple of hundred), a look at where the file fits, away from the screen's
-  /// thread. A fit is followed, and the listening goes on, so a part further on that needs
-  /// another shift is found too. Only a clear answer changes anything.
+  /// A line of the video's own track, as it shows (hidden), for the sync listening as it plays.
   void _autoSyncHeard((double, double) line) {
-    final a = _autoSync;
-    if (a == null || _reopening) return;
+    if (!_autoSync.listening) return;
     if (!AppSettings.autoSyncSubtitles.value) return _autoSyncStop();
-    a.line(line.$1 + _offset, line.$2 + _offset);
-    final every = a.lineCount < AutoSync.maxLines ? 8 : 40;
-    if (_autoSyncBusy || a.lineCount < minLines || a.lineCount - _autoSyncLooked < every) return;
-    _autoSyncLooked = a.lineCount;
-    _autoSyncBusy = true;
-    final run = _syncRun, heard = a.lineCount;
-    fitInBackground(a.heard, a.file, a.played).then((v) {
-      _autoSyncBusy = false;
-      if (run != _syncRun || !mounted || _autoSync != a) return;
-      SubLog.line('AUTO-SYNC as it plays: ${v.kind.name}: ${v.why}');
-      if (v.kind == AutoSyncKind.fits) return _follow(v.map!);
-      // nothing clear after a couple of hundred lines, and nothing found before: let it go
-      if (heard >= AutoSync.maxLines && _syncMap == null) _stopListening();
-    }, onError: (Object e) {
-      _autoSyncBusy = false;
-      SubLog.line('AUTO-SYNC failed: $e');
-    });
-  }
-
-  /// Follows [m] from now on: the file's delay is kept to it as the film plays.
-  void _follow(SyncMap m) {
-    _syncMap = m;
-    _applySyncMap(_position.value.inMilliseconds / 1000);
+    _autoSync.heard(line);
   }
 
   /// The file's delay for this moment of the film [t], by the map being followed. The first
   /// change says so; the ones after (a file that slides, a part with another shift) are quiet.
   void _applySyncMap(double t) {
-    final m = _syncMap;
+    final m = _autoSync.map;
     if (m == null || !mounted) return;
     final d = (m.delayAt(t) * 100).round() / 100;
     if ((d - _subOffset).abs() < .05) return;
@@ -6547,4 +6319,45 @@ class _MiniNextState extends State<_MiniNext> with SingleTickerProviderStateMixi
       ),
     ),
   );
+}
+
+/// What the automatic subtitle sync reads of the playback (see [AutoSyncPlayback]).
+class _AutoSyncPlayback implements AutoSyncPlayback {
+  _AutoSyncPlayback(this._s);
+  final _PlayerPageState _s;
+
+  @override
+  pz.Player get player => _s._player;
+  @override
+  bool get notMpv => _s._notMpv;
+  @override
+  bool get tvPlayer => _s._tvPlayer;
+  @override
+  String get playUrl => _s._playUrl;
+  @override
+  StreamSource? get source => _s._source < _s._sources.length ? _s._sources[_s._source] : null;
+  @override
+  List<StreamVariant> get variants => _s._variants;
+  @override
+  int get pictureLines => StreamVariant.linesOf(qualityLabel(_s._videoW, _s._videoH));
+  @override
+  double get offset => _s._offset;
+  @override
+  Duration get duration => _s._duration.value;
+  @override
+  Duration get position => _s._position.value;
+  @override
+  bool get started => _s._started;
+  @override
+  bool get reopening => _s._reopening;
+  @override
+  bool get torrent => _s._torrent != null;
+  @override
+  pz.Media? get lastOpened => _s._lastOpened;
+  @override
+  List<sub.SubtitleTrack> get builtIn => _s._builtIn;
+  @override
+  sub.SubtitleTrack? get activeTrack => _s._activeSubTrack;
+  @override
+  List<SyncCue> get cues => _s._cues;
 }
