@@ -30,6 +30,7 @@ import '../../data/live_tv/iptv_playback.dart' show IptvPlayback;
 import '../../data/party/party.dart' show PartyPresence;
 import '../../data/party/party_catch_up.dart';
 import '../../data/party/rooms.dart' show Rooms;
+import '../../data/party/shared_link.dart';
 import '../../data/party/watch_party.dart';
 import '../../data/playback/audio_focus.dart';
 import '../../data/playback/decode_check.dart';
@@ -2219,27 +2220,9 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       }
       setState(() => _loadNote = null);
     }
-    final m = l;
-    final url = m?['url'];
-    if (m == null || url is! String || url.isEmpty || url == _sharedSkip) return false;
-    final headers = <String, String>{
-      if (m['headers'] is Map) for (final e in (m['headers'] as Map).entries) '${e.key}': '${e.value}',
-    };
-    final src = StreamSource(
-      url: url,
-      server: '${m['server'] ?? 'Host'}',
-      quality: '${m['quality'] ?? ''}',
-      referrer: '${m['referrer'] ?? ''}',
-      userAgent: '${m['userAgent'] ?? ''}',
-      headers: headers,
-      hls: m['hls'] != false,
-      audio: m['audio'] is String ? m['audio'] as String : null,
-      qualities: [
-        if (m['qualities'] is List)
-          for (final q in m['qualities'] as List)
-            if (q is Map && q['url'] is String) (label: '${q['label'] ?? ''}', url: q['url'] as String),
-      ],
-    );
+    final src = SharedLink.decode(l);
+    if (src == null || src.url == _sharedSkip) return false;
+    final url = src.url, headers = src.headers;
     final proxy = StreamProxy.instance;
     proxy.useHeaders(src.url, headers);
     for (final q in src.qualities) {
@@ -2297,29 +2280,13 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   /// only exists on this machine (our torrent engine, your own media server) or none was found,
   /// so guests look for their own. Null while it's still loading.
   Map<String, dynamic>? get _shareLink {
-    if (widget.server != null) return const {'own': true};
+    if (widget.server != null) return SharedLink.own;
     // a plugin's link is often only good for whoever asked: guests run the plugin themselves
-    if (_pick?.stream.plugin != null) return const {'own': true};
+    if (_pick?.stream.plugin != null) return SharedLink.own;
     if (_loadingSources) return null;
-    if (_torrent != null) return const {'own': true};
-    if (_sources.isEmpty || _source >= _sources.length) return _error != null ? const {'own': true} : null;
-    final s = _sources[_source];
-    final host = Uri.tryParse(s.url)?.host ?? '';
-    if (!s.url.startsWith('http') || host.isEmpty || host == 'localhost' || host == '127.0.0.1' || host == '::1') return const {'own': true};
-    final l = <String, dynamic>{
-      'url': s.url,
-      'server': s.server,
-      'quality': s.quality,
-      'hls': s.hls,
-      if (s.headers.isNotEmpty) 'headers': s.headers,
-      if (s.referrer.isNotEmpty) 'referrer': s.referrer,
-      if (s.userAgent.isNotEmpty) 'userAgent': s.userAgent,
-      'audio': ?s.audio,
-      if (s.qualities.isNotEmpty) 'qualities': [for (final q in s.qualities.take(4)) {'label': q.label, 'url': q.url}],
-    };
-    // the room's state has a size cap: the other qualities go first
-    if (jsonEncode(l).length > 3000) l.remove('qualities');
-    return jsonEncode(l).length > 3000 ? const {'own': true} : l;
+    if (_torrent != null) return SharedLink.own;
+    if (_sources.isEmpty || _source >= _sources.length) return _error != null ? SharedLink.own : null;
+    return SharedLink.encode(_sources[_source]);
   }
 
   // ── your own server (Plex, Jellyfin, Emby) ──
