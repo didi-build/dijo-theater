@@ -39,6 +39,7 @@ import '../../data/playback/outside_play.dart';
 import '../../data/playback/playback_failure.dart';
 import '../../data/playback/playback_report.dart';
 import '../../data/playback/player_engine.dart';
+import '../../data/playback/resume_plan.dart';
 import '../../data/playback/stream_proxy.dart';
 import '../../data/playback/watch_progress.dart';
 import '../../data/sources/addon_fallback.dart';
@@ -2068,28 +2069,25 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     _nextPressed = false;
     final saved = widget.server != null ? null : WatchProgress.find(widget.media);
     final room = widget.party ? WatchParty.state.value : null;
-    if (_follower &&
-        _resumeOverride == null &&
-        room != null &&
-        !room.isMusic &&
-        !room.isLive &&
-        room.media.key == widget.media.key &&
-        room.season == ep?.season &&
-        room.episode == ep?.number &&
-        room.now > 5) {
-      _resumeOverride = Duration(milliseconds: (room.now * 1000).round());
-    }
-    _resumeAt = _resumeOverride ??
-        (saved != null && saved.season == ep?.season && saved.episode == ep?.number && saved.fraction < WatchProgress.finishedAt ? saved.position : null);
+    final plan = planResume(
+      saved: saved,
+      season: ep?.season,
+      episode: ep?.number,
+      override: _resumeOverride,
+      follower: _follower,
+      roomAt: room != null && !room.isMusic && !room.isLive && room.media.key == widget.media.key && room.season == ep?.season && room.episode == ep?.number
+          ? room.now
+          : null,
+    );
+    _resumeAt = plan.resumeAt;
     _resumeOverride = null;
     // carrying on with this film or episode: the subtitle and timing you had beat Settings
-    final sameEp = saved != null && saved.season == ep?.season && saved.episode == ep?.number;
-    _restoreSub = sameEp && !_follower ? saved.subtitle : null;
+    _restoreSub = plan.subtitle;
     _autoOffset = null;
-    if (_restoreSub != null && _restoreSub!['off'] != true) {
-      _subOffset = saved!.subDelay;
+    if (plan.subDelay case final d?) {
+      _subOffset = d;
       // timed by the automatic sync, not by you: it may be timed again (another source, a later spot)
-      if (_restoreSub!['autoSync'] == true) _autoOffset = _subOffset;
+      if (plan.delayIsAuto) _autoOffset = d;
     }
     _player.stop();
     _subPath = null;
