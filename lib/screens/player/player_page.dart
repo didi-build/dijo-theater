@@ -40,6 +40,8 @@ import '../../data/playback/playback_report.dart';
 import '../../data/playback/player_engine.dart';
 import '../../data/playback/stream_proxy.dart';
 import '../../data/playback/watch_progress.dart';
+import '../../data/sources/addon_fallback.dart';
+import '../../data/sources/addon_open.dart';
 import '../../data/sources/addons.dart';
 import '../../data/sources/badges.dart';
 import '../../data/sources/debrid/debrid.dart';
@@ -2591,8 +2593,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     _resumeOverride = _position.value > const Duration(seconds: 5) ? _position.value : null;
     _pick = p;
     // picked by hand: the next episodes follow this one, not the best
-    _bestPicked = false;
-    _bestRest = const [];
+    _fallback.picked();
     _switch('Switching to ${p.stream.addon.name}', () {});
     _loadAndPlay();
   }
@@ -2601,16 +2602,10 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   // It never plays anything by itself. You pick the first source; the Next episode button (the
   // Up next card too) then plays the best match for the next one, by your autoplay order.
 
-  bool _bestPicked = false; // what's playing was chosen for you (by Next), not picked by hand
-  List<AddonPick> _bestRest = const []; // the next best ones, should it not play
-  int _bestTries = 0;
-  List<AddonPick> _againRest = const []; // a party guest's: the host's plugin's next closest links here
-  int _againTries = 0;
+  final _fallback = AddonFallback(); // the next best (or closest) behind what's playing (data/sources/addon_fallback.dart)
 
   /// Next was pressed for the episode about to load. [_loadAndPlay] takes it and clears it.
   bool _nextPressed = false;
-
-  bool get _autoBest => _bestPicked && AppSettings.autoplayBest.value;
 
   /// Your addons' streams for [ep] in the order to try them: your autoplay order from Settings,
   /// or best first without one ([Addons.best]). Without the ones that would have to ask first:
@@ -2623,16 +2618,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       final p2p = AppSettings.p2pStreaming.value && !widget.party;
       // (a room plays no Usenet release: each one is your own providers')
       final list = await Addons.best(t, where: (s) => (!s.torrent || Debrid.active || p2p) && !(s.usenet && widget.party));
-      final group = like?.stream.bingeGroup;
-      if (group != null && list.isNotEmpty) {
-        final same = list.takeWhile((s) => s.rank == list.first.rank).where((s) => s.bingeGroup == group).firstOrNull;
-        if (same != null) {
-          list
-            ..remove(same)
-            ..insert(0, same);
-        }
-      }
-      return [for (final s in list) AddonPick(s, t)];
+      return [for (final s in AddonFallback.sameReleaseFirst(list, like?.stream.bingeGroup)) AddonPick(s, t)];
     } catch (_) {
       return const [];
     }
@@ -2640,9 +2626,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
 
   void _useBest(List<AddonPick> found) {
     _pick = found.first;
-    _bestRest = found.sublist(1);
-    _bestPicked = true;
-    _bestTries = 0;
+    _fallback.best(found);
     final s = found.first.stream;
     showToast(
       context,
@@ -2656,30 +2640,16 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     );
   }
 
-  /// The best source didn't play: the next one down your order, a few times over.
+  /// The source picked for you didn't play: the next one lined up behind it ([AddonFallback]).
   bool _nextBest(int id) {
     if (!mounted || id != _loadId) return false;
-    // a party guest's link from the host's plugin: the next most like the host's
-    if (_follower && _againRest.isNotEmpty && _againTries < 3 && _pick?.stream.plugin != null) {
-      _againTries++;
-      _pick = _againRest.first;
-      _againRest = _againRest.sublist(1);
-      setState(() {
-        _error = null;
-        _loadingSources = true;
-        _loadNote = "That one didn't play. Trying the next closest…";
-      });
-      unawaited(_loadPicked(id));
-      return true;
-    }
-    if (!_autoBest || _bestRest.isEmpty || _bestTries >= 4) return false;
-    _bestTries++;
-    _pick = _bestRest.first;
-    _bestRest = _bestRest.sublist(1);
+    final next = _fallback.next(follower: _follower, fromPlugin: _pick?.stream.plugin != null, autoplayBest: AppSettings.autoplayBest.value);
+    if (next == null) return false;
+    _pick = next.pick;
     setState(() {
       _error = null;
       _loadingSources = true;
-      _loadNote = "That one didn't play. Trying the next best…";
+      _loadNote = next.note;
     });
     unawaited(_loadPicked(id));
     return true;
@@ -2735,8 +2705,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
         next = await Addons.follow(pick, ep.season, ep.number);
         if (!mounted || id != _loadId) return;
         // following what you picked: there's no "next best" lined up behind it
-        _bestPicked = false;
-        _bestRest = const [];
+        _fallback.picked();
       }
       if (next == null) return _toSources(ep);
       pick = _pick = next;
@@ -2745,7 +2714,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     // the one most like the host's (theirs is often only good for them)
     if (pick.stream.findHere) {
       final ref = pick.stream.plugin!;
-      _againRest = const [];
+      _fallback.closest(const []);
       setState(() => _loadNote = "Finding the host's stream with ${ref.name}…");
       final found = await Addons.pluginAgain(pick);
       if (!mounted || id != _loadId) return;
@@ -2758,8 +2727,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
         return;
       }
       pick = _pick = found.first;
-      _againRest = found.sublist(1);
-      _againTries = 0;
+      _fallback.closest(found);
     }
     // a torrent from the last episode stops downloading
     final was = _torrent;
@@ -2804,58 +2772,32 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     }
     if (!mounted || id != _loadId) return;
     final StreamSource src;
-    if (viaDebrid) {
+    if (pick.stream.torrent) {
       final st = pick.stream;
-      setState(() => _loadNote = 'Getting it from ${Debrid.name}…');
-      try {
-        final f = await Debrid.resolve(st, season: widget.anime != null ? null : ep?.season, episode: ep?.number, episodeTitle: ep?.name);
-        if (!mounted || id != _loadId) return;
-        unawaited(Torrents.forgetPrepared());
-        _loadNote = null;
-        src = StreamSource(url: f.downloadUrl, server: st.addon.name, quality: st.quality, referrer: '', userAgent: '', hls: false);
-      } catch (e) {
-        if (!mounted || id != _loadId) return;
-        if (_nextBest(id)) return;
-        final why = '$e'.replaceFirst(RegExp(r'^\w*Exception[^:]*:\s*'), '').trim();
-        setState(() {
-          _loadNote = null;
-          _loadingSources = false;
-          _error = "${Debrid.name} couldn't get this one${why.isEmpty || why.length > 140 ? '' : ': $why'}. Try another source.";
-        });
-        return;
+      final season = widget.anime != null ? null : ep?.season; // (anime counts its episodes on their own)
+      final AddonOpen opened;
+      if (viaDebrid) {
+        setState(() => _loadNote = 'Getting it from ${Debrid.name}…');
+        opened = await openViaDebrid(st, season: season, episode: ep?.number, episodeTitle: ep?.name);
+      } else {
+        _watchTorrent(st.infoHash!);
+        setState(() => _torrentNote = 'Finding peers…');
+        opened = await openPeerToPeer(st, season: season, episode: ep?.number, episodeTitle: ep?.name);
       }
-    } else if (pick.stream.torrent) {
-      // peer to peer: our engine fetches it and the player streams it from 127.0.0.1
-      final st = pick.stream;
-      _watchTorrent(st.infoHash!);
-      setState(() => _torrentNote = 'Finding peers…');
-      try {
-        // the season and episode are for a source that names no file (the built-in one): the
-        // episode's file is then found by name. Anime has no season number here, as with debrid.
-        final url = await Torrents.open(
-          st.infoHash!,
-          fileIdx: st.fileIdx,
-          filename: st.filename,
-          trackers: st.trackers,
-          title: st.release,
-          season: widget.anime != null ? null : ep?.season,
-          episode: ep?.number,
-          episodeTitle: ep?.name,
-        );
-        if (!mounted || id != _loadId) return;
-        unawaited(_torrentSubtitles(st.infoHash!, id));
-        unawaited(Torrents.forgetPrepared()); // ones only pointed at on the sources list go
-        src = StreamSource(url: url, server: st.addon.name, quality: st.quality, referrer: '', userAgent: '', hls: false);
-      } catch (e) {
-        if (!mounted || id != _loadId) return;
-        if (_nextBest(id)) return;
-        setState(() {
-          _loadingSources = false;
-          _error = e is EpisodeNotInTorrent
-              ? "This torrent doesn't have that episode. Try another source."
-              : 'No peers for this torrent right now. Try another source.';
-        });
-        return;
+      if (!mounted || id != _loadId) return;
+      switch (opened) {
+        case AddonOpenFailed(:final message):
+          if (_nextBest(id)) return;
+          setState(() {
+            _loadNote = null;
+            _loadingSources = false;
+            _error = message;
+          });
+          return;
+        case AddonOpened(:final source):
+          _loadNote = null;
+          if (!viaDebrid) unawaited(_torrentSubtitles(st.infoHash!, id));
+          src = source;
       }
     } else if (pick.stream.usenet) {
       final opened = await _openUsenet(id, ep);
