@@ -54,7 +54,6 @@ import '../../data/trackers/media_ref.dart';
 import '../../data/trackers/tracker_hub.dart';
 import '../../data/usenet/usenet_engine.dart';
 import '../../data/usenet/usenet_play.dart';
-import '../../data/usenet/usenet_stats.dart' show UsenetDiagnostics, UsenetStartupTrace;
 import '../../dpad/dpad_picture.dart';
 import '../../dpad/dpad_root.dart' show backBindings;
 import '../../dpad/dpad_traversal.dart';
@@ -82,6 +81,7 @@ import 'seek_burst.dart';
 import 'sources_page.dart';
 import 'subtitle_auto_sync.dart';
 import 'subtitle_sync_panel.dart';
+import 'usenet_playback.dart';
 import 'volume_slider.dart';
 
 /// The episode being played, when the title is a show.
@@ -529,14 +529,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   int? _siteSubsFor; // the load they were asked for (once each)
   String? _torrent; // info hash of the torrent playing (through our engine)
 
-  // A Usenet release playing through this device's Usenet engine (lib/data/usenet): its session
-  // is ours, let go when another source plays or the page goes.
-  UsenetSession? _usenet;
-  UsenetFallback? _usenetFallback; // the Usenet results after the one picked, should it not play
-  bool _usenetGoesOn = false; // the next load carries on down [_usenetFallback], not afresh
-  bool _usenetFrame = false; // its first frame has shown
-  UsenetStartupTrace? _usenetTrace; // how its start went (Settings > Usenet > Diagnostics)
-  bool _usenetTrying = false; // a release that stopped for good is being replaced
+  final _usenet = UsenetPlayback(); // a Usenet release playing through this device's engine (usenet_playback.dart)
   String? _torrentNote; // "12 peers · 4.1 MB/s", under the spinner while it loads
   String? _loadNote; // "Getting it from Real-Debrid…", "Waiting for the host's stream…"
   String? _sharedUrl; // a party guest playing the host's own link
@@ -828,7 +821,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
         _seekBurst.landed();
         _frozen.frame();
         _reportFirstFrame();
-        _usenetFirstFrame();
+        if (_onUsenet) _usenet.firstFrame(_pick?.stream);
       }))
       ..add(_player.streams.fileLoaded.listen((_) => unawaited(_applyShape(fresh: true))))
       // (why it did not play: on the report card, and said on screen when it ended the video)
@@ -989,7 +982,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     TrackerHub.playerClosed(this);
     _torrentTimer?.cancel();
     if (_torrent != null) unawaited(Torrents.release(_torrent!)); // stop downloading it
-    _releaseUsenet(); // the engine lets the release go
+    _usenet.release(); // the engine lets the release go
     _hide?.cancel();
     _noteTimer?.cancel();
     _reopenTimer?.cancel();
@@ -2764,7 +2757,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     }
     // a Usenet release from before, with something else to play now: the engine lets it go (the
     // next Usenet release's open lets go of it by itself, once that one is ready)
-    if (!pick.stream.usenet) _releaseUsenet();
+    if (!pick.stream.usenet) _usenet.release();
     // a Usenet release plays from your own providers through this device's engine: nobody else
     // in a room could play it
     if (pick.stream.usenet && widget.party) {
@@ -2884,163 +2877,66 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
 
   // ── Usenet ──
 
-  /// Opens the picked Usenet release in the engine, which the player then streams from
-  /// 127.0.0.1. One that won't open is followed, with Automatic Usenet fallback on (Settings >
-  /// Usenet), by the Usenet results listed after it, within the tries and the time allowed.
+  /// Opens the picked Usenet release (or, with Automatic Usenet fallback on, the ones after it).
   /// Null when nothing opened (why is on screen) or this load was replaced.
   Future<StreamSource?> _openUsenet(int id, PlayerEpisode? ep) async {
-    final goesOn = _usenetGoesOn && _usenetFallback != null;
-    _usenetGoesOn = false;
-    final fb = goesOn ? _usenetFallback! : (_usenetFallback = UsenetFallback.take(_pick!.stream));
-    var pick = _pick!;
-    var first = !goesOn;
-    while (true) {
-      final st = pick.stream;
-      setState(() => _loadNote = first ? 'Opening Usenet stream…' : fb.nextMessage());
-      final clock = Stopwatch()..start();
-      final trace = UsenetStartupTrace();
-      try {
-        final session = await UsenetPlay.open(st, season: widget.anime != null ? null : ep?.season, episode: ep?.number, allowance: fb.allowance(initial: first), trace: trace);
-        // (a replacement opened after Automatic Usenet fallback was turned off isn't played)
-        if (!mounted || id != _loadId || (!first && !fb.enabled)) {
-          if (UsenetEngine.instance.owned == session.id) unawaited(UsenetEngine.instance.release(session.id));
-          if (mounted && id == _loadId) {
-            setState(() {
-              _loadNote = null;
-              _loadingSources = false;
-              _error = 'No more working Usenet releases. Pick another source.\n${fb.failureMessage}';
-            });
-          }
-          return null;
-        }
-        fb.opened(clock.elapsed);
-        _usenet = session;
-        _usenetFrame = false;
-        _usenetTrace = trace
-          ..mark('resolved')
-          ..mark('prepare');
-        _pick = pick;
-        unawaited(_usenetSubtitles(session, id));
-        return StreamSource(url: session.url, server: st.addon.name, quality: st.quality, referrer: '', userAgent: '', hls: false);
-      } catch (e) {
-        if (!mounted || id != _loadId) return null;
-        fb.failed(st, e, clock.elapsed);
-        final next = fb.next();
-        if (next != null) {
-          pick = AddonPick(next, pick.target);
-          first = false;
-          continue;
-        }
-        if (_nextBest(id)) return null;
+    final r = await _usenet.open(
+      _pick!,
+      season: widget.anime != null ? null : ep?.season,
+      episode: ep?.number,
+      note: (n) => setState(() => _loadNote = n),
+      stale: () => !mounted || id != _loadId,
+    );
+    switch (r) {
+      case UsenetStale():
+        return null;
+      case UsenetGaveUp(:final message, :final othersMayPlay):
+        if (othersMayPlay && _nextBest(id)) return null;
         setState(() {
           _loadNote = null;
           _loadingSources = false;
-          _error = _usenetWhy(e, fb);
+          _error = message;
         });
         return null;
-      }
+      case UsenetOpened(:final source, :final pick, :final subtitles):
+        _pick = pick;
+        if (subtitles.isNotEmpty) {
+          setState(() => _builtIn = [..._builtIn.where((t) => _isBuiltIn(t.url)), ...subtitles]);
+          _pickBuiltIn(id);
+        }
+        return source;
     }
-  }
-
-  /// Why no Usenet release played, for the middle of the screen.
-  static String _usenetWhy(Object e, UsenetFallback fb) {
-    final why = UsenetPlay.explanation(e is UsenetEngineError ? e.kind : null);
-    if (fb.attempts > 0) return 'No more working Usenet releases. Pick another source.\n${why ?? fb.failureMessage}';
-    return why ?? '${UsenetPlay.shortReason(e).replaceAll(RegExp(r'[.\s]+$'), '')}. Try another source.';
-  }
-
-  /// Subtitle files that came in the release, served by the engine.
-  Future<void> _usenetSubtitles(UsenetSession session, int id) async {
-    if (session.subtitles.isEmpty || !mounted || id != _loadId) return;
-    final tracks = <sub.SubtitleTrack>[
-      for (final (i, f) in session.subtitles.indexed)
-        sub.subtitleTrack(
-          'usenet-$i',
-          'Built in',
-          sub.exactLanguage(f.lang) ?? (f.lang.isEmpty ? 'und' : f.lang),
-          f.url,
-          release: f.filename,
-          format: _subFormat(f.filename),
-        ),
-    ];
-    setState(() => _builtIn = [..._builtIn.where((t) => _isBuiltIn(t.url)), ...tracks]);
-    _pickBuiltIn(id);
-  }
-
-  static String _subFormat(String name) {
-    final ext = name.split('.').last.toLowerCase();
-    return ext == 'ssa' ? 'ass' : ext;
   }
 
   /// The Usenet release playing, if the player is on its engine address now.
-  bool get _onUsenet {
-    final u = _usenet;
-    if (u == null || _sources.isEmpty || _source >= _sources.length) return false;
-    return _sources[_source].url == u.url;
-  }
+  bool get _onUsenet => _usenet.playing(_sources.isEmpty || _source >= _sources.length ? null : _sources[_source].url);
 
-  /// The first frame of a Usenet release: it plays with your providers (AVAILABLE on the
-  /// sources list for two weeks, and counted in Settings > Usenet's statistics).
-  void _usenetFirstFrame() {
-    if (_usenetFrame || !_onUsenet) return;
-    _usenetFrame = true;
-    final s = _pick?.stream;
-    if (s != null && s.usenet) UsenetPlay.played(s);
-    final trace = _usenetTrace, session = _usenet;
-    _usenetTrace = null;
-    if (trace != null && session != null) unawaited(UsenetDiagnostics.instance.record(session, trace..mark('first_frame')));
-  }
-
-  /// The player gave a Usenet release up. The engine says whether the release itself is the
-  /// trouble (articles gone or damaged on your providers, a provider refusing): then it is
-  /// remembered as unplayable and, with Automatic Usenet fallback on, the next Usenet result
-  /// plays from where this one stopped. Anything else goes the usual way ([_playerFailed]).
+  /// The player gave a Usenet release up: the release's own trouble is followed by the next
+  /// release, from where this one stopped; anything else goes the usual way ([_playerFailed]).
   Future<void> _usenetTrouble(pz.PlayerError e, {required bool ended}) async {
-    final session = _usenet!, s = _pick?.stream, seq = _openSeq, id = _loadId;
-    final d = await UsenetEngine.instance.diagnostics(session.id);
-    if (!mounted || seq != _openSeq || id != _loadId || _usenet?.id != session.id) return;
-    final kind = '${d?['streamFailure'] ?? ''}';
-    if (s == null || !s.usenet || !UsenetPlay.permanentKinds.contains(kind)) {
-      if (ended) await _playerFailed(e);
-      return;
+    final seq = _openSeq, id = _loadId;
+    final stop = await _usenet.stopped(_pick?.stream, canReplace: _pick != null, stale: () => !mounted || seq != _openSeq || id != _loadId);
+    if (stop == null) return;
+    switch (stop) {
+      case UsenetNotTheRelease():
+        if (ended) await _playerFailed(e);
+      case UsenetStopped(:final message):
+        _startTimer?.cancel();
+        setState(() {
+          _error = message;
+          _loadingSources = false;
+          _loadNote = null;
+          _buffering = false;
+          _veil = false;
+        });
+        _poke();
+      case UsenetNext(:final next, :final why):
+        // the next release, from where this one stopped
+        _resumeOverride = _position.value > const Duration(seconds: 1) ? _position.value : _resumeAt;
+        _pick = AddonPick(next, _pick!.target);
+        _switch('$why. Trying the next release…', () {});
+        await _usenet.replace(_loadAndPlay);
     }
-    if (_usenetTrying) return;
-    UsenetPlay.unplayable(s, kind);
-    final fb = _usenetFallback;
-    fb?.failed(s, UsenetEngineError('Usenet stream stopped', kind: kind, scope: kind.startsWith('provider') ? UsenetFailureScope.provider : UsenetFailureScope.source), Duration.zero);
-    final next = fb?.next();
-    if (next == null || _pick == null) {
-      _startTimer?.cancel();
-      setState(() {
-        _error = UsenetPlay.explanation(kind) ?? 'This Usenet release stopped. Try another source.';
-        _loadingSources = false;
-        _loadNote = null;
-        _buffering = false;
-        _veil = false;
-      });
-      _poke();
-      return;
-    }
-    // the next release, from where this one stopped
-    _usenetTrying = true;
-    _resumeOverride = _position.value > const Duration(seconds: 1) ? _position.value : _resumeAt;
-    _pick = AddonPick(next, _pick!.target);
-    _usenetGoesOn = true;
-    final why = UsenetPlay.shortReason(UsenetEngineError('', kind: kind)).replaceAll(RegExp(r'[.\s]+$'), '');
-    _switch('$why. Trying the next release…', () {});
-    try {
-      await _loadAndPlay();
-    } finally {
-      _usenetTrying = false;
-    }
-  }
-
-  /// Lets the Usenet release go (another source plays, or the page goes).
-  void _releaseUsenet() {
-    final u = _usenet;
-    _usenet = null;
-    _usenetFrame = false;
-    if (u != null && UsenetEngine.instance.owned == u.id) unawaited(UsenetEngine.instance.release(u.id));
   }
 
   // ── anime ──
@@ -4053,8 +3949,8 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       source: l?.source.name ?? addon ?? widget.server?.label ?? src.server,
       link: _torrent != null
           ? 'Torrent'
-          : _usenet?.url == src.url
-          ? 'Usenet · ${_usenet!.filename}'
+          : _usenet.session?.url == src.url
+          ? 'Usenet · ${_usenet.session!.filename}'
           : (l != null ? [l.name, l.quality, ?l.format].where((x) => x.isNotEmpty).join(' · ') : [if (addon != null || widget.server != null) src.server, src.quality].where((x) => x.isNotEmpty).toSet().join(' · ')),
       url: src.url,
       // (a Media3 player that has handed one video to mpv plays the next ones on mpv too)
@@ -4100,10 +3996,10 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   Future<void> _refreshReport() async {
     if (_card.report.value == null) return;
     // a Usenet release: what the engine says of it now
-    final u = _usenet;
+    final u = _usenet.session;
     if (u != null && _onUsenet) {
       unawaited(UsenetEngine.instance.diagnostics(u.id).then((d) {
-        if (d != null && mounted && _usenet?.id == u.id) _card.edit((r) => r.withUsenet(UsenetPlay.liveFacts(u, d)));
+        if (d != null && mounted && _usenet.session?.id == u.id) _card.edit((r) => r.withUsenet(UsenetPlay.liveFacts(u, d)));
       }));
     }
     final audio = _audioNow;
