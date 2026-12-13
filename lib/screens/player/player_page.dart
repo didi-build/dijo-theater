@@ -17,6 +17,7 @@ import '../../core/platform/platform_detector.dart' show PlatformDetector;
 import '../../core/theme.dart';
 import '../../data/account/account.dart' show Account;
 import '../../data/anime/anilist.dart' show Anime, AniList;
+import '../../data/anime/anime_session.dart';
 import '../../data/anime/anime_sources.dart';
 import '../../data/anime/anime_tmdb.dart';
 import '../../data/app_settings.dart';
@@ -983,6 +984,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     _torrentTimer?.cancel();
     if (_torrent != null) unawaited(Torrents.release(_torrent!)); // stop downloading it
     _usenet.release(); // the engine lets the release go
+    _anime?.close();
     _hide?.cancel();
     _noteTimer?.cancel();
     _reopenTimer?.cancel();
@@ -2112,7 +2114,17 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
       _cues = const [];
       _subsLoading = true;
     });
-    _animeStreams.clear();
+    _anime?.close();
+    _anime = widget.anime == null
+        ? null
+        : AnimeSession(
+            widget.anime!.anime,
+            ep?.number ?? 1,
+            onChange: () {
+              if (mounted && id == _loadId) setState(() {});
+            },
+            onFound: (found) => _animeFound(found, id),
+          );
     _addonSubs = const [];
     _siteSubs = const [];
     _subFailed.clear();
@@ -2941,7 +2953,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
 
   // ── anime ──
 
-  final _animeStreams = <String, AnimeStream>{}; // server name → its stream, with subtitles and skip times
+  AnimeSession? _anime; // anime: this episode's servers and what they answered (data/anime/anime_session.dart)
 
   /// The servers on offer: the anime ones for anime, the film ones otherwise.
   List<({String name, String? audio, String? note})> get _servers => widget.server != null
@@ -2963,6 +2975,14 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
         ];
 
   bool get _films => widget.server == null && _pick == null && widget.anime == null;
+
+  /// How far a server got, for the Sources list: an anime server's from this episode's session.
+  _Srv? _stateOf(String server) => switch (_anime?.stateOf(server)) {
+    FilmState.trying => _Srv.loading,
+    FilmState.ready => _Srv.ready,
+    FilmState.dead => _Srv.dead,
+    _ => _serverState[server],
+  };
 
   /// The other languages the source that's playing has, each on a link of its own (VidBolt can
   /// have twenty): one row per language, on the first of its links that hasn't failed. Movy's
@@ -2997,31 +3017,11 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     return null;
   }
 
-  /// Anime: the anime servers in order, each with a 2.5 s head start, as for films. The dub
-  /// first when that's what was last picked (falling back to the original when there's none),
-  /// otherwise the original only. Subtitles and skip times come with whichever stream plays.
+  /// Anime: the anime servers in order, each with a 2.5 s head start, as for films (the order:
+  /// [AnimeSession.order]). Subtitles and skip times come with whichever stream plays.
   Future<void> _loadAnime(int id) async {
     _fetchAddonSubs(id);
-    final all = animeServersFor(widget.anime!.anime);
-    final want = AppSettings.animeAudio.value;
-    final dub = want.isNotEmpty && all.any((s) => s.audio == want);
-    final order = [...all.where((s) => dub ? s.audio == want : s.audio == null), if (dub) ...all.where((s) => s.audio == null)];
-    final first = Completer<StreamSource?>();
-    final asked = <Future<void>>[];
-    for (final server in order) {
-      if (first.isCompleted || !mounted || id != _loadId || _userPicked) break;
-      final f = _resolveAnime(server, id).then((s) {
-        if (s != null && !first.isCompleted) first.complete(s);
-      });
-      asked.add(f);
-      await Future.any([f, Future<void>.delayed(const Duration(milliseconds: 2500))]);
-    }
-    if (!first.isCompleted) {
-      unawaited(Future.wait(asked).then((_) {
-        if (!first.isCompleted) first.complete(null);
-      }));
-    }
-    final found = await first.future;
+    final found = (await _anime!.firstHit(audio: AppSettings.animeAudio.value, stop: () => !mounted || id != _loadId || _userPicked))?.source;
     if (!mounted || id != _loadId || _userPicked) return;
     if (found == null) {
       setState(() {
@@ -3039,75 +3039,33 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     _useAnimeExtras(found, id);
   }
 
-  Future<StreamSource?> _resolveAnime(AnimeServer server, int id) async {
-    final have = _sources.where((s) => s.server == server.name).firstOrNull;
-    if (have != null) return have;
-    setState(() => _serverState[server.name] = _Srv.loading);
-    final found = await server.fetch(widget.anime!.anime, _ep?.number ?? 1);
-    if (!mounted || id != _loadId) return null;
-    setState(() {
-      _serverState[server.name] = found == null ? _Srv.dead : _Srv.ready;
-      if (found != null) {
-        _sources.add(found.source);
-        _animeStreams[server.name] = found;
-      }
-    });
-    // a newly resolved source may carry subtitles the playing source doesn't — refresh the
-    // merged subtitle list so they show up immediately
-    if (found != null && found.subtitles.isNotEmpty && _source >= 0 && _source < _sources.length) {
-      _useAnimeExtras(_sources[_source], id);
-    }
-    return found?.source;
-  }
-
-  int _subsSweep = -1; // the load whose subtitle servers were asked
-
-  /// Resolves, in the background, every subtitle-carrying server not yet asked (ones still
-  /// loading add theirs when they land). Each one that answers refreshes the merged menu.
-  Future<void> _sweepSubtitles(int id) async {
-    final rest = [
-      for (final s in animeServersFor(widget.anime!.anime))
-        if (s.subtitles && !_animeStreams.containsKey(s.name) && _serverState[s.name] == null) s,
-    ];
-    await Future.wait(rest.map((s) => _resolveAnime(s, id)));
+  /// An anime server answered: its stream joins the sources, and its subtitles the menu (a newly
+  /// resolved source may carry subtitles the playing one doesn't).
+  void _animeFound(AnimeStream found, int id) {
+    if (!mounted || id != _loadId) return;
+    setState(() => _sources.add(found.source));
+    if (found.subtitles.isNotEmpty && _source >= 0 && _source < _sources.length) _useAnimeExtras(_sources[_source], id);
   }
 
   /// The skip times from the playing source, and subtitles aggregated from every resolved source
   /// (so you always get the full subtitle menu, whichever server is playing the video).
   void _useAnimeExtras(StreamSource src, int id) {
-    if (!mounted || id != _loadId) return;
-    final s = _animeStreams[src.server]; // null for a source picked from your addons
+    final a = _anime;
+    if (!mounted || id != _loadId || a == null) return;
+    final s = a.streamOn(src.server); // null for a source picked from your addons
     if (s != null) setState(() => _segments = s.segments);
-    // once per episode: ask every server that carries subtitles, so their tracks join the menu
-    // without anyone opening them
-    if (_subsSweep != id) {
-      _subsSweep = id;
-      unawaited(_sweepSubtitles(id));
-    }
-    // merge subtitles from all resolved sources, the playing source first; the same file once
-    final seen = <String>{};
-    final all = <sub.SubtitleTrack>[];
-    for (final name in [src.server, ..._animeStreams.keys.where((k) => k != src.server)]) {
-      for (final t in _animeStreams[name]?.subtitles ?? const <sub.SubtitleTrack>[]) {
-        if (seen.add(t.url)) all.add(t);
-      }
-    }
-    for (final t in _addonSubs) {
-      if (seen.add(t.url)) all.add(t);
-    }
+    a.sweepSubtitles(); // once per episode: their tracks join the menu without anyone opening them
     // (the sites' last: the servers' own are timed to the video playing; these fill in languages)
-    for (final t in _siteSubs) {
-      if (seen.add(t.url)) all.add(t);
-    }
-    _loadSubtitles(id, all);
+    _loadSubtitles(id, a.subtitlesFor(src.server, also: [..._addonSubs, ..._siteSubs]));
   }
 
   Future<void> _pickAnime(AnimeServer server) async {
-    if (_serverState[server.name] == _Srv.loading) return;
+    final anime = _anime;
+    if (anime == null || anime.stateOf(server.name) == FilmState.trying) return;
     final id = _loadId;
     _userPicked = true;
     AppSettings.animeAudio.set(server.audio ?? ''); // the next episode starts in the same language
-    final found = await _resolveAnime(server, id);
+    final found = (await anime.resolve(server))?.source;
     if (!mounted || id != _loadId) return;
     if (found == null) {
       showToast(
@@ -5582,7 +5540,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
               name: s.name,
               note: s.note,
               quality: i < 0 ? null : switch (current ? _nowQuality : _sources[i].quality) { '' => null, final q => q },
-              state: _serverState[s.name] ?? _Srv.ready,
+              state: _stateOf(s.name) ?? _Srv.ready,
               current: current,
               onTap: () => current ? null : _pickNamed(s.name),
             );
@@ -5647,11 +5605,11 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
           if (s.audio != null &&
               (_sources.isEmpty || _sources[_source].server != s.name) &&
               s.audio!.toLowerCase() != _playingLink?.audio?.toLowerCase() &&
-              _servers.where((x) => x.audio == s.audio && _serverState[x.name] != _Srv.dead).firstOrNull == s)
+              _servers.where((x) => x.audio == s.audio && _stateOf(x.name) != _Srv.dead).firstOrNull == s)
             MenuAudio(title: s.audio!, detail: 'Dubbed · switches to ${s.name}', onTap: () => _pickNamed(s.name)),
         // on an anime dub: back to the original
         if (widget.anime != null && _sources.isNotEmpty && _sources[_source].audio != null)
-          for (final s in _servers.where((s) => s.audio == null && _serverState[s.name] != _Srv.dead).take(1))
+          for (final s in _servers.where((s) => s.audio == null && _stateOf(s.name) != _Srv.dead).take(1))
             MenuAudio(title: 'Japanese', detail: 'Original audio · switches to ${s.name}', onTap: () => _pickNamed(s.name)),
       ],
       // (none of it on an LG TV: the sound is the TV's own to decode or pass on, see _applySound)
