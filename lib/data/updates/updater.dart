@@ -1,10 +1,9 @@
 // The updater: is there a newer VyseTV, and if so fetch it, check it, and put it in place.
 //
-// The app asks its update address (and, failing that, the account server) for a small signed file,
-// latest.json, that names the newest version and where each platform's build can be downloaded.
-// The name is the user's own, so it can be pointed elsewhere if the server is lost. The downloads
-// can sit anywhere (the file lists one or more addresses per platform, tried in order), so they
-// can move without a new version of the app. Nothing is believed unless the release key signed
+// The app asks its update address (update_source.dart: the newest GitHub release) for a small
+// signed file, latest.json, that names the newest version and where each platform's build can be
+// downloaded. The downloads can sit anywhere (the file lists one or more addresses per platform,
+// tried in order), so they can move without a new version of the app. Nothing is believed unless the release key signed
 // it (update_signature.dart), and no download is used unless its SHA-256 matches the signed file.
 //
 // Putting it in place, by platform:
@@ -28,13 +27,13 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../server_config.dart' show updateListAddresses;
 import '../../core/platform/apple_tv.dart';
 import '../../core/platform/webos.dart';
 import '../../core/platform/tizen_tv.dart';
 import '../app_settings.dart';
 import '../net.dart';
 import 'update_signature.dart';
+import 'update_source.dart';
 
 /// One platform's build: where to get it (tried in order) and what it must hash to.
 class UpdateFile {
@@ -110,7 +109,7 @@ class Updater extends ChangeNotifier {
 
   /// Where the signed file is asked for, in order. Its signature sits next to it, at the same
   /// address plus ".sig".
-  /// The addresses are this build's own (server_config.dart). None is trusted for being asked:
+  /// The addresses are in update_source.dart. None is trusted for being asked:
   /// only the release key's signature counts.
   static const manifestUrls = updateListAddresses;
 

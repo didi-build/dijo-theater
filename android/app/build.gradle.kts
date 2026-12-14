@@ -311,8 +311,10 @@ android {
                 )
             }
         }
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.vyse.vyse_tv"
+        // dijo-theater's own ID, so it never clashes with VyseTV. Android ties updates to it: changing
+        // it again makes a new app that can't update the installed one. (The Kotlin namespace above
+        // stays com.vyse.vyse_tv; it only names the code's package.)
+        applicationId = "com.dijo.theater"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // Mpv-android AAR needs API 25 or newer
@@ -351,11 +353,25 @@ android {
         }
     }
 
+    // Android installs an update only when it is signed with the same key as the installed copy,
+    // so every published release is signed with the one release keystore. The release workflow
+    // (.github/workflows/release.yml) hands it over in these variables; a local build without them
+    // is signed with the debug key, which works but can't update a copy installed from a release.
+    val releaseKeystore = System.getenv("DIJO_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("DIJO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("DIJO_KEY_ALIAS")
+                keyPassword = System.getenv("DIJO_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
 }

@@ -1,10 +1,11 @@
 // Updates are only trusted when signed.
 //
-// The file that says "there is a new version, and this is where to get it" sits on the account
-// server. If that server were ever taken over, whoever did could point every installed copy at
-// a build of their own. So the file is signed with a key that is not on the server (it stays on
-// the PC that makes releases), and the app checks the signature against the public half below
-// before it believes a word of it. A checksum from the same server would prove nothing.
+// The file that says "there is a new version, and this is where to get it" sits in the GitHub
+// release (update_source.dart). If the repository were ever taken over, whoever did could point
+// every installed copy at a build of their own. So the file is signed with a key that is not in
+// the repository (it is the UPDATE_SIGNING_KEY secret of the release workflow, with a copy kept
+// offline), and the app checks the signature against the public half below before it believes a
+// word of it. A checksum from the same place would prove nothing.
 //
 // ECDSA on the P-256 curve with SHA-256, the signature in DER (what `openssl dgst -sha256 -sign`
 // writes).
@@ -15,7 +16,7 @@ import 'package:pointycastle/export.dart' as pc;
 
 /// The public half of the release key: an uncompressed P-256 point, in hex.
 const updatePublicKey =
-    '040e137dd4731029da56b8963caab9dcf29ff2f40b4a96702f20c1c8fa4656515359f133bca28dcc3887df9f8258240857dd543499f999c5548ad4653bd12cfd88';
+    '04f9d13a28b35365747f2d11bc37af1f625e2087de43ca133f9a71a299bbd582c056d62cb9fc3112a8b88165fb45b95cad5faa1e7e4c30d802cff3c2baddc7174b';
 
 Uint8List _hex(String s) => Uint8List.fromList([for (var i = 0; i + 1 < s.length; i += 2) int.parse(s.substring(i, i + 2), radix: 16)]);
 

@@ -1,0 +1,209 @@
+# Publishes a release that installed copies update to by themselves.
+#
+# To release: tag a commit with its version and push the tag.
+#
+#     git tag -a v1.1.0 -m "What changed, shown in the app's update box"
+#     git push origin v1.1.0
+#
+# This builds the Android app signed with the release keystore, writes latest.json (the newest
+# version, and per processor where its APK is and what it must hash to), signs that with the
+# update key, and puts it all in a GitHub release. Installed copies ask
+# releases/latest/download/latest.json (lib/data/updates/update_source.dart) a little after they
+# start and every six hours, then offer the update; Android asks before it installs.
+#
+# The tag is the version: vX.Y.Z, each part a number, Y and Z below 1000. It must be newer than
+# the last release, or installed copies won't be offered it. The annotated tag's message becomes
+# the release notes.
+#
+# Secrets it needs (Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_BASE64   the release keystore (.jks), in base64
+#   ANDROID_KEYSTORE_PASSWORD its password (also the key's password)
+#   ANDROID_KEY_ALIAS         the key's alias in it
+#   UPDATE_SIGNING_KEY        the update key (a P-256 private key, PEM), whose public half is in
+#                             lib/data/updates/update_signature.dart
+#   SERVER_CONFIG             optional: lib/data/server_config.dart in base64 (the account server)
+#
+# Lose the keystore or the update key and installed copies can't be updated any more: each would
+# have to be uninstalled and installed again by hand. Keep copies of both somewhere safe.
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+# one release at a time, so two tags pushed together can't both claim "latest" out of order
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.47.1
+
+jobs:
+  android:
+    name: Android release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version from the tag
+        id: version
+        shell: bash
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [[ ! "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "::error::The tag $tag is not a version like v1.2.3."
+            exit 1
+          fi
+          major=$((10#${BASH_REMATCH[1]})) minor=$((10#${BASH_REMATCH[2]})) patch=$((10#${BASH_REMATCH[3]}))
+          if (( minor >= 1000 || patch >= 1000 )); then
+            echo "::error::The minor and patch numbers must be below 1000 (Android's version code is built from them)."
+            exit 1
+          fi
+          # Android installs an update only when its version code is higher: 1.2.3 is 1002003.
+          # Every processor's APK gets the same code (force-version-code-ignoring-abi below).
+          code=$(( major * 1000000 + minor * 1000 + patch ))
+          echo "name=$major.$minor.$patch" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Releasing $major.$minor.$patch (version code $code)"
+
+      - name: Check the secrets are there
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          missing=0
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS UPDATE_SIGNING_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The $name secret is missing (see the top of .github/workflows/release.yml)."
+              missing=1
+            fi
+          done
+          exit $missing
+
+      # The keys go in the runner's temporary folder, outside the checkout, and are deleted at the end.
+      - name: Write the keys
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf '%s\n' "$UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/update-signing-key.pem"
+          echo "DIJO_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      # Without the secret the example is used: no accounts or Party, everything else works.
+      - name: Write the server settings
+        shell: bash
+        env:
+          SERVER_CONFIG: ${{ secrets.SERVER_CONFIG }}
+        run: |
+          if [ -z "$SERVER_CONFIG" ]; then
+            cp lib/data/server_config.example.dart lib/data/server_config.dart
+          else
+            printf '%s' "$SERVER_CONFIG" | base64 -d > lib/data/server_config.dart
+          fi
+          grep -q accountServer lib/data/server_config.dart
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+
+      # One APK per processor (what the updater downloads: a TV only fetches its own), and one for
+      # every processor (for installing by hand when you don't know which the TV has).
+      - name: Build
+        shell: bash
+        env:
+          DIJO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          DIJO_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          DIJO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          args=(--release --build-name "${{ steps.version.outputs.name }}" --build-number "${{ steps.version.outputs.code }}" -P force-version-code-ignoring-abi=true)
+          flutter build apk "${args[@]}" --split-per-abi
+          flutter build apk "${args[@]}"
+
+      - name: Name the files and check their signature
+        shell: bash
+        run: |
+          v="${{ steps.version.outputs.name }}"
+          out=build/app/outputs/flutter-apk
+          mkdir dist
+          cp "$out/app-arm64-v8a-release.apk"   "dist/dijo-theater-$v-arm64-v8a.apk"
+          cp "$out/app-armeabi-v7a-release.apk" "dist/dijo-theater-$v-armeabi-v7a.apk"
+          cp "$out/app-x86_64-release.apk"      "dist/dijo-theater-$v-x86_64.apk"
+          cp "$out/app-release.apk"             "dist/dijo-theater-$v-universal.apk"
+          # a release signed with the debug key could never update an installed copy: stop here
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for f in dist/*.apk; do
+            signer=$("$apksigner" verify --print-certs "$f" | grep -m1 'certificate DN')
+            echo "$f: $signer"
+            case "$signer" in *"Android Debug"*) echo "::error::$f is signed with the debug key."; exit 1 ;; esac
+          done
+          ls -la dist
+
+      - name: Write the release notes
+        shell: bash
+        run: |
+          tag="$GITHUB_REF_NAME"
+          # (the checkout has the tag as a commit only: fetch it to read its message)
+          git fetch --quiet --force origin "refs/tags/$tag:refs/tags/$tag"
+          notes=""
+          if [ "$(git cat-file -t "$tag")" = "tag" ]; then
+            notes=$(git tag -l --format='%(contents)' "$tag" | sed '/-----BEGIN PGP SIGNATURE-----/,$d')
+          fi
+          printf '%s\n' "${notes:-Dijo Theater ${{ steps.version.outputs.name }}}" > "$RUNNER_TEMP/notes.txt"
+          cat "$RUNNER_TEMP/notes.txt"
+
+      - name: Write and sign latest.json
+        shell: bash
+        run: |
+          v="${{ steps.version.outputs.name }}"
+          tag="$GITHUB_REF_NAME"
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag"
+          args=()
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            args+=(--file "android-$abi" "dist/dijo-theater-$v-$abi.apk" "$base/dijo-theater-$v-$abi.apk")
+          done
+          python3 scripts/make_update.py "$v" \
+            --notes-file "$RUNNER_TEMP/notes.txt" \
+            --page "https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" \
+            --key "$RUNNER_TEMP/update-signing-key.pem" \
+            --out dist \
+            "${args[@]}"
+          cat dist/latest.json
+
+      # Made as a draft first and published once every file is up, so the newest release never
+      # lacks latest.json (an installed copy asking in between would find nothing).
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          title="Dijo Theater ${{ steps.version.outputs.name }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/*.apk dist/latest.json dist/latest.json.sig --clobber
+          else
+            gh release create "$tag" --draft --title "$title" --notes-file "$RUNNER_TEMP/notes.txt" \
+              dist/*.apk dist/latest.json dist/latest.json.sig
+          fi
+          gh release edit "$tag" --draft=false --latest
+
+      - name: Delete the keys
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/update-signing-key.pem"
