@@ -85,6 +85,7 @@ import 'player_overlays.dart';
 import 'seek_burst.dart';
 import 'sources_page.dart';
 import 'subtitle_auto_sync.dart';
+import 'tap_skips.dart';
 import 'subtitle_sync_panel.dart';
 import 'usenet_playback.dart';
 import 'volume_slider.dart';
@@ -4687,11 +4688,8 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   }
 
   // ── a phone or a tablet: double-tap a side to skip, hold for 2x ──
-  int _tapSkip = 0; // the side being skipped by taps: -1 back, 1 forward; 0 none
-  int _tapSkips = 0; // skips in this run of taps
+  final _taps = TapSkips();
   Timer? _tapSkipTimer;
-  int _touchSide = 0; // the side of the last single tap, and when it was
-  DateTime? _touchAt;
   bool _chromeBeforeTaps = false; // the controls showed before the first tap of the run
   bool _held = false; // held down: playing at 2x
 
@@ -4703,16 +4701,8 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     _keys.requestFocus(); // clicking the picture leaves any text field
     if (_locked) return _flashUnlock();
     if (_touch && _canSwipe) {
-      final side = x < width / 2 ? -1 : 1;
-      final now = DateTime.now();
-      if (_tapSkip == side) return _skipByTap(side);
-      final last = _touchAt;
-      if (last != null && side == _touchSide && now.difference(last) < const Duration(milliseconds: 300)) {
-        _touchAt = null;
-        return _skipByTap(side);
-      }
-      _touchAt = now;
-      _touchSide = side;
+      final side = tapSide(x, width);
+      if (_taps.tap(side, DateTime.now())) return _skipByTap(side);
       _chromeBeforeTaps = _chrome;
     }
     if (_sync || _episodes) {
@@ -4735,14 +4725,12 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     if (!_chromeBeforeTaps) _hide?.cancel();
     setState(() {
       _chrome = _chromeBeforeTaps;
-      if (_tapSkip != side) _tapSkips = 0;
-      _tapSkip = side;
-      _tapSkips++;
+      _taps.skipped(side);
     });
     if (_chromeBeforeTaps) _poke();
     _tapSkipTimer?.cancel();
     _tapSkipTimer = Timer(const Duration(milliseconds: 800), () {
-      if (mounted) setState(() => _tapSkip = _tapSkips = 0);
+      if (mounted) setState(_taps.end);
     });
   }
 
@@ -4933,13 +4921,13 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                 else if (_failureNow case final f? when !(phone && _chromeUp))
                   Center(child: RepaintBoundary(child: PlaybackProblem(title: f.title, why: f.why, hint: f.hint))),
                 // a phone or a tablet: what taps on a side skipped, and 2x while held
-                if (_tapSkip != 0)
+                if (_taps.side != 0)
                   Positioned(
                     top: 0,
                     bottom: 0,
-                    left: _tapSkip < 0 ? side + 24 : null,
-                    right: _tapSkip > 0 ? side + 24 : null,
-                    child: Center(child: PlayerSkipBadge(forward: _tapSkip > 0, seconds: _tapSkips * AppSettings.seekSeconds.value)),
+                    left: _taps.side < 0 ? side + 24 : null,
+                    right: _taps.side > 0 ? side + 24 : null,
+                    child: Center(child: PlayerSkipBadge(forward: _taps.side > 0, seconds: _taps.count * AppSettings.seekSeconds.value)),
                   ),
                 if (_held) Positioned(top: top + 18, left: 0, right: 0, child: const Center(child: PlayerFastBadge())),
                 // the content warning, top left (under the title while the controls are up)
