@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:pointycastle/export.dart' as pc;
 import 'package:source_kit/source_kit.dart';
 
 /// Shared pieces of the film/TV scrapers ported from the Vyla SDK (`src/utils/helpers.js`).
@@ -159,5 +161,44 @@ Future<List<FoundStream>> scrapeVidcoreFamily(FilmQuery q, {required String base
     return all;
   } catch (_) {
     return const [];
+  }
+}
+
+// ── shared by more than one site (sites/) ──
+
+int toInt32(int x) => ((x & 0xFFFFFFFF) ^ 0x80000000) - 0x80000000;
+
+int toUint32(int x) => x & 0xFFFFFFFF;
+
+int qualityNumber(String q) => int.tryParse(RegExp(r'\d+').stringMatch(q) ?? '') ?? 0;
+
+/// The variants of an HLS master playlist (anizone.js / vidly.js resolveHlsVariants).
+Future<List<({String url, String quality})>?> hlsVariants(String master, Map<String, String> headers, Duration timeout, {bool bandwidth = false, bool Function(String)? skip}) async {
+  try {
+    return hlsVariantsOf(await fetchText(master, headers: headers, timeout: timeout), master, bandwidth: bandwidth, skip: skip);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// AES-CBC with PKCS7 padding.
+Uint8List aesCbcDecrypt(Uint8List key, Uint8List iv, Uint8List data) {
+  final c = pc.PaddedBlockCipherImpl(pc.PKCS7Padding(), pc.CBCBlockCipher(pc.AESEngine()))
+    ..init(false, pc.PaddedBlockCipherParameters<pc.ParametersWithIV<pc.KeyParameter>, Null>(pc.ParametersWithIV(pc.KeyParameter(key), iv), null));
+  return c.process(data);
+}
+
+int qualityWeight(String q) {
+  final s = q.toLowerCase();
+  if (s.contains('4k') || s.contains('2160')) return 2160;
+  final m = RegExp(r'\d+').firstMatch(s);
+  return m == null ? 0 : int.parse(m[0]!);
+}
+
+dynamic tryJson(String body) {
+  try {
+    return json.decode(body);
+  } catch (_) {
+    return null;
   }
 }
