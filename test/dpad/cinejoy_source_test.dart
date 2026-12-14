@@ -160,4 +160,33 @@ void main() {
     await Bed.down(t);
     expect(row(), 'Cinejoy', reason: 'Down from Movy is Cinejoy\'s row; focus is on ${Bed.focused()}');
   }, variant: laptop);
+
+  test("a 4K server's playlist that does not say how big it is: Auto, not 4K", () async {
+    // (upstream VyseTV 1.1.x: a "4K" server labelled every such link 4K, and testers saw a 1080p
+    // film marked 4K)
+    final setUp = Bed.http.route;
+    Bed.http.route = (method, uri) => switch ((method, uri.host, uri.path)) {
+          ('GET', 'api.wing.st', '/servers') => FakeReply.json({
+              'servers': [
+                {'name': 'Light', 'status': 'ok', '4k': true},
+              ],
+            }),
+          ('POST', 'enc-dec.app', '/api/dec-cinejoy') => FakeReply.json({
+              'status': 200,
+              'result': {
+                'data': {
+                  'stream': [
+                    {'type': 'hls', 'id': 'primary', 'playlist': 'https://unsized.test/master.m3u8'},
+                  ],
+                },
+              },
+            }),
+          ('GET', 'unsized.test', '/master.m3u8') =>
+            FakeReply(200, utf8.encode('#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=8000000\nlow/playlist.m3u8\n'), type: 'application/vnd.apple.mpegurl'),
+          _ => setUp(method, uri),
+        };
+    final found = await cinejoy(const FilmQuery(tmdbId: 27205, isTv: false));
+    expect([for (final f in found) f.url], ['https://unsized.test/master.m3u8']);
+    expect(found.single.quality, 'Auto');
+  });
 }

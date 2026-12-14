@@ -99,8 +99,10 @@ Future<List<FoundStream>> _cjServer(FilmQuery q, TmdbMeta meta, String server, b
     }
     // one quality, no master (Polaris): its playlist is named after it (1080p.m3u8)
     if (best == 0) best = int.tryParse(RegExp(r'(\d{3,4})p\.m3u8').firstMatch(Uri.parse(playlist).path)?[1] ?? '') ?? 0;
+    // (a playlist that doesn't say how big is 'Auto', whatever the server can do: a "4K" server
+    // labelled every such link 4K, and testers saw a 1080p film marked 4K, 2026-12-10)
     final quality = best == 0
-        ? (uhd ? '4K' : 'Auto')
+        ? 'Auto'
         : (bestW >= 3800 || best >= 2160 ? '4K' : (best >= 1440 ? '1440p' : (best >= 1080 ? '1080p' : (best >= 720 ? '720p' : '${best}p'))));
     out.add(FoundStream(url: playlist, server: 'Cinejoy $server', quality: quality, type: 'hls', headers: _cjHeaders, subtitles: cinejoyCaptions(item, server)));
   }
