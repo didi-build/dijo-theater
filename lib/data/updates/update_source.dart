@@ -1,6 +1,6 @@
 // Where this app asks whether there is a newer version.
 //
-// Each release made by .github/workflows/release.yml carries latest.json and latest.json.sig
+// Each release made by .github/workflows/android-release.yml carries latest.json and latest.json.sig
 // next to its APKs. GitHub always serves the newest release's files at the address below, so
 // installed copies follow every new release without being told where it is. The address can be
 // public: nothing in latest.json is believed unless the release key signed it

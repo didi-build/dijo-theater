@@ -46,14 +46,16 @@ From then on the app updates itself (next section).
 
 ## Releases and updates
 
-A release is a pushed tag:
+Every push to `main` that passes the tests is released. `.github/workflows/auto-release.yml` runs `flutter analyze` and `flutter test`, then tags the commit with the next patch version (v1.1.3 after v1.1.2, or v1.1.0 when there are no tags yet). The tag's message, which the app shows in its update box, lists the commit subjects since the previous tag. A push that fails the tests releases nothing, and a push that only changes Markdown files or `docs/` runs nothing.
+
+To bump the minor or major version, push a `vX.Y.0` tag yourself. `.github/workflows/release.yml` releases it, and the pushes after it count on from it:
 
 ```bash
-git tag -a v1.1.0 -m "What changed (shown in the app's update box)"
-git push origin v1.1.0
+git tag -a v1.2.0 -m "What changed (shown in the app's update box)"
+git push origin v1.2.0
 ```
 
-`.github/workflows/release.yml` then does the rest:
+Both run `.github/workflows/android-release.yml`, one release at a time and in the order they were pushed. It:
 
 1. builds the APKs, signed with the release keystore;
 2. writes `latest.json`, which lists the version and each APK's address and SHA-256;
@@ -64,8 +66,8 @@ The installed app asks `releases/latest/download/latest.json` a few seconds afte
 
 Things to know:
 
-- **The tag is the version.** Write it as `vX.Y.Z`, and it must be newer than the last release. Android's version code is made from it (1.2.3 becomes 1002003), so `pubspec.yaml`'s version doesn't need bumping.
-- **The workflow needs these secrets** (Settings → Secrets and variables → Actions):
+- **The tag is the version.** Write it as `vX.Y.Z`, and a tag you push yourself must be newer than the last release. Android's version code is made from it (1.2.3 becomes 1002003), so `pubspec.yaml`'s version doesn't need bumping.
+- **The workflows need these secrets** (Settings → Secrets and variables → Actions):
   - `ANDROID_KEYSTORE_BASE64`
   - `ANDROID_KEYSTORE_PASSWORD`
   - `ANDROID_KEY_ALIAS`

@@ -1,0 +1,105 @@
+# Releases every green push to main.
+#
+# The tests run first. When they pass, HEAD gets the next patch version's tag (the highest vX.Y.Z
+# plus one, or v1.1.0 when there is none; scripts/next_version.sh), whose message lists the commit
+# subjects since the previous tag, and android-release.yml builds and publishes it.
+#
+# The tag is pushed with GITHUB_TOKEN, and such a push starts no workflow, so release.yml doesn't
+# run for it: the release is built here instead. To bump the minor or major version, push a
+# vX.Y.0 tag yourself (release.yml); the next pushes count on from it. A commit that already has
+# a v* tag isn't released again.
+#
+# A push that changes only Markdown files or docs/ runs nothing.
+
+name: Auto release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+permissions:
+  contents: read
+
+# The same group as release.yml: one run at a time, in the order they were pushed, so two quick
+# pushes can't publish out of order. While one runs, only the newest waiting push is kept (GitHub
+# drops older waiting ones before they start); its release includes their commits.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.47.1
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Write the server settings
+        run: cp lib/data/server_config.example.dart lib/data/server_config.dart
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  version:
+    name: Choose the version
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # every commit and tag, for the version and the commit list
+      - name: Tag the commit
+        id: tag
+        shell: bash
+        run: |
+          git fetch --quiet --force --tags origin
+          tag=$(scripts/next_version.sh)
+          if [ -z "$tag" ]; then
+            echo "HEAD already has a v* tag ($(git tag --points-at HEAD --list 'v*' | tr '\n' ' ')): not releasing it again."
+            exit 0
+          fi
+          previous=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
+          if [ -n "$previous" ]; then
+            subjects=$(git log --no-merges --format='- %s' "$previous..HEAD")
+          else
+            # the first release: the last 30 commits, not the whole history
+            subjects=$(git log --no-merges --format='- %s' -n 30 HEAD)
+          fi
+          printf '%s\n' "${subjects:-Dijo Theater ${tag#v}}" > "$RUNNER_TEMP/message.txt"
+          cat "$RUNNER_TEMP/message.txt"
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              tag -a "$tag" -F "$RUNNER_TEMP/message.txt" HEAD
+          git push origin "refs/tags/$tag"
+          echo "Tagged $GITHUB_SHA as $tag"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Release
+    needs: version
+    if: ${{ needs.version.outputs.version != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/android-release.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+    secrets: inherit
