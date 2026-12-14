@@ -54,6 +54,7 @@ const _phases = <(String, int)>[
   ('lib/screens/details/person_page.dart', 4),
   ('lib/screens/details/episode_explorer.dart', 4),
   ('lib/screens/player/sources_page.dart', 4),
+  ('lib/screens/player/sources/', 4), // (the sources page's pieces)
   ('lib/screens/search/search_page.dart', 4),
   ('lib/screens/live_tv/matches_view.dart', 4),
   ('lib/screens/search/open_link.dart', 4),
