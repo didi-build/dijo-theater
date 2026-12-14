@@ -44,7 +44,7 @@ const rawTaps = [
       'The seek bar: a pointer clicks or drags along it. It is a focus stop of its own (Left and Right seek, further when held).'),
   Reviewed('lib/screens/player/player_episodes.dart', 'child: GestureDetector(', 1,
       'The episode list swallowing clicks on its background so they do not reach the picture behind. Nothing to press.'),
-  Reviewed('lib/screens/player/player_menus.dart', 'child: GestureDetector(', 1,
+  Reviewed('lib/screens/player/menus/panel.dart', 'child: GestureDetector(', 1,
       'The settings menu\'s card, swallowing clicks on its background so they do not close it. Nothing to press.'),
   Reviewed('lib/screens/player/tv_menus.dart', 'Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () {}, child: child)),', 1,
       'A TV\'s full-screen menus (the player\'s menus, Episodes, Subtitle sync), swallowing clicks on their background so they do not reach the picture behind. Nothing to press.'),
