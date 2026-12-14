@@ -85,6 +85,7 @@ import 'player_overlays.dart';
 import 'seek_burst.dart';
 import 'sources_page.dart';
 import 'subtitle_auto_sync.dart';
+import 'player_tuning.dart';
 import 'tap_skips.dart';
 import 'subtitle_sync_panel.dart';
 import 'usenet_playback.dart';
@@ -1355,7 +1356,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   // ── Brightness (Settings > Playback > Player, or [ ] \ in the player) ──
 
   /// The picture's brightness in percent: 100 is as it comes.
-  int get _pictureBrightness => AppSettings.videoBrightness.value.clamp(50, 200);
+  int get _pictureBrightness => pictureBrightness(AppSettings.videoBrightness.value);
 
   void _pictureBrightnessChanged() {
     if (!mounted) return;
@@ -1369,23 +1370,18 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   /// mpv draws it itself, on the GPU: mostly gamma, so black bars stay black, and a little
   /// brightness when dimming.
   Future<void> _mpvBrightness() async {
-    final b = _pictureBrightness;
-    final gamma = ((b - 100) * .5).round().clamp(-50, 50);
-    final bright = b < 100 ? ((b - 100) * .2).round() : 0;
+    final (:gamma, :brightness) = mpvBrightness(_pictureBrightness);
     try {
       await _player.setProperty('gamma', '$gamma');
-      await _player.setProperty('brightness', '$bright');
+      await _player.setProperty('brightness', '$brightness');
     } catch (_) {}
   }
 
   /// [ dimmer, ] brighter (10% a press, 50% to 200%), \ back to as it comes.
   void _stepBrightness(int by) {
-    final b = by == 0 ? 100 : (_pictureBrightness + by).clamp(50, 200);
+    final b = steppedBrightness(_pictureBrightness, by);
     AppSettings.videoBrightness.set(b);
-    final note = b == 100
-        ? 'Brightness: as it comes'
-        : (_notMpv && b > 100 ? 'Brighter needs the mpv player (Settings > Playback)' : 'Brightness $b%');
-    _switch(note, () {});
+    _switch(brightnessNote(b, mpv: !_notMpv), () {});
   }
 
   /// Opens [m]. Media3 and an LG TV's player take the subtitle file in use along with the video
@@ -1685,12 +1681,6 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     if (mounted) setState(() {});
   }
 
-  pz.AudioChannelLimit get _channelLimit => switch (AppSettings.audioChannels.value) {
-    'surround51' => pz.AudioChannelLimit.surround51,
-    'stereo' => pz.AudioChannelLimit.stereo,
-    _ => pz.AudioChannelLimit.original,
-  };
-
   /// Lip-sync, channel limit, levelling, passthrough and HDR output, as the player takes
   /// them. Its own queue settles the order (levelling and stereo turn passthrough off).
   Future<void> _applySound() async {
@@ -1704,7 +1694,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     }
 
     await safe(() => _player.setProperty('audio-delay', (AppSettings.audioDelayMs.value / 1000).toStringAsFixed(3)));
-    await safe(() => _player.setAudioChannelLimit(_channelLimit, centerBoostDb: 0, normalize: true));
+    await safe(() => _player.setAudioChannelLimit(channelLimitOf(AppSettings.audioChannels.value), centerBoostDb: 0, normalize: true));
     await safe(() => _player.setAudioNormalization(AppSettings.volumeLevelling.value));
     // (not once this device has refused the sound untouched: see _soundDropped)
     await safe(() => _player.setAudioPassthrough(AppSettings.audioPassthrough.value && !_passthroughGivenUp));
@@ -1713,13 +1703,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
     if (Platform.isWindows || Platform.isLinux) await safe(() => _player.setProperty('hdr-enabled', AppSettings.hdrOutput.value ? 'yes' : 'no'));
   }
 
-  void _nudgeDelay(int ms) => AppSettings.audioDelayMs.set((AppSettings.audioDelayMs.value + ms).clamp(-5000, 5000));
-
-  String get _delayLabel {
-    final ms = AppSettings.audioDelayMs.value;
-    if (ms == 0) return 'In sync';
-    return '${ms > 0 ? '+' : '−'}${(ms.abs() / 1000).toStringAsFixed(2)} s';
-  }
+  void _nudgeDelay(int ms) => AppSettings.audioDelayMs.set(nudgedAudioDelay(AppSettings.audioDelayMs.value, ms));
 
   // ── picture (More tab) ──
 
@@ -1742,12 +1726,12 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   }
 
   void _setZoom(int percent) {
-    final z = percent.clamp(50, 200);
+    final z = clampedZoom(percent);
     setState(() => _zoom = z);
     // Apple scales its video layer; everywhere else mpv zooms (video-zoom is log2)
     _player.setVideoZoom(z / 100).catchError((Object _) {});
     if (!Platform.isIOS && !Platform.isMacOS) {
-      _player.setProperty('video-zoom', (math.log(z / 100) / math.ln2).toStringAsFixed(4)).catchError((Object _) {});
+      _player.setProperty('video-zoom', mpvVideoZoom(z)).catchError((Object _) {});
     }
     unawaited(_applyShape()); // (subtitles keep to the screen once the picture runs off it)
   }
@@ -5512,7 +5496,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
         MenuStepper(
           title: 'Audio sync',
           detail: 'Fixes lip-sync · + plays the sound later',
-          label: _delayLabel,
+          label: audioDelayLabel(AppSettings.audioDelayMs.value),
           changed: AppSettings.audioDelayMs.value != 0,
           onMinus: () => _nudgeDelay(-50),
           onPlus: () => _nudgeDelay(50),
