@@ -62,7 +62,7 @@ const rawTaps = [
       'The Live TV picture: a click shows or hides the controls and a double click is full screen; with keys that is OK and F.'),
   Reviewed('lib/screens/live_tv/portal_browser_player.dart', 'child: GestureDetector(', 1,
       'The portal browser picture: the same. To a D-pad the pane is one focus stop and OK on it is full screen.'),
-  Reviewed('lib/screens/live_tv/portal_browser_page.dart', 'return GestureDetector(', 1,
+  Reviewed('lib/screens/live_tv/portal_browser_page/pieces.dart', 'return GestureDetector(', 1,
       'The pane search box: a click anywhere in the box puts the caret in its text field, which is the focus stop.'),
   Reviewed('lib/screens/party/party_live_player.dart', 'child: GestureDetector(', 1,
       'The picture of a room\'s Live TV: a click shows or hides its controls. To a D-pad the tile is one focus stop and OK fills the window; there OK brings the controls up and Back hides them.'),
