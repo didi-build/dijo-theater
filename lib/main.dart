@@ -45,12 +45,14 @@ import 'core/layout.dart';
 import 'core/lean.dart';
 import 'core/nav.dart' show rootNavigatorKey;
 import 'core/logs/perf.dart';
+import 'core/logs/start_log.dart';
 import 'core/theme.dart';
 import 'core/tv_theme.dart' show tvLook;
 import 'dpad/dpad_root.dart';
 import 'dpad/gamepad.dart';
 import 'dpad/input_mode_tracker.dart';
 import 'core/platform/apple_tv.dart';
+import 'core/platform/computer_prefs.dart';
 import 'core/platform/device_performance.dart';
 import 'core/platform/platform_detector.dart' show PlatformDetector, TvDetectionService;
 import 'core/platform/webos.dart';
@@ -59,6 +61,7 @@ import 'core/platform/tv_secrets.dart';
 import 'core/platform/webos_window.dart';
 import 'screens/home/up_next.dart' show UpNext;
 import 'screens/shell/intro_screen.dart';
+import 'widgets/common.dart' show showToast;
 import 'data/profiles/profiles.dart';
 import 'services/iptv/iptv_settings.dart';
 
@@ -66,8 +69,51 @@ import 'services/iptv/iptv_settings.dart';
 /// (sticky immersive); anything that brings them back for good gets them hidden again.
 void _hideSystemBars() => SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
+/// Runs a step of the start that nothing waits for: whatever goes wrong in it is written down
+/// (core/logs/start_log.dart) and the start goes on.
+void _safely(FutureOr<void> Function() step) {
+  try {
+    final started = step();
+    if (started is Future<void>) unawaited(started.then<void>((_) {}, onError: _startFailed));
+  } catch (e, s) {
+    _startFailed(e, s);
+  }
+}
+
+void _startFailed(Object e, StackTrace s) => StartLog.failed('a part of the start', e, s);
+
 Future<void> main() async {
   VyseBinding.ensureInitialized(); // (Flutter's own, with reduce-motion in the app's hands: core/lean.dart)
+  // Everything that is read before the first page. On a computer the window only shows once a
+  // page has been drawn, so whatever goes wrong in here must never stop the start: VyseTV then
+  // ran with no window at all, at every start (upstream VyseTV 1.1.2: two testers on Windows;
+  // the settings file not reading does it). A step that fails is written down and the start goes on.
+  try {
+    await _prepare();
+  } catch (e, s) {
+    StartLog.failed('the start', e, s);
+  }
+  runApp(const VyseApp());
+  // game controllers, as the remote's keys (Settings can turn them off)
+  Gamepad.instance.start();
+  // (an LG TV: the remote's Back key is asked for again once the first page is up)
+  if (WebOS.isTv) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(WebosWindow.keepBackKey()));
+  // (an Android TV: a renderer picked in Settings drew, so it stays picked)
+  confirmRendererOnceDrawn();
+  startPerfLog();
+  // (a computer: your Discord status, once the intro is over and the app is up; nothing at all on
+  // a phone or a TV)
+  Timer(const Duration(seconds: 6), DiscordPresence.startForApp);
+
+  // (a computer: the settings file didn't read at this start, and what was done about it)
+  _tellOfRepair();
+}
+
+/// What VyseTV reads and starts before its first page is drawn.
+Future<void> _prepare() async {
+  // A computer: the settings file is kept so that it can't stop the start, before anything
+  // reads a setting (core/platform/computer_prefs.dart)
+  ComputerPrefs.install();
   // An LG TV older than webOS 24 has no key service for sign-ins and keys: see the class.
   if (LinuxTv.isTv) TvSecrets.install();
   // Apple TV: the plugins Flutter's tool does not register there, and the rest of what an
@@ -102,22 +148,22 @@ Future<void> main() async {
       } catch (_) {}
     }
   }
-  await IptvSettings.initialize();
-  await AppSettings.initialize();
+  await StartLog.step('the Live TV settings', IptvSettings.initialize);
+  await StartLog.step('the settings', AppSettings.initialize);
   // Settings > Playback > Network > Encrypted DNS: with a server chosen, every HttpClient made
   // from here on (package:http, images, WebSockets, the relays) looks names up with it
   // (data/net.dart). Before anything else goes online, so the long-lived clients get it too.
-  EncryptedDns.start();
+  _safely(EncryptedDns.start);
   // The film and TV sources (Settings → Sources): the app runs them through source_kit; this is
   // the one place that names the package they come from.
   installSourceHost(const AppSourceHost());
   registerFilmSources(builtinSources);
   // On a TV the interface is drawn the lean way (fewer frames, less paint), unless Settings says not
-  Lean.decide();
-  await Torrents.initialize(); // iPhone and iPad: is the engine in this build (instant elsewhere)
-  unawaited(Downloads.instance.initialize()); // the saved list; nothing starts by itself
-  Addons.start();
-  Badges.start();
+  _safely(Lean.decide);
+  await StartLog.step('the torrent engine', Torrents.initialize); // iPhone and iPad: is the engine in this build (instant elsewhere)
+  _safely(Downloads.instance.initialize); // the saved list; nothing starts by itself
+  _safely(Addons.start);
+  _safely(Badges.start);
   // Read together: each of these reads only its own saved data and the settings above, never
   // what another of them reads, and the first frame waits for all of them. One after another,
   // every keychain read (Debrid's five, the source accounts', the TMDB key's, Usenet's) was a trip to the
@@ -218,18 +264,31 @@ Future<void> main() async {
     });
     if (isMacNative) windowManager.addListener(_MacFullScreenWatch());
   }
+}
 
-  runApp(const VyseApp());
-  // game controllers, as the remote's keys (Settings can turn them off)
-  Gamepad.instance.start();
-  // (an LG TV: the remote's Back key is asked for again once the first page is up)
-  if (WebOS.isTv) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(WebosWindow.keepBackKey()));
-  // (an Android TV: a renderer picked in Settings drew, so it stays picked)
-  confirmRendererOnceDrawn();
-  startPerfLog();
-  // (a computer: your Discord status, once the intro is over and the app is up; nothing at all on
-  // a phone or a TV)
-  Timer(const Duration(seconds: 6), DiscordPresence.startForApp);
+/// A computer whose settings file didn't read at this start: says so once the app is up, since
+/// what could not be brought back (a sign-in, some settings) would otherwise just be gone.
+void _tellOfRepair() {
+  final repair = ComputerPrefs.repair;
+  if (repair == null) return;
+  final what = switch (repair.kind) {
+    PrefsRepairKind.salvaged => "VyseTV's settings file was damaged. What could be read from it was kept.",
+    PrefsRepairKind.fromCopy => "VyseTV's settings file was damaged. An earlier copy of it was put back.",
+    PrefsRepairKind.startedNew => "VyseTV's settings file was damaged and couldn't be read, so VyseTV started as new.",
+  };
+  var tries = 0;
+  Timer.periodic(const Duration(seconds: 3), (t) {
+    // (once the intro has given way to the app's pages)
+    final context = rootNavigatorKey.currentContext;
+    if (++tries < 3 || context == null) {
+      if (tries > 20) t.cancel();
+      return;
+    }
+    t.cancel();
+    try {
+      showToast(context, Text(what), icon: Icons.build_circle_outlined, stay: const Duration(seconds: 10));
+    } catch (_) {}
+  });
 }
 
 class VyseApp extends StatelessWidget {
