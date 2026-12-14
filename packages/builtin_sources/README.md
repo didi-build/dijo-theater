@@ -3,8 +3,10 @@
 The film and TV sources the app ships with, behind `source_kit`'s `FilmSource` interface:
 
 * **Movy**: servers of its own, each asked when it is tried (`src/movy.dart`).
-* **Scrapers** ported from the Vyla SDK and from a providers engine (`src/scrapers.dart`,
-  `src/extra_scrapers.dart`), with the helpers they share (`src/sdk.dart`).
+* **Scrapers** ported from the Vyla SDK and from a providers engine, one file per site in
+  `src/sites/`, listed in `src/scrapers.dart`. The helpers they share are in `src/sdk.dart`
+  (Vyla SDK), `src/providers_engine.dart` (the providers-engine sites) and `src/html_text.dart`
+  (the HTML-scraping sites upstream VyseTV added in 1.1.0).
 * **FebBox**: films and shows from your own FebBox account (`src/febbox.dart`), and its sign-in
   as a `SourceAccount` (`src/febbox_account.dart`).
 

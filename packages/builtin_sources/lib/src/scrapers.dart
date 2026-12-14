@@ -11,18 +11,27 @@ import 'febbox_account.dart' show FebBoxAccount;
 import 'sites/anime123.dart';
 import 'sites/anizone.dart';
 import 'sites/anv.dart';
+import 'sites/bikiniflix.dart';
 import 'sites/braflix.dart';
 import 'sites/castle.dart';
 import 'sites/cinebros.dart';
 import 'sites/cinejoy.dart';
 import 'sites/cinemaarmy.dart';
+import 'sites/cinemaos.dart';
 import 'sites/cinesrc.dart';
+import 'sites/cinezo.dart';
 import 'sites/cno.dart';
+import 'sites/cyneva.dart';
 import 'sites/filmpalast.dart';
 import 'sites/fireflix.dart';
+import 'sites/four_k_hdhub.dart';
+import 'sites/four_movies.dart';
 import 'sites/framextv.dart';
 import 'sites/fsonline.dart';
+import 'sites/fusionmovies.dart';
+import 'sites/hdhub.dart';
 import 'sites/hexa.dart';
+import 'sites/hicine.dart';
 import 'sites/insertunit.dart';
 import 'sites/iqsmart.dart';
 import 'sites/lmscript.dart';
@@ -34,16 +43,22 @@ import 'sites/movenerds.dart';
 import 'sites/moviebox.dart';
 import 'sites/netmirror.dart';
 import 'sites/netplayz.dart';
+import 'sites/play4u.dart';
 import 'sites/purstream.dart';
+import 'sites/reeflix.dart';
 import 'sites/rivestream.dart';
 import 'sites/rivo.dart';
 import 'sites/s111477.dart';
 import 'sites/shegu.dart';
+import 'sites/streamlyfun.dart';
 import 'sites/streamrip.dart';
+import 'sites/subsl.dart';
+import 'sites/tattooin.dart';
 import 'sites/three_eyed_raven.dart';
 import 'sites/thugtv.dart';
 import 'sites/torrentio.dart';
 import 'sites/trendimovies.dart';
+import 'sites/vegamovies.dart';
 import 'sites/vidbolt.dart';
 import 'sites/vidcore.dart';
 import 'sites/vidlink.dart';
@@ -53,10 +68,12 @@ import 'sites/vidqueen.dart';
 import 'sites/vidrock.dart';
 import 'sites/vidspark.dart';
 import 'sites/vidvault.dart';
+import 'sites/vidy.dart';
 import 'sites/vidzee.dart';
 import 'sites/vixsrc.dart';
 import 'sites/watchout.dart';
 import 'sites/willow.dart';
+import 'sites/xpass.dart';
 import 'sites/yastream.dart';
 
 /// Every ported source that passed, in the default order (after Movy), each under the
@@ -116,6 +133,24 @@ const portedSources = [
   FilmSource(id: 'moflix', name: 'MoFlix', note: 'Films and shows, German audio', scraper: moflix),
   FilmSource(id: 'filmpalast', name: 'FilmPalast', note: 'Films and shows, German audio', scraper: filmpalast),
   FilmSource(id: 'insertunit', name: 'InsertUnit', note: 'Films and shows, Russian audio', scraper: insertunit),
+  // (added from the Vyla SDK, Dec 2026: 17 ported sources)
+  FilmSource(id: 'bikiniflix', name: 'BikiniFlix', note: 'Films and shows', scraper: bikiniflix),
+  FilmSource(id: '4movies', name: '4Movies', note: 'Films and shows', scraper: fourMovies),
+  FilmSource(id: 'hdhub', name: 'HDHub', note: 'Films and shows, as video files', scraper: hdhub),
+  FilmSource(id: 'cinezo', name: 'Cinezo', note: 'Films and shows', scraper: cinezo),
+  FilmSource(id: 'cyneva', name: 'Cyneva', note: 'Films and shows', scraper: cyneva),
+  FilmSource(id: 'streamlyfun', name: 'StreamlyFun', note: 'Films and shows', scraper: streamlyFun),
+  FilmSource(id: 'reeflix', name: 'ReeFlix', note: 'Films and shows', scraper: reeflix),
+  FilmSource(id: 'play4u', name: 'Play4u', note: 'Films and shows', scraper: play4u),
+  FilmSource(id: 'cinemaos', name: 'CinemaOS', note: 'Films and shows, with many servers', scraper: cinemaOS),
+  FilmSource(id: 'vidy', name: 'Vidy', note: 'Films and shows', scraper: vidy),
+  FilmSource(id: 'xpass', name: 'XPass', note: 'Films and shows', scraper: xpass),
+  FilmSource(id: 'fusionmovies', name: 'FusionMovies', note: 'Films and shows', scraper: fusionMovies),
+  FilmSource(id: 'hicine', name: 'Hicine', note: 'Films and shows, as video files', scraper: hicine),
+  FilmSource(id: '4khdhub', name: '4KHDHub', note: 'Films and shows, as video files up to 4K', scraper: fourKHDHub),
+  FilmSource(id: 'vegamovies', name: 'Vegamovies', note: 'Films and shows, as video files up to 4K', scraper: vegamovies),
+  FilmSource(id: 'subsl', name: 'SubSL', note: 'Films and shows, as video files', scraper: subSL),
+  FilmSource(id: 'tattooin', name: 'Tattooin', note: 'Films and shows, Russian audio, as video files', scraper: tattooin),
   // (not from the SDK: it plays from your own FebBox account, and is only asked once its token
   // is on this device; Settings then switches it on and puts it first)
   FilmSource(id: 'febbox', name: 'FebBox', note: 'Films and shows from your own FebBox account, up to 4K', scraper: febbox, ready: febboxReady, account: FebBoxAccount()), // febbox.js
