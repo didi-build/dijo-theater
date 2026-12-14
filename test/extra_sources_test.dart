@@ -1,5 +1,5 @@
 // The sources added on 2 Dec 2026 from the providers engine behind the Oscar server's downloads
-// (lib/data/sources/film_sources/extra_scrapers.dart, and four anime servers in
+// (packages/builtin_sources/lib/src/providers_engine.dart and its sites/, and four anime servers in
 // lib/data/anime/anime_sources.dart).
 //
 // The unpacker and the VOE decoder are tested here with made-up pages. With VYSE_LIVE_SOURCES=1

@@ -6,7 +6,6 @@ library;
 
 import 'package:source_kit/source_kit.dart';
 
-import 'extra_scrapers.dart';
 import 'febbox.dart';
 import 'febbox_account.dart' show FebBoxAccount;
 import 'sites/anime123.dart';
@@ -19,18 +18,28 @@ import 'sites/cinejoy.dart';
 import 'sites/cinemaarmy.dart';
 import 'sites/cinesrc.dart';
 import 'sites/cno.dart';
+import 'sites/filmpalast.dart';
+import 'sites/fireflix.dart';
 import 'sites/framextv.dart';
 import 'sites/fsonline.dart';
 import 'sites/hexa.dart';
+import 'sites/insertunit.dart';
+import 'sites/iqsmart.dart';
 import 'sites/lmscript.dart';
 import 'sites/lookmovie.dart';
 import 'sites/mapple.dart';
 import 'sites/meowtv.dart';
+import 'sites/moflix.dart';
+import 'sites/movenerds.dart';
 import 'sites/moviebox.dart';
+import 'sites/netmirror.dart';
 import 'sites/netplayz.dart';
 import 'sites/purstream.dart';
 import 'sites/rivestream.dart';
+import 'sites/rivo.dart';
 import 'sites/s111477.dart';
+import 'sites/shegu.dart';
+import 'sites/streamrip.dart';
 import 'sites/three_eyed_raven.dart';
 import 'sites/thugtv.dart';
 import 'sites/torrentio.dart';
@@ -41,6 +50,7 @@ import 'sites/vidlink.dart';
 import 'sites/vidlux.dart';
 import 'sites/vidly.dart';
 import 'sites/vidqueen.dart';
+import 'sites/vidrock.dart';
 import 'sites/vidspark.dart';
 import 'sites/vidvault.dart';
 import 'sites/vidzee.dart';
@@ -94,7 +104,7 @@ const portedSources = [
   FilmSource(id: 'cinesrc', name: 'CineSrc', note: 'Films and shows', scraper: cinesrc), // cinesrc.js
   FilmSource(id: 'mapple', name: 'Mapple', note: 'Films and shows, from 6 servers', scraper: mapple), // mapple.js
   // (added 2 Dec 2026, from the providers engine behind the Oscar server's downloads:
-  // extra_scrapers.dart; the ones in another language go last)
+  // providers_engine.dart and its sites; the ones in another language go last)
   FilmSource(id: 'streamrip', name: 'StreamRip', note: 'Films and shows, as very large files (often 4K remuxes, several languages)', scraper: streamrip),
   FilmSource(id: 'rivo', name: 'Rivo', note: 'Films and shows, from 4 servers, with subtitles', scraper: rivo),
   FilmSource(id: 'vidrock', name: 'VidRock', note: 'Films and shows', scraper: vidrock),
