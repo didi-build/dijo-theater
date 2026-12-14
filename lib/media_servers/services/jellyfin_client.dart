@@ -90,6 +90,14 @@ import '../utils/codec_utils.dart';
 
 part 'jellyfin_client/parts/account_preferences.dart';
 part 'jellyfin_client/parts/browse.dart';
+part 'jellyfin_client/parts/libraries.dart';
+part 'jellyfin_client/parts/library_filters.dart';
+part 'jellyfin_client/parts/items.dart';
+part 'jellyfin_client/parts/folders_queues.dart';
+part 'jellyfin_client/parts/search_people.dart';
+part 'jellyfin_client/parts/external_ids.dart';
+part 'jellyfin_client/parts/continue_watching.dart';
+part 'jellyfin_client/parts/hubs.dart';
 part 'jellyfin_client/parts/music.dart';
 part 'jellyfin_client/parts/playback.dart';
 part 'jellyfin_client/parts/watch_state.dart';
@@ -270,6 +278,14 @@ class JellyfinClient
         _JellyfinClientInternals,
         _JellyfinAccountPreferencesMethods,
         _JellyfinBrowseMethods,
+        _JellyfinLibraryMethods,
+        _JellyfinLibraryFilterMethods,
+        _JellyfinItemMethods,
+        _JellyfinFolderQueueMethods,
+        _JellyfinSearchMethods,
+        _JellyfinExternalIdMethods,
+        _JellyfinContinueWatchingMethods,
+        _JellyfinHubMethods,
         _JellyfinMusicMethods,
         _JellyfinPlaybackMethods,
         _JellyfinWatchStateMethods,
