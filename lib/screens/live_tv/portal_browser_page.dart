@@ -15,6 +15,7 @@ import '../../data/live_tv/live_favorites.dart';
 import '../../data/live_tv/live_guide.dart';
 import '../../data/live_tv/iptv_playback.dart';
 import '../../data/live_tv/live_tv.dart';
+import '../../data/live_tv/portal_listing.dart';
 import '../../data/live_tv/portal_names.dart';
 import '../../models/iptv/iptv_models.dart';
 import '../../services/iptv/iptv_controller.dart';
@@ -30,11 +31,6 @@ import 'iptv_video.dart';
 import 'live_tv_player_page.dart';
 import 'portal_browser_player.dart';
 import '../../core/platform/platform_detector.dart' show PlatformDetector;
-
-enum _Sort { portal, az, za }
-
-/// Stands in for a category id: the Favorites entry isn't one of the portal's categories.
-const _favId = '\u0000favorites';
 
 typedef _Cat = ({String id, String name, int count, IconData? icon});
 
@@ -73,7 +69,7 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
   bool _workingOnly = false;
   bool _favorites = false; // the Favorites entry is open
   bool _catAz = false;
-  _Sort _sort = _Sort.portal;
+  ChannelSort _sort = ChannelSort.portal;
 
   // Short screens keep each search box behind its icon.
   bool _catSearch = false;
@@ -351,24 +347,11 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
 
   // ───────────────────────── What's in the lists ─────────────────────────
 
-  static bool _isAll(String? id) => id == null || id.isEmpty || id == 'all' || id == '*';
-
   bool get _ready => _data.activePortal?.key == _portal.key && _data.activeSection == _section && !_data.isLoading;
 
-  String get _noun => switch (_section) {
-        IptvSection.live => 'channels',
-        IptvSection.vod => 'movies',
-        IptvSection.series => 'series',
-      };
+  String get _noun => sectionNoun(_section);
 
-  String _counted(int n) {
-    final one = switch (_section) {
-      IptvSection.live => 'channel',
-      IptvSection.vod => 'movie',
-      IptvSection.series => 'series',
-    };
-    return '${fmtThousands(n)} ${n == 1 ? one : _noun}';
-  }
+  String _counted(int n) => countedStreams(_section, n);
 
   String get _title => PortalNames.of(_portal.key) ?? (_portal.name.isEmpty ? 'Portal' : _portal.name);
 
@@ -380,23 +363,20 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
   String _categoryTitle() {
     if (_favorites) return 'Favorites';
     final id = _data.browserSelectedCategoryId;
-    if (_isAll(id)) return 'All $_noun';
+    if (isAllCategory(id)) return 'All $_noun';
     return _catNames[id] ?? 'All $_noun';
   }
 
   /// The open category (or the favorites), narrowed by the search box.
   List<IptvStream> _filtered({required bool workingOnly}) {
-    final cat = _data.browserSelectedCategoryId;
-    final all = _isAll(cat);
-    final q = _text.text.trim().toLowerCase();
     final favs = LiveFavorites.ids.value;
-    return [
-      for (final s in _data.browserAllStreams)
-        if ((_favorites ? favs.contains(LiveFavorites.keyOf(_portal, s)) : all || s.categoryId == cat) &&
-            (q.isEmpty || s.name.toLowerCase().contains(q)) &&
-            (!workingOnly || _alive.results[s.streamId] == true))
-          s,
-    ];
+    return filterStreams(
+      _data.browserAllStreams,
+      categoryId: _data.browserSelectedCategoryId,
+      query: _text.text,
+      favorite: _favorites ? (s) => favs.contains(LiveFavorites.keyOf(_portal, s)) : null,
+      working: workingOnly ? (s) => _alive.results[s.streamId] == true : null,
+    );
   }
 
   /// What the list shows, in the order picked.
@@ -413,11 +393,7 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
       _favorites ? identityHashCode(LiveFavorites.ids.value) : 0,
     );
     if (sig == _listSig) return _listMemo;
-    var out = _filtered(workingOnly: _workingOnly);
-    if (_sort != _Sort.portal) {
-      final keyed = [for (final s in out) (s.name.toLowerCase(), s)]..sort((a, b) => a.$1.compareTo(b.$1));
-      out = [for (final k in _sort == _Sort.az ? keyed : keyed.reversed) k.$2];
-    }
+    final out = sortStreams(_filtered(workingOnly: _workingOnly), _sort);
     _listSig = sig;
     return _listMemo = out;
   }
@@ -427,12 +403,10 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
     final sig = (_dataTick, _section, identityHashCode(favs));
     if (sig == _countSig) return;
     _countSig = sig;
-    final counts = <String, int>{};
-    var fav = 0;
-    for (final s in _data.browserAllStreams) {
-      counts[s.categoryId] = (counts[s.categoryId] ?? 0) + 1;
-      if (favs.isNotEmpty && favs.contains(LiveFavorites.keyOf(_portal, s))) fav++;
-    }
+    final (byCategory: counts, favorites: fav) = countStreams(
+      _data.browserAllStreams,
+      favorite: favs.isEmpty ? null : (s) => favs.contains(LiveFavorites.keyOf(_portal, s)),
+    );
     _counts = counts;
     _favCount = fav;
     // (ones starred before Live TV had a Favorites list get what that list needs, now their
@@ -447,22 +421,22 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
 
   /// The category list as shown: Favorites and All first, then the portal's, narrowed by search.
   List<_Cat> _cats() {
-    final q = _catText.text.trim().toLowerCase();
-    bool hit(String name) => q.isEmpty || name.toLowerCase().contains(q);
-    final portal = [
-      for (final c in _data.categories)
-        if (((_counts[c.id] ?? 0) > 0 || _counts.isEmpty) && hit(c.name)) c,
-    ];
-    if (_catAz) portal.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     return [
-      if (_live && hit('Favorites')) (id: _favId, name: 'Favorites', count: _favCount, icon: Icons.star_rounded),
-      if (hit('All $_noun')) (id: '', name: 'All $_noun', count: _data.browserAllStreams.length, icon: null),
-      for (final c in portal) (id: c.id, name: c.name, count: _counts[c.id] ?? 0, icon: null),
+      for (final c in portalCategories(
+        _data.categories,
+        _counts,
+        allLabel: 'All $_noun',
+        allCount: _data.browserAllStreams.length,
+        favorites: _live ? _favCount : null,
+        query: _catText.text,
+        az: _catAz,
+      ))
+        (id: c.id, name: c.name, count: c.count, icon: c.id == favoritesCategoryId ? Icons.star_rounded : null),
     ];
   }
 
   /// The portal's own categories among those shown (Favorites and All aren't counted).
-  static int _realCount(List<_Cat> cats) => cats.where((c) => c.id.isNotEmpty && c.id != _favId).length;
+  static int _realCount(List<_Cat> cats) => realCategoryCount(cats.map((c) => c.id));
 
   // ───────────────────────── Layout ─────────────────────────
 
@@ -756,12 +730,12 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
         itemCount: cats.length,
         itemBuilder: (context, i) {
           final c = cats[i];
-          final fav = c.id == _favId;
+          final fav = c.id == favoritesCategoryId;
           return _CategoryTile(
             label: c.name,
             count: c.count,
             icon: c.icon,
-            selected: fav ? _favorites : !_favorites && (c.id.isEmpty ? _isAll(sel) : sel == c.id),
+            selected: fav ? _favorites : !_favorites && (c.id.isEmpty ? isAllCategory(sel) : sel == c.id),
             onTap: () => fav ? _pickFavorites() : _pickCategory(c.id),
           );
         },
@@ -778,7 +752,7 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
     final searching = _listSearch || _text.text.isNotEmpty;
     final field = _PaneSearch(
       controller: _text,
-      hint: _favorites || !_isAll(_data.browserSelectedCategoryId) ? 'Search in $title' : 'Search all $_noun',
+      hint: _favorites || !isAllCategory(_data.browserSelectedCategoryId) ? 'Search in $title' : 'Search all $_noun',
       touch: touch,
       autofocus: compact,
       onClose: compact
@@ -859,7 +833,7 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
       color: VyseColors.surfaceHi,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: VyseColors.stroke)),
       onSelected: (v) {
-        if (v is _Sort) {
+        if (v is ChannelSort) {
           setState(() => _sort = v);
         } else if (_alive.running) {
           _alive.stop();
@@ -868,9 +842,9 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
         }
       },
       itemBuilder: (context) => [
-        item(_Sort.portal, 'Portal order', on: _sort == _Sort.portal),
-        item(_Sort.az, 'A to Z', on: _sort == _Sort.az),
-        item(_Sort.za, 'Z to A', on: _sort == _Sort.za),
+        item(ChannelSort.portal, 'Portal order', on: _sort == ChannelSort.portal),
+        item(ChannelSort.az, 'A to Z', on: _sort == ChannelSort.az),
+        item(ChannelSort.za, 'Z to A', on: _sort == ChannelSort.za),
         if (_live && ready && _data.browserAllStreams.isNotEmpty) ...[
           const PopupMenuDivider(height: 8),
           _alive.running
@@ -882,7 +856,7 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
       // stop of its own, OK on it did nothing)
       child: ExcludeFocus(
         child: IgnorePointer(
-          child: _IconTool(icon: Icons.tune_rounded, active: _sort != _Sort.portal || _alive.running, touch: touch, onTap: () {}),
+          child: _IconTool(icon: Icons.tune_rounded, active: _sort != ChannelSort.portal || _alive.running, touch: touch, onTap: () {}),
         ),
       ),
     );
