@@ -7,7 +7,6 @@
 //  - a host that sends a piece's headers and then nothing never holds the player: after
 //    [StreamProxy.stallAfter] the piece is asked for again.
 // A made-up video host on this machine stands in for the real ones.
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
