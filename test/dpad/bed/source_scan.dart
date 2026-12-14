@@ -42,6 +42,8 @@ const _phases = <(String, int)>[
   ('lib/widgets/voice_search.dart', 2),
   ('lib/widgets/watched_marks.dart', 4),
   ('lib/screens/shell/shell.dart', 3),
+  ('lib/screens/shell/shell/', 3),
+  ('lib/screens/shell/bar_fit.dart', 3),
   ('lib/screens/shell/floating.dart', 3),
   ('lib/screens/home/home_page.dart', 3),
   ('lib/screens/home/addon_home.dart', 3),
