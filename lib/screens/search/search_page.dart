@@ -15,6 +15,7 @@ import '../../dpad/dpad_traversal.dart';
 import '../../dpad/input_mode_tracker.dart';
 import '../../data/catalog/discover.dart';
 import '../../data/catalog/meta_addons.dart';
+import '../../data/catalog/search_results.dart';
 import '../../data/catalog/tmdb.dart';
 import '../../data/sources/addons.dart';
 import '../../widgets/common.dart';
@@ -992,49 +993,12 @@ class _ResultsState extends State<_Results> {
     if (failed != null && found.isEmpty) throw failed;
     if (found.isEmpty) return (movies, shows, people, studios, const <(String, List<Media>)>[]);
 
-    String norm(Media m) => '${m.title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '')}|${m.year ?? ''}|${m.isTv}';
-    final keys = {for (final m in [...movies, ...shows]) m.key};
-    final same = {for (final m in [...movies, ...shows]) norm(m)};
-    final moreMovies = <Media>[], moreShows = <Media>[], others = <String, List<Media>>{};
-    for (final (kind, m) in found) {
-      if (!keys.add(m.key) || !same.add(norm(m))) continue;
-      switch (kind) {
-        case 'movie':
-          moreMovies.add(m);
-        case 'series':
-          moreShows.add(m);
-        default:
-          (others[MetaAddons.typeLabel(kind)] ??= []).add(m);
-      }
-    }
-    // TMDB's and the addons' in turn, best matches of each first: a row shows twenty, and
-    // what the addons found mustn't all fall past the end of TMDB's
-    List<Media> turns(List<Media> a, List<Media> b) => [
-      for (var i = 0; i < a.length || i < b.length; i++) ...[if (i < a.length) a[i], if (i < b.length) b[i]],
-    ];
-    return (
-      turns(movies, moreMovies),
-      turns(shows, moreShows),
-      people,
-      studios,
-      [for (final e in others.entries) (e.key, e.value)],
-    );
+    final merged = mergeSearchResults(movies, shows, found, labelOf: MetaAddons.typeLabel);
+    return (merged.movies, merged.shows, people, studios, merged.others);
   }
 
-  /// Most popular title among the closest matches from both catalogues.
-  Media? _topResult(List<Media> movies, List<Media> shows, [List<Media> others = const []]) {
-    final q = widget.query.toLowerCase();
-    final pool = [...movies.take(6), ...shows.take(6), ...others.take(6)].where((m) => m.backdropPath != null).toList();
-    if (pool.isEmpty) return null;
-    int score(Media m) {
-      final t = m.title.toLowerCase();
-      final match = t == q ? 3 : (t.startsWith(q) ? 2 : (t.contains(q) ? 1 : 0));
-      return match * 100000 + m.voteCount.clamp(0, 99999);
-    }
-
-    pool.sort((a, b) => score(b).compareTo(score(a)));
-    return pool.first;
-  }
+  Media? _topResult(List<Media> movies, List<Media> shows, [List<Media> others = const []]) =>
+      topSearchResult(widget.query, movies, shows, others);
 
   @override
   Widget build(BuildContext context) {
