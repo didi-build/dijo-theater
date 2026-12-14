@@ -204,7 +204,7 @@ class _Pitch extends StatelessWidget {
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [VyseColors.accent.withValues(alpha: .16), VyseColors.violet.withValues(alpha: .12), VyseColors.ink.withValues(alpha: .02)],
+        colors: [VyseColors.accent.withValues(alpha: .16), VyseColors.dusk.withValues(alpha: .12), VyseColors.ink.withValues(alpha: .02)],
       ),
       border: Border.all(color: VyseColors.ink.withValues(alpha: .08)),
     ),

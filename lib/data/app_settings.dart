@@ -23,9 +23,10 @@ class AppTheme {
 }
 
 const appThemes = [
-  // VyseTV's own: amber on deep navy, a violet haze. In the Solid style: your system's colours
-  // (Material You), or monochrome like the logo, and on a TV the logo's white on dark.
-  AppTheme('vyse', 'Vyse', 'Amber light, violet haze', Color(0xFFFFA53A), glow: false, solidColor: Color(0xFFF1F1F1), solidBlurb: 'Your system colours, or monochrome like the logo'),
+  // Dijo Theater's own, Golden Hour: sunset orange on warm black, a pink dusk haze (the id stays
+  // 'vyse' so a saved choice keeps working). In the Solid style: your system's colours (Material
+  // You), or monochrome, and on a TV white on dark.
+  AppTheme('vyse', 'Golden Hour', 'Sunset orange on black, a pink dusk', Color(0xFFFF7A45), glow: false, solidColor: Color(0xFFF1F1F1), solidBlurb: 'Your system colours, or monochrome like the logo'),
   AppTheme('crimson', 'Crimson', 'Low red glow, like a cinema', Color(0xFFE5383B)),
   AppTheme('abyss', 'Abyss', 'Deep navy, blue haze', Color(0xFF3B82F6)),
   AppTheme('amber', 'Amber', 'Warm gold undertones', Color(0xFFF59E0B)),

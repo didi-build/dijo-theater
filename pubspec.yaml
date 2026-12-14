@@ -120,16 +120,20 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
 
+# Dijo Theater's icon (Golden Hour colours, the Horizon D). Sources and the brand guide: branding/.
 flutter_launcher_icons:
-  image_path: "branding/vysetv_icon.png"
+  image_path: "branding/dijo_icon.png"
   android: true
+  adaptive_icon_background: "#0D0A0A"
+  adaptive_icon_foreground: "branding/dijo_icon_foreground.png"
+  adaptive_icon_monochrome: "branding/dijo_icon_monochrome.png"
   ios: true
   remove_alpha_ios: true
-  background_color_ios: "#07070f"
+  background_color_ios: "#0D0A0A"
   web:
     generate: true
-    background_color: "#07080f"
-    theme_color: "#07080f"
+    background_color: "#0D0A0A"
+    theme_color: "#0D0A0A"
   windows:
     generate: true
     icon_size: 256

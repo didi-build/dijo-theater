@@ -17,8 +17,8 @@ import 'tv_theme.dart';
 /// control beside it always agree. Read as the app builds: a change of scheme rebuilds every page
 /// once ([rebuildForTheme]).
 class VyseColors {
-  // (until the app is built: the default theme's, VyseTV's own amber on navy)
-  static ColorScheme _s = glowScheme(const Color(0xFFFFA53A), Brightness.dark);
+  // (until the app is built: the default theme's, Golden Hour's sunset orange on black)
+  static ColorScheme _s = glowScheme(goldenHourOrange, Brightness.dark);
 
   /// Takes [scheme]'s colours. True when they changed (the caller then rebuilds the app).
   static bool use(ColorScheme scheme) {
@@ -58,19 +58,19 @@ class VyseColors {
   /// fixed amber, whatever was picked), or Material You's.
   static Color get accent => _s.primary;
 
-  /// The accent's deeper end, for gradients (VyseTV's own amber keeps its orange).
-  static Color get accentHot => accent.toARGB32() == 0xFFFFA53A ? const Color(0xFFFF6A00) : deeper(accent);
+  /// The accent's deeper end, for gradients (Golden Hour's orange sets into its pink dusk).
+  static Color get accentHot => accent == goldenHourOrange ? dusk : deeper(accent);
 
   /// Text and icons on an accent fill.
   static Color get onAccent => _s.onPrimary;
 
-  /// A page's soft haze at the top. VyseTV's own style: amber into violet, as it always was
+  /// A page's soft haze at the top. Dijo Theater's own style: sunset orange into its pink dusk
   /// (fainter in a light app). Solid: in the accent, none for the default theme, and none in the
   /// TV look.
   static RadialGradient? haze(double alpha) {
     if (!AppSettings.solidStyle) {
       final a = light ? alpha * .6 : alpha;
-      return RadialGradient(colors: [const Color(0xFFFF8A1A).withValues(alpha: a), violet.withValues(alpha: a * .5), violet.withValues(alpha: 0)], stops: const [0, .45, 1]);
+      return RadialGradient(colors: [goldenHourOrange.withValues(alpha: a), dusk.withValues(alpha: a * .5), dusk.withValues(alpha: 0)], stops: const [0, .45, 1]);
     }
     if (!AppSettings.theme.glow || light || tvLook) return null;
     return RadialGradient(colors: [accent.withValues(alpha: alpha), accent.withValues(alpha: alpha * .4), accent.withValues(alpha: 0)], stops: const [0, .45, 1]);
@@ -85,7 +85,11 @@ class VyseColors {
     return hsl.withHue((hsl.hue - 10) % 360).withLightness((hsl.lightness - .08).clamp(0, 1)).toColor();
   }
 
-  static const violet = Color(0xFF7A5CFF);
+  /// Golden Hour's dusk: the pink the sunset ends in (the logo's lower bands, gradients' far end).
+  static const dusk = Color(0xFFF0457A);
+
+  /// Golden Hour's sun: the gold the sunset starts from (the top of the logo).
+  static const sun = Color(0xFFFFC24B);
   static const star = Color(0xFFFFC23A);
 }
 
@@ -118,8 +122,8 @@ Duration tooltipWait([Duration pointer = const Duration(milliseconds: 500)]) => 
 /// others keep their own. VyseTV's own look keeps Inter ([_classicTheme]).
 String? get appFont => defaultTargetPlatform == TargetPlatform.windows ? 'Segoe UI' : null;
 
-/// The colour scheme for [brightness]. VyseTV's own style ([glowScheme]): deep navy, the theme
-/// picked in Settings > Appearance in the accents. Solid: the theme seeds every colour, and the
+/// The colour scheme for [brightness]. Dijo Theater's own style ([glowScheme]): Golden Hour's
+/// black, the theme picked in Settings > Appearance in the accents. Solid: the theme seeds every colour, and the
 /// default theme follows [system] (Material You, or Windows' accent) where there is one, the
 /// logo's monochrome where there isn't.
 ColorScheme schemeFor(Brightness brightness, {ColorScheme? system}) {
@@ -129,7 +133,7 @@ ColorScheme schemeFor(Brightness brightness, {ColorScheme? system}) {
   return system ?? monoScheme(brightness);
 }
 
-/// VyseTV's own colours with [accent]: the deep navy (light: the near-white) the app always had,
+/// Dijo Theater's own colours with [accent]: Golden Hour's warm black (light: the near-white),
 /// the accent on its controls, and the accent's tint where Material 3 fills a selected control.
 ColorScheme glowScheme(Color accent, Brightness brightness) {
   final tone = ColorScheme.fromSeed(seedColor: accent, brightness: brightness);
@@ -145,46 +149,50 @@ ColorScheme glowScheme(Color accent, Brightness brightness) {
       inversePrimary: tone.inversePrimary,
     );
   }
-  return navyScheme.copyWith(
+  return goldenHourScheme.copyWith(
     primary: accent,
     onPrimary: accent.computeLuminance() > .3 ? Colors.black : Colors.white,
     primaryContainer: tone.primaryContainer,
     onPrimaryContainer: tone.onPrimaryContainer,
-    secondaryContainer: Color.alphaBlend(accent.withValues(alpha: .18), navyScheme.surfaceContainer),
-    onSecondaryContainer: navyScheme.onSurface,
+    secondaryContainer: Color.alphaBlend(accent.withValues(alpha: .18), goldenHourScheme.surfaceContainer),
+    onSecondaryContainer: goldenHourScheme.onSurface,
     inversePrimary: tone.inversePrimary,
   );
 }
 
-/// VyseTV's navy: the colours the app was drawn in before the themes could colour all of it
-/// (with its amber, the Vyse theme).
-const navyScheme = ColorScheme(
+/// Golden Hour's orange: the default theme's accent, and the focus colour on a TV.
+const goldenHourOrange = Color(0xFFFF7A45);
+
+/// Golden Hour, Dijo Theater's own colours (branding/README.md): a warm black ground so posters
+/// lead, and the sunset (gold, orange, pink) only where the eye should go: the accent, focus, the
+/// logo. With another theme's accent picked, the accents change and the ground stays.
+const goldenHourScheme = ColorScheme(
   brightness: Brightness.dark,
-  primary: Color(0xFFFFA53A),
-  onPrimary: Color(0xFF000000),
-  primaryContainer: Color(0xFF5A3A12),
-  onPrimaryContainer: Color(0xFFFFDDB5),
-  secondary: Color(0xFF7A5CFF),
-  onSecondary: Color(0xFFFFFFFF),
-  secondaryContainer: Color(0xFF2A2350),
-  onSecondaryContainer: Color(0xFFE4DDFF),
-  tertiary: Color(0xFFFFC23A),
+  primary: goldenHourOrange,
+  onPrimary: Color(0xFF140800),
+  primaryContainer: Color(0xFF5A2614),
+  onPrimaryContainer: Color(0xFFFFDBCB),
+  secondary: VyseColors.dusk,
+  onSecondary: Color(0xFF14000A),
+  secondaryContainer: Color(0xFF4A1A2C),
+  onSecondaryContainer: Color(0xFFFFD9E3),
+  tertiary: VyseColors.sun,
   onTertiary: Color(0xFF000000),
   error: Color(0xFFFF6B5B),
   onError: Color(0xFF000000),
-  surface: Color(0xFF07080F),
-  onSurface: Color(0xFFF4F5FB),
-  onSurfaceVariant: Color(0xFFA3A8C3),
-  surfaceContainerLowest: Color(0xFF05060B),
-  surfaceContainerLow: Color(0xFF0B0D19),
-  surfaceContainer: Color(0xFF0E1020),
-  surfaceContainerHigh: Color(0xFF171A2E),
-  surfaceContainerHighest: Color(0xFF20243B),
-  outline: Color(0xFF61668A),
-  outlineVariant: Color(0xFF2A2E48),
-  inverseSurface: Color(0xFFF4F5FB),
-  onInverseSurface: Color(0xFF07080F),
-  inversePrimary: Color(0xFF8A4F00),
+  surface: Color(0xFF0D0A0A),
+  onSurface: Color(0xFFFFF4EC),
+  onSurfaceVariant: Color(0xFFB9A8A0),
+  surfaceContainerLowest: Color(0xFF080606),
+  surfaceContainerLow: Color(0xFF141010),
+  surfaceContainer: Color(0xFF1A1413),
+  surfaceContainerHigh: Color(0xFF2A201E),
+  surfaceContainerHighest: Color(0xFF362A27),
+  outline: Color(0xFF7A6A64),
+  outlineVariant: Color(0xFF3A2E2A),
+  inverseSurface: Color(0xFFFFF4EC),
+  onInverseSurface: Color(0xFF0D0A0A),
+  inversePrimary: Color(0xFF9A3A12),
   scrim: Color(0xFF000000),
   shadow: Color(0xFF000000),
 );
@@ -364,7 +372,7 @@ ColorScheme monoScheme(Brightness brightness) => brightness == Brightness.dark
 /// font to download, one font less in a TV's memory).
 ThemeData _tvTheme() {
   final picked = AppSettings.theme;
-  // (VyseTV's own style: the navy and the theme's accent, here too)
+  // (Dijo Theater's own style: Golden Hour's black and the theme's accent, here too)
   final scheme = AppSettings.solidStyle ? tvColorScheme(seed: picked.id == 'vyse' ? null : picked.color) : glowScheme(picked.color, Brightness.dark);
   final base = ThemeData(
     useMaterial3: true,
