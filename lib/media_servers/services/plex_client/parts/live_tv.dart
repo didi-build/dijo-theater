@@ -15,6 +15,7 @@ typedef _PlexTuneResult = ({
 });
 
 mixin _PlexLiveTvClientMethods on _PlexClientInternals implements LiveTvSupport, LiveTvDvrSupport {
+  @override
   PlexConfig get config;
 
   String? get plexAccountId;

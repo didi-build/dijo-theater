@@ -7,6 +7,7 @@ const _discoverPeopleUrl = 'https://discover.provider.plex.tv/library/people/';
 mixin _PlexCollectionMethods on _PlexClientInternals {
   String? get plexAccountToken;
 
+  @override
   _LibraryContentResult _extractLibraryContentResult(
     MediaServerResponse response, {
     int? librarySectionID,

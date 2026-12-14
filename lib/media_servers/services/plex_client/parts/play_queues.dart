@@ -42,6 +42,7 @@ mixin _PlexPlayQueueMethods on _PlexClientInternals {
   /// callers can tell "the server said no" (#2141) from a queue that is
   /// genuinely empty. The POST rides the shared endpoint failover: replaying
   /// it is safe because an orphaned duplicate queue on the server is inert.
+  @override
   Future<PlayQueueResponse> createPlayQueue({
     String? uri,
     int? playlistID,
