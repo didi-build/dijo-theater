@@ -20,6 +20,7 @@ import '../../data/anime/anilist.dart';
 import '../../data/anime/anime_sources.dart' show AnimeTarget;
 import '../../data/sources/badges.dart';
 import '../../data/sources/last_source.dart';
+import '../../data/sources/source_list.dart';
 import '../../data/catalog/meta_addons.dart';
 import '../../data/catalog/tmdb.dart';
 import '../../data/playback/watch_progress.dart';
@@ -61,46 +62,6 @@ PageRouteBuilder<void> _fade(Widget page, {String? name}) => PageRouteBuilder(
     child: child,
   ),
 );
-
-// ── filters ──
-
-enum _Sort {
-  addon('Addon order'),
-  seeders('Most seeded'),
-  largest('Largest first'),
-  smallest('Smallest first'),
-  quality('Highest quality');
-
-  const _Sort(this.label);
-  final String label;
-}
-
-enum _Size {
-  small('Under 2 GB', 0, 2e9),
-  medium('2–10 GB', 2e9, 10e9),
-  large('10–30 GB', 10e9, 30e9),
-  huge('Over 30 GB', 30e9, double.infinity);
-
-  const _Size(this.label, this.min, this.max);
-  final String label;
-  final double min;
-  final double max;
-  bool has(AddonStream s) => s.size != null && s.size! >= min && s.size! < max;
-}
-
-enum _Kind {
-  instant('Instant'),
-  p2p('Peer to peer');
-
-  const _Kind(this.label);
-  final String label;
-  bool has(AddonStream s) => this == p2p ? s.torrent : !s.torrent;
-}
-
-String _bucket(AddonStream s) => s.bucket;
-
-const _qualities = ['4K', '1080p', '720p', 'SD'];
-const _sourceTypes = ['Remux', 'BluRay', 'WEB-DL', 'WEBRip', 'HDTV', 'DVD', 'Cam'];
 
 /// One addon's answer.
 class _Result {
@@ -166,12 +127,12 @@ class _SourcesPageState extends State<SourcesPage> {
 
   // what's shown
   String? _addon; // manifest url, or null for all
-  _Sort _sort = _Sort.addon;
+  SourceSort _sort = SourceSort.addon;
   String? _quality;
   String? _language;
   String? _source;
-  _Size? _size;
-  _Kind? _kind;
+  SourceSize? _size;
+  SourceKind? _kind;
 
   PlayerEpisode? get _ep => widget.episode;
   Media get _m => widget.media;
@@ -212,7 +173,7 @@ class _SourcesPageState extends State<SourcesPage> {
     setState(() {
       final r = _results[Addon.usenet.manifestUrl];
       if (r != null && r.streams.isNotEmpty) r.streams = UsenetSearch.instance.arrange(r.streams);
-      _orderFor = null; // (the list is put in order afresh)
+      _order.reset(); // (the list is put in order afresh)
     });
   }
 
@@ -391,75 +352,18 @@ class _SourcesPageState extends State<SourcesPage> {
     }
   }
 
-  bool _passes(AddonStream s) =>
-      (_quality == null || _bucket(s) == _quality) &&
-      (_language == null || s.languages.contains(_language)) &&
-      (_source == null || s.source == _source) &&
-      (_size == null || _size!.has(s)) &&
-      (_kind == null || _kind!.has(s));
+  SourceFilters get _filters => SourceFilters(sort: _sort, quality: _quality, language: _language, source: _source, size: _size, kind: _kind);
 
-  static int _best(AddonStream a, AddonStream b) => Addons.byBest(a, b);
+  /// The list's order: see [StableOrder] (addons and plugins answer one after another).
+  final _order = StableOrder<AddonStream>(sourceListKey);
 
-  /// The list's order, by [_key]: a stream on the list keeps its place as more come in (addons and
-  /// plugins answer one after another), so the one about to be picked never moves, nor does the
-  /// row a remote's ring is on; later ones go below, in the chosen order among themselves. Another
-  /// sort, filter or addon tab puts the whole list in that order afresh.
-  List<String> _order = const [];
-  Object? _orderFor;
+  List<AddonStream> get _shown => _order.apply((_addon, _filters), _sorted);
 
-  static String _key(AddonStream s) => '${s.addon.manifestUrl}|${s.infoHash ?? ''}|${s.nzbUrl ?? ''}|${s.fileIdx ?? ''}|${s.url}|${s.name}|${s.description}';
-
-  List<AddonStream> get _shown {
-    final view = (_sort, _addon, _quality, _language, _source, _size, _kind);
-    if (view != _orderFor) {
-      _orderFor = view;
-      _order = const [];
-    }
-    // (two streams alike in every way are told apart by their turn)
-    final seen = <String, int>{};
-    final keyed = <(String, AddonStream)>[
-      for (final st in _sorted)
-        () {
-          final k = _key(st);
-          final n = seen[k] = (seen[k] ?? 0) + 1;
-          return (n == 1 ? k : '$k#$n', st);
-        }(),
-    ];
-    final byKey = {for (final (k, st) in keyed) k: st};
-    final before = _order.toSet();
-    _order = [
-      for (final k in _order)
-        if (byKey.containsKey(k)) k,
-      for (final (k, _) in keyed)
-        if (!before.contains(k)) k,
-    ];
-    return [for (final k in _order) byKey[k]!];
-  }
-
-  List<AddonStream> get _sorted {
-    final l = [
-      for (final s in _fromAddon)
-        if (_passes(s)) s,
-    ];
-    switch (_sort) {
-      case _Sort.addon:
-        break;
-      case _Sort.seeders:
-        l.sort((a, b) => (b.seeders ?? -1).compareTo(a.seeders ?? -1));
-      case _Sort.largest:
-        l.sort((a, b) => (b.size ?? 0).compareTo(a.size ?? 0));
-      case _Sort.smallest:
-        l.sort((a, b) => (a.size ?? 1 << 62).compareTo(b.size ?? 1 << 62));
-      case _Sort.quality:
-        l.sort(_best);
-    }
-    // links that open elsewhere (a page, a YouTube video) come after everything that plays
-    return [...l.where((s) => s.playable), ...l.where((s) => !s.playable)];
-  }
+  List<AddonStream> get _sorted => sortSources(_fromAddon.where(_filters.passes), _sort);
 
   bool get _loading => _results.values.any((r) => r.loading);
   int get _torrents => _results.values.fold(0, (n, r) => n + r.torrents);
-  bool get _filtered => _quality != null || _language != null || _source != null || _size != null || _kind != null;
+  bool get _filtered => _filters.filtered;
 
   void _clear() => setState(() {
     _quality = _language = _source = null;
@@ -688,7 +592,7 @@ class _SourcesPageState extends State<SourcesPage> {
     final list = _shown;
     // "Play best" is what autoplay would pick: your autoplay order when you've set one
     final playable = [for (final s in list) if (s.playable) s];
-    final best = AutoplayOrder.arrange(playable).firstOrNull ?? (playable.isEmpty ? null : ([...playable]..sort(_best)).first);
+    final best = AutoplayOrder.arrange(playable).firstOrNull ?? (playable.isEmpty ? null : ([...playable]..sort(Addons.byBest)).first);
     return Stack(
       children: [
         // the art fills the right of the window and fades into the page behind the list
@@ -809,20 +713,20 @@ class _SourcesPageState extends State<SourcesPage> {
     int count(bool Function(AddonStream) f) => all.where(f).length;
     final kinds = all.any((s) => s.torrent) && all.any((s) => !s.torrent);
     final filters = <Widget>[
-      _Dropdown<_Sort>(
+      _Dropdown<SourceSort>(
         icon: Icons.swap_vert_rounded,
         label: _sort.label,
-        active: _sort != _Sort.addon,
+        active: _sort != SourceSort.addon,
         value: _sort,
-        options: [for (final s in _Sort.values) (s, s.label, null)],
-        onPick: (s) => setState(() => _sort = s ?? _Sort.addon),
+        options: [for (final s in SourceSort.values) (s, s.label, null)],
+        onPick: (s) => setState(() => _sort = s ?? SourceSort.addon),
         nullable: false,
       ),
       _Dropdown<String>(
         label: _quality ?? 'Quality',
         active: _quality != null,
         value: _quality,
-        options: [for (final q in _qualities) (q, q, count((s) => _bucket(s) == q))],
+        options: [for (final q in sourceQualities) (q, q, count((s) => s.bucket == q))],
         onPick: (q) => setState(() => _quality = q),
       ),
       _Dropdown<String>(
@@ -830,16 +734,16 @@ class _SourcesPageState extends State<SourcesPage> {
         active: _source != null,
         value: _source,
         options: [
-          for (final t in _sourceTypes)
+          for (final t in sourceTypes)
             if (all.any((s) => s.source == t)) (t, t, count((s) => s.source == t)),
         ],
         onPick: (t) => setState(() => _source = t),
       ),
-      _Dropdown<_Size>(
+      _Dropdown<SourceSize>(
         label: _size?.label ?? 'Size',
         active: _size != null,
         value: _size,
-        options: [for (final z in _Size.values) (z, z.label, count(z.has))],
+        options: [for (final z in SourceSize.values) (z, z.label, count(z.has))],
         onPick: (z) => setState(() => _size = z),
       ),
       // These two come with the streams (a language named, torrents and links both): at the end, with
@@ -859,11 +763,11 @@ class _SourcesPageState extends State<SourcesPage> {
       if (kinds || !phone)
         _Kept(
           shown: kinds,
-          child: _Dropdown<_Kind>(
+          child: _Dropdown<SourceKind>(
             label: _kind?.label ?? 'Type',
             active: _kind != null,
             value: _kind,
-            options: [for (final k in _Kind.values) (k, k.label, count(k.has))],
+            options: [for (final k in SourceKind.values) (k, k.label, count(k.has))],
             onPick: (k) => setState(() => _kind = k),
           ),
         ),
