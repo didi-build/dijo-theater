@@ -589,9 +589,9 @@ class _Footer extends StatelessWidget {
         const SizedBox(height: 22),
         const Row(
           children: [
-            VyseMark(size: 24),
+            DijoMark(size: 24),
             SizedBox(width: 8),
-            VyseWordmark(fontSize: 15),
+            DijoWordmark(fontSize: 17),
           ],
         ),
         const SizedBox(height: 10),

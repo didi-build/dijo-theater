@@ -154,8 +154,11 @@ class _MusicPlayerPageState extends State<MusicPlayerPage> {
     _p.seek(d < Duration.zero ? Duration.zero : d);
   }
 
+  // (dark in the light app: it sits over the song's artwork)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => StageTheme(child: Builder(builder: _build));
+
+  Widget _build(BuildContext context) {
     final phone = Layout.isPhone(context);
     final top = Layout.windowChrome(context);
     _picture.watchMode(context);

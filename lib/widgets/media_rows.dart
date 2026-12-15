@@ -695,13 +695,14 @@ class Top10Card extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      // (over the card's dark shade, in a light app too)
                       Text(
                         media.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: VyseDark.text),
                       ),
-                      Text(media.year ?? '', style: TextStyle(fontSize: 10, color: VyseColors.textDim)),
+                      Text(media.year ?? '', style: const TextStyle(fontSize: 10, color: VyseDark.textDim)),
                     ],
                   ),
                 ),

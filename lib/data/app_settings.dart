@@ -23,10 +23,10 @@ class AppTheme {
 }
 
 const appThemes = [
-  // Dijo Theater's own, Golden Hour: sunset orange on warm black, a pink dusk haze (the id stays
+  // Dijo Theater's own, Midsummer: sunset orange on sunlit cream, a pink haze (the id stays
   // 'vyse' so a saved choice keeps working). In the Solid style: your system's colours (Material
-  // You), or monochrome, and on a TV white on dark.
-  AppTheme('vyse', 'Golden Hour', 'Sunset orange on black, a pink dusk', Color(0xFFFF7A45), glow: false, solidColor: Color(0xFFF1F1F1), solidBlurb: 'Your system colours, or monochrome like the logo'),
+  // You), or monochrome.
+  AppTheme('vyse', 'Midsummer', 'Sunset orange on sunlit cream', Color(0xFFF05A1A), glow: false, solidColor: Color(0xFFF1F1F1), solidBlurb: 'Your system colours, or monochrome like the logo'),
   AppTheme('crimson', 'Crimson', 'Low red glow, like a cinema', Color(0xFFE5383B)),
   AppTheme('abyss', 'Abyss', 'Deep navy, blue haze', Color(0xFF3B82F6)),
   AppTheme('amber', 'Amber', 'Warm gold undertones', Color(0xFFF59E0B)),
@@ -61,9 +61,9 @@ class AppSettings {
   static final themeId = Setting<String>('look.theme', 'vyse');
   static AppTheme get theme => appThemes.firstWhere((t) => t.id == themeId.value, orElse: () => appThemes.first);
 
-  /// Dark (the default), light, or as the system is: 'dark', 'light' or 'system'. A TV is always
-  /// dark.
-  static final themeMode = Setting<String>('look.mode', 'dark');
+  /// No longer read: Dijo Theater is light only. Kept so a value saved or synced by an earlier
+  /// version still has its place.
+  static final themeMode = Setting<String>('look.mode', 'light');
 
   /// How a theme colours the app: 'glow' (VyseTV's own: deep navy, the theme's colour in the
   /// accents and as a light glowing behind the pages) or 'solid' (the whole app in the theme's

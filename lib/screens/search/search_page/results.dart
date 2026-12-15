@@ -212,7 +212,7 @@ class _TopResult extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [VyseColors.bg.withValues(alpha: 0.95), Color(0xB3121212), Color(0x14121212)],
+                  colors: [VyseColors.bg.withValues(alpha: 0.95), VyseColors.bg.withValues(alpha: .7), VyseColors.bg.withValues(alpha: .08)],
                   stops: [0, .45, 1],
                 ),
               ),

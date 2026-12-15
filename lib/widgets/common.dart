@@ -354,13 +354,15 @@ class Glass extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
     final light = lightEffects || solid;
+    // (from the theme, not VyseColors: under a StageTheme, a page that stays dark, it is dark too)
+    final s = Theme.of(context).colorScheme;
     final panel = Container(
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: r,
         // without the blur behind it, a denser tint keeps text just as readable
-        color: VyseColors.surface.withValues(alpha: light ? (opacity + .35).clamp(0, .96) : opacity),
-        border: Border.all(color: borderColor ?? VyseColors.stroke),
+        color: s.surfaceContainer.withValues(alpha: light ? (opacity + .35).clamp(0, .96) : opacity),
+        border: Border.all(color: borderColor ?? s.onSurface.withValues(alpha: .08)),
       ),
       child: child,
     );
@@ -559,29 +561,29 @@ class EdgeFade extends StatelessWidget {
       Lean.on ? child : ShaderMask(blendMode: BlendMode.dstIn, shaderCallback: shader, child: child);
 }
 
-class VyseMark extends StatelessWidget {
-  const VyseMark({super.key, this.size = 32});
+/// Dijo Theater's mark: the Horizon D, a sun setting on a stem, cut by three bands of
+/// whatever is behind it (branding/README.md). [size] is its height.
+class DijoMark extends StatelessWidget {
+  const DijoMark({super.key, this.size = 32});
   final double size;
 
   @override
   Widget build(BuildContext context) =>
-      SvgPicture.asset('assets/brand/vyse_mark.svg', width: size, height: size);
+      SvgPicture.asset('assets/brand/dijo_mark.svg', width: size * 56 / 68, height: size, semanticsLabel: 'Dijo Theater');
 }
 
-class VyseWordmark extends StatelessWidget {
-  const VyseWordmark({super.key, this.fontSize = 20});
+/// The wordmark: DIJO in Anton, in the page's ink.
+class DijoWordmark extends StatelessWidget {
+  const DijoWordmark({super.key, this.fontSize = 20});
   final double fontSize;
 
   @override
-  Widget build(BuildContext context) => Text.rich(
-        TextSpan(children: [
-          TextSpan(text: 'Vyse'),
-          TextSpan(text: 'TV', style: TextStyle(color: VyseColors.accent)),
-        ]),
+  Widget build(BuildContext context) => Text(
+        'DIJO',
         maxLines: 1,
         softWrap: false,
         overflow: TextOverflow.clip,
-        style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w900, letterSpacing: -.6),
+        style: TextStyle(fontFamily: brandDisplayFont, fontSize: fontSize, height: 1.1, letterSpacing: fontSize * .02, color: VyseColors.text),
       );
 }
 

@@ -172,6 +172,10 @@ flutter:
   # https://flutter.dev/to/asset-from-package
 
   fonts:
+    # Dijo Theater's display face (SIL Open Font License 1.1, fonts.google.com/specimen/Anton)
+    - family: Anton
+      fonts:
+        - asset: assets/fonts/Anton-Regular.ttf
     - family: Go Noto Current-Regular
       fonts:
         - asset: assets/fonts/go-noto-current-regular.ttf

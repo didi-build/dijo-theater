@@ -17,8 +17,8 @@ import 'tv_theme.dart';
 /// control beside it always agree. Read as the app builds: a change of scheme rebuilds every page
 /// once ([rebuildForTheme]).
 class VyseColors {
-  // (until the app is built: the default theme's, Golden Hour's sunset orange on black)
-  static ColorScheme _s = glowScheme(goldenHourOrange, Brightness.dark);
+  // (until the app is built: the default theme's, Midsummer's orange on cream)
+  static ColorScheme _s = glowScheme(midsummerOrange, Brightness.light);
 
   /// Takes [scheme]'s colours. True when they changed (the caller then rebuilds the app).
   static bool use(ColorScheme scheme) {
@@ -42,11 +42,12 @@ class VyseColors {
   static Color get textDim => _s.onSurfaceVariant;
   static Color get textFaint => _s.outline;
 
-  /// VyseTV's own look: the main button's fill, white in a dark app ([rest] at rest, [lit]
-  /// under the pointer), the page's dark ink in a light one; and its words ([onPill]).
+  /// The main button's fill: the accent in a light app, Midsummer's one bright action (a
+  /// touch deeper under the pointer); white in a dark one ([rest] at rest, [lit] under the
+  /// pointer). And its words ([onPill]).
   static Color pill(bool hovered, {Color rest = Colors.white, Color lit = const Color(0xFFE6E7EE)}) =>
-      light ? (hovered ? Color.lerp(text, bg, .18)! : text) : (hovered ? lit : rest);
-  static Color get onPill => light ? bg : Colors.black;
+      light ? (hovered ? deeper(accent) : accent) : (hovered ? lit : rest);
+  static Color get onPill => light ? onAccent : Colors.black;
 
   /// Body text a step softer than [text]: descriptions, the names under cards.
   static Color get textSoft => Color.lerp(text, textDim, .35)!;
@@ -59,7 +60,7 @@ class VyseColors {
   static Color get accent => _s.primary;
 
   /// The accent's deeper end, for gradients (Golden Hour's orange sets into its pink dusk).
-  static Color get accentHot => accent == goldenHourOrange ? dusk : deeper(accent);
+  static Color get accentHot => accent == midsummerOrange || accent == goldenHourOrange ? dusk : deeper(accent);
 
   /// Text and icons on an accent fill.
   static Color get onAccent => _s.onPrimary;
@@ -70,7 +71,7 @@ class VyseColors {
   static RadialGradient? haze(double alpha) {
     if (!AppSettings.solidStyle) {
       final a = light ? alpha * .6 : alpha;
-      return RadialGradient(colors: [goldenHourOrange.withValues(alpha: a), dusk.withValues(alpha: a * .5), dusk.withValues(alpha: 0)], stops: const [0, .45, 1]);
+      return RadialGradient(colors: [accent.withValues(alpha: a), dusk.withValues(alpha: a * .5), dusk.withValues(alpha: 0)], stops: const [0, .45, 1]);
     }
     if (!AppSettings.theme.glow || light || tvLook) return null;
     return RadialGradient(colors: [accent.withValues(alpha: alpha), accent.withValues(alpha: alpha * .4), accent.withValues(alpha: 0)], stops: const [0, .45, 1]);
@@ -133,12 +134,15 @@ ColorScheme schemeFor(Brightness brightness, {ColorScheme? system}) {
   return system ?? monoScheme(brightness);
 }
 
-/// Dijo Theater's own colours with [accent]: Golden Hour's warm black (light: the near-white),
+/// Dijo Theater's own colours with [accent]: Midsummer's cream (dark: Golden Hour's warm black),
 /// the accent on its controls, and the accent's tint where Material 3 fills a selected control.
 ColorScheme glowScheme(Color accent, Brightness brightness) {
   final tone = ColorScheme.fromSeed(seedColor: accent, brightness: brightness);
   if (brightness == Brightness.light) {
-    final base = monoScheme(Brightness.light);
+    // Dijo Theater's own theme: Midsummer as drawn, its orange as it is (a seed's tone would
+    // brown it)
+    if (accent == midsummerOrange) return midsummerScheme;
+    const base = midsummerScheme;
     return base.copyWith(
       primary: tone.primary,
       onPrimary: tone.onPrimary,
@@ -160,12 +164,54 @@ ColorScheme glowScheme(Color accent, Brightness brightness) {
   );
 }
 
-/// Golden Hour's orange: the default theme's accent, and the focus colour on a TV.
+/// Dijo Theater's display face (bundled, assets/fonts): titles that should carry weight, and the
+/// wordmark. Everything read or acted on stays in the body font.
+const brandDisplayFont = 'Anton';
+
+/// Golden Hour's orange: the dark scheme's accent (the logo's middle tone).
 const goldenHourOrange = Color(0xFFFF7A45);
 
-/// Golden Hour, Dijo Theater's own colours (branding/README.md): a warm black ground so posters
-/// lead, and the sunset (gold, orange, pink) only where the eye should go: the accent, focus, the
-/// logo. With another theme's accent picked, the accents change and the ground stays.
+/// Midsummer's orange: the default theme's accent and the focus colour on a TV. A step deeper
+/// than [goldenHourOrange] so a focus ring keeps 3:1 on cream; dark words sit on it.
+const midsummerOrange = Color(0xFFF05A1A);
+
+/// Midsummer, Dijo Theater's own colours (branding/README.md): the app is light only, a sunlit
+/// cream ground with dark ink, and the sunset (gold, orange, pink) only where the eye should go:
+/// the one main action, focus, the logo. The player and what draws over pictures stay dark
+/// ([VyseDark]). With another theme's accent picked, the accents change and the ground stays.
+const midsummerScheme = ColorScheme(
+  brightness: Brightness.light,
+  primary: midsummerOrange,
+  onPrimary: Color(0xFF1E1410),
+  primaryContainer: Color(0xFFFFDCC8),
+  onPrimaryContainer: Color(0xFF4A1A04),
+  secondary: Color(0xFFC92E62),
+  onSecondary: Color(0xFFFFFFFF),
+  secondaryContainer: Color(0xFFFFE0E9),
+  onSecondaryContainer: Color(0xFF4A0A22),
+  tertiary: Color(0xFF9A6200),
+  onTertiary: Color(0xFFFFFFFF),
+  error: Color(0xFFBA1A1A),
+  onError: Color(0xFFFFFFFF),
+  surface: Color(0xFFFFF8EF),
+  onSurface: Color(0xFF1E1410),
+  onSurfaceVariant: Color(0xFF6B5A52),
+  surfaceContainerLowest: Color(0xFFFFFFFF),
+  surfaceContainerLow: Color(0xFFFFF3E6),
+  surfaceContainer: Color(0xFFFFEEDC),
+  surfaceContainerHigh: Color(0xFFFBE2CA),
+  surfaceContainerHighest: Color(0xFFF6D3B3),
+  outline: Color(0xFF8A7870),
+  outlineVariant: Color(0xFFE8D2C0),
+  inverseSurface: Color(0xFF2A201E),
+  onInverseSurface: Color(0xFFFFF4EC),
+  inversePrimary: Color(0xFFFF9A6B),
+  scrim: Color(0xFF000000),
+  shadow: Color(0xFF5A3A20),
+);
+
+/// Golden Hour, the dark side of Dijo Theater's colours: a warm black ground. The app is light
+/// only ([midsummerScheme]); this stays for the dark scheme [glowScheme] can still make.
 const goldenHourScheme = ColorScheme(
   brightness: Brightness.dark,
   primary: goldenHourOrange,
@@ -255,7 +301,7 @@ class _SystemColorsState extends State<SystemColors> {
   Widget build(BuildContext context) => widget.builder(_light, _dark);
 }
 
-/// Phone and PC: Material 3, light or dark ([brightness]; a TV is always dark, [tvLook]).
+/// Material 3 for [brightness]. The app asks for light only (Midsummer); a TV gets its TV look.
 ThemeData buildVyseTheme({Brightness brightness = Brightness.dark, ColorScheme? system}) {
   if (tvLook) return _tvTheme();
   final s = schemeFor(brightness, system: system);
@@ -372,8 +418,11 @@ ColorScheme monoScheme(Brightness brightness) => brightness == Brightness.dark
 /// font to download, one font less in a TV's memory).
 ThemeData _tvTheme() {
   final picked = AppSettings.theme;
-  // (Dijo Theater's own style: Golden Hour's black and the theme's accent, here too)
-  final scheme = AppSettings.solidStyle ? tvColorScheme(seed: picked.id == 'vyse' ? null : picked.color) : glowScheme(picked.color, Brightness.dark);
+  // (Dijo Theater's own style: Midsummer's cream and the theme's accent, here too; Solid: the
+  // theme seeds every colour, the default theme the near-white monochrome)
+  final scheme = AppSettings.solidStyle
+      ? (picked.id == 'vyse' ? monoScheme(Brightness.light) : ColorScheme.fromSeed(seedColor: picked.color))
+      : glowScheme(picked.color, Brightness.light);
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
@@ -391,6 +440,31 @@ ThemeData _tvTheme() {
     ),
     tooltipTheme: TooltipThemeData(waitDuration: tooltipWait()),
   );
+}
+
+/// Dark colours under [child], in the light app: for the pages that stay dark because they sit
+/// over a picture or play something (the sources page, the music player). Their widgets read
+/// the theme, so they draw in Golden Hour's colours with the theme's accent; what reads
+/// [VyseColors] directly should use [VyseDark] there.
+class StageTheme extends StatelessWidget {
+  const StageTheme({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context);
+    final s = glowScheme(base.colorScheme.primary, Brightness.dark);
+    return Theme(
+      data: base.copyWith(
+        colorScheme: s,
+        scaffoldBackgroundColor: s.surface,
+        textTheme: base.textTheme.apply(bodyColor: s.onSurface, displayColor: s.onSurface),
+        iconTheme: base.iconTheme.copyWith(color: s.onSurface),
+        extensions: [if (base.extension<TvTheme>() != null) tvThemeFor(s)],
+      ),
+      child: DefaultTextStyle.merge(style: TextStyle(color: s.onSurface), child: child),
+    );
+  }
 }
 
 /// Rebuilds every page once, after the theme picked in Settings > Appearance changes: the app's

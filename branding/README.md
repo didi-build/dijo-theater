@@ -1,8 +1,10 @@
-# Dijo Theater brand: Golden Hour
+# Dijo Theater brand: Midsummer
 
-Clean, bold, minimal. The screen stays dark and quiet so the posters lead; the sunset
-(gold, orange, pink) shows up only where the eye should go: the logo, the one main action,
-and focus. One hero, one bright button, then rows.
+Clean, bold, minimal, and bright like a midsummer day. The app is light only: a sunlit cream
+ground with dark ink, so it feels open and alive while the posters lead. The sunset (gold,
+orange, pink) shows up only where the eye should go: the logo, the one main action, and focus.
+One hero, one bright button, then rows. The player, and the pages that sit over a picture,
+stay dark (Golden Hour) so video always plays on black.
 
 ## Logo
 
@@ -12,14 +14,14 @@ and focus. One hero, one bright button, then rows.
 | `dijo_icon_square.svg` | The same, full bleed, for stores and platforms that round it themselves |
 | `dijo_icon_foreground.svg` / `.png` | Adaptive icon foreground (inside the 66 dp safe zone, transparent bands) |
 | `dijo_icon_monochrome.svg` / `.png` | Themed icon layer (Android 13+): the D in white |
-| `dijo_mark.svg` | The mark alone, transparent, cropped tight |
+| `dijo_mark.svg` | The mark alone, transparent, cropped tight (the app's copy, all paths: `assets/brand/dijo_mark.svg`) |
 | `dijo_tv_banner.png` | Android TV banner at 1280 x 720 (the app ships it at 320 x 180) |
 
 The mark is a half-sun setting on a stem, cut by three widening bands of ground: a D and a
 sunset at once. Its fill runs top to bottom: Sun `#FFC24B` → Orange `#FF7A45` (55%) →
 Dusk `#F0457A`.
 
-- Always on Golden Hour's ground (`#0D0A0A`) or a darker photo; never on a light surface.
+- On the app's cream ground the bands read as cream; on the icon and banner, as black.
 - Keep clear space of at least a quarter of the mark's width on every side.
 - Below 32 px the bands blur together: that is fine, the D still reads.
 - The wordmark is **DIJO** in Anton (cream `#FFF4EC`) over **THEATER** in Inter Bold,
@@ -30,27 +32,39 @@ Regenerate every asset with `tool/brand/make_brand_assets.py` (instructions at i
 
 ## Colour
 
+Midsummer, the app's colours (`midsummerScheme` in `lib/core/theme.dart`):
+
 | Token | Hex | Use |
 |---|---|---|
-| Ground (`surface`) | `#0D0A0A` | Page background, icon and banner ground, splash |
-| Surface (`surfaceContainer`) | `#1A1413` | Panels, nav, sheets |
-| Raised (`surfaceContainerHigh`) | `#2A201E` | Cards at rest, secondary buttons |
-| Highest (`surfaceContainerHighest`) | `#362A27` | Inputs, chips |
-| Text (`onSurface`) | `#FFF4EC` | Titles and body |
-| Text dim (`onSurfaceVariant`) | `#B9A8A0` | Meta lines, descriptions |
-| Primary / focus (`primary`) | `#FF7A45` | The one main action, focus ring, progress |
-| On primary | `#140800` | Text on orange (black text: 7:1; white would fail) |
-| Sun (`tertiary`) | `#FFC24B` | Ratings, small highlights |
-| Dusk (`secondary`) | `#F0457A` | The far end of gradients, the haze |
-| Error | `#FF6B5B` | Errors and warnings |
+| Ground (`surface`) | `#FFF8EF` | Page background, splash |
+| Sand (`surfaceContainer`) | `#FFEEDC` | Panels, nav, sheets |
+| Raised (`surfaceContainerHigh`) | `#FBE2CA` | Cards at rest, secondary buttons |
+| Highest (`surfaceContainerHighest`) | `#F6D3B3` | Inputs, chips |
+| Ink (`onSurface`) | `#1E1410` | Titles and body |
+| Ink dim (`onSurfaceVariant`) | `#6B5A52` | Meta lines, descriptions (6:1 on the ground) |
+| Primary / focus (`primary`) | `#F05A1A` | The one main action, focus ring (3.3:1 on the ground), progress |
+| On primary | `#1E1410` | Text on orange (dark text: 5:1; white would fail) |
+| Eyebrow text | `#B8420C` | Small orange labels like TONIGHT'S PICK (4.5:1) |
 
-Code: `goldenHourScheme` and `goldenHourOrange` in `lib/core/theme.dart`;
-`VyseColors.sun` and `VyseColors.dusk` for the two sunset ends. Golden Hour is the default
-theme in Settings > Appearance (id `vyse`, kept so saved choices still work). Picking another
-theme swaps the accents and keeps the ground.
+Golden Hour, the dark side (`goldenHourScheme`), for the player and what draws over a
+picture (`VyseDark`, and `StageTheme` for a whole page that stays dark):
+
+| Token | Hex |
+|---|---|
+| Ground | `#0D0A0A` (also the app icon's and TV banner's ground) |
+| Surface / Raised | `#1A1413` / `#2A201E` |
+| Text / dim | `#FFF4EC` / `#B9A8A0` |
+| Orange | `#FF7A45` |
+
+The sunset itself: Sun `#FFC24B` → Orange `#FF7A45` → Dusk `#F0457A` (`VyseColors.sun`,
+`goldenHourOrange`, `VyseColors.dusk`).
+
+Midsummer is the default theme in Settings > Appearance (id `vyse`, kept so saved choices still
+work). Picking another theme swaps the accents and keeps the ground. There is no dark mode.
 
 Rules: screens are flat. A gradient appears only in the logo, the page haze and artwork.
-One orange button per screen; everything else is Raised or outlined.
+One orange button per screen; everything else is Raised or outlined. Text over artwork is
+always light, on a dark shade.
 
 ## Type
 
@@ -63,7 +77,8 @@ One orange button per screen; everything else is Raised or outlined.
 | Meta | Inter Medium, dim | 13 |
 
 Anton is for display only (titles, the wordmark); everything you read or act on is Inter
-(Roboto from the system on a TV, as today).
+(Roboto from the system on a TV, as today). Anton is bundled (`assets/fonts`, SIL Open
+Font License 1.1) as `brandDisplayFont`.
 
 ## Components
 
@@ -75,12 +90,20 @@ Anton is for display only (titles, the wordmark); everything you read or act on 
 - **Home:** one hero (title, one meta line, Play + More info), then rows. No more than one
   hero per page.
 
+## Splash
+
+On the ground, a sun rises over a thin orange horizon, three bands of ground sweep across it
+from the left and make it the D, then DIJO slides out from behind it with THEATER under it, and
+everything fades into Home. About two seconds (`lib/screens/shell/intro_screen.dart`); a tap,
+OK, Space or Back skips it. The Android launch window before it is the same cream, so nothing flashes.
+
 ## In the app so far
 
-Done: the launcher icon (adaptive and legacy), the TV banner, the splash ground, and the
-Golden Hour colours as the default theme (so focus is orange on a TV).
+Done: the launcher icon (adaptive and legacy), the TV banner, the splash, the in-app mark and
+wordmark (`DijoMark`, `DijoWordmark`), and Midsummer as the only look (focus is orange on a TV).
 
-Still to do: Anton for display titles, the 6 px corners, the one-hero home layout, and the
-in-app logo (the intro and profile pages still draw VyseTV's helm, `assets/brand/vyse_*.svg`).
+Still to do: Anton for hero and page titles, the 6 px corners, the one-hero home layout, the
+shorter menu, and the remaining "VyseTV" words in the app.
 
-The preview boards (every direction explored) are on the design canvas linked from the PR.
+The design boards (every direction explored, the splash and the screens, dark and light) are
+on the design canvas linked from the PR.

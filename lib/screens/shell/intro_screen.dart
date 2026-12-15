@@ -2,7 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/theme.dart';
 import '../../data/catalog/tmdb.dart';
@@ -10,9 +9,10 @@ import 'shell.dart';
 import '../../data/profiles/profiles.dart';
 import '../profiles/profiles_page.dart' show WhoIsWatchingPage;
 
-/// Boot animation: the helm fades up in the dark, the eyes draw outward like filaments, sputter,
-/// flash on, a light sweep crosses the helm, then the wordmark rises in. Everything sits on one
-/// centred column, and every glow is anchored to the eyes themselves.
+/// Boot animation, Dijo Theater's mark coming to life (branding/README.md): on the cream ground a
+/// sun rises over a thin horizon, three bands of ground sweep across it and make it the D, then
+/// DIJO slides in beside it with THEATER under it, and the whole fades into Home. About two
+/// seconds; a tap, OK, Space or Back skips it.
 class IntroScreen extends StatefulWidget {
   const IntroScreen({super.key});
 
@@ -22,26 +22,18 @@ class IntroScreen extends StatefulWidget {
 
 class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStateMixin {
   // (the boot animation plays in full everywhere: it is shown once, over nothing else)
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3600), animationBehavior: AnimationBehavior.preserve);
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2000), animationBehavior: AnimationBehavior.preserve);
   bool _leaving = false;
 
   Animation<double> _seg(double a, double b, [Curve curve = Curves.easeOutCubic]) =>
       CurvedAnimation(parent: _c, curve: Interval(a, b, curve: curve));
 
-  late final _helm = _seg(0, .24);
-  late final _reveal = _seg(.22, .38, Curves.easeInOutCubic);
-  late final _power = TweenSequence([
-    TweenSequenceItem(tween: ConstantTween(.12), weight: 38), // ember while drawing
-    TweenSequenceItem(tween: Tween(begin: .12, end: .9), weight: 3),
-    TweenSequenceItem(tween: Tween(begin: .9, end: .2), weight: 3),
-    TweenSequenceItem(tween: Tween(begin: .2, end: 1.0), weight: 2),
-    TweenSequenceItem(tween: Tween(begin: 1.0, end: .45), weight: 2),
-    TweenSequenceItem(tween: Tween(begin: .45, end: 1.35), weight: 3), // catches, flares
-    TweenSequenceItem(tween: Tween(begin: 1.35, end: 1.0).chain(CurveTween(curve: Curves.easeOut)), weight: 9),
-    TweenSequenceItem(tween: ConstantTween(1.0), weight: 40),
-  ]).animate(_c);
-  late final _sweep = _seg(.54, .72, Curves.easeInOut);
-  late final _tagline = _seg(.76, .9);
+  late final _horizon = _seg(0, .16);
+  late final _horizonOut = _seg(.38, .52, Curves.easeIn);
+  late final _rise = _seg(.04, .36);
+  late final _bands = [_seg(.30, .46, Curves.easeInOutCubic), _seg(.36, .52, Curves.easeInOutCubic), _seg(.42, .58, Curves.easeInOutCubic)];
+  late final _word = _seg(.52, .74);
+  late final _theater = _seg(.62, .82);
   late final _exit = _seg(.92, 1, Curves.easeInCubic);
 
   @override
@@ -77,8 +69,8 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final shortest = MediaQuery.sizeOf(context).shortestSide;
-    final markSize = (shortest * .34).clamp(140.0, 240.0);
-    final wordSize = (markSize * .24).clamp(30.0, 50.0);
+    final markSize = (shortest * .3).clamp(110.0, 220.0);
+    final wordSize = markSize * .74;
 
     return Scaffold(
       backgroundColor: VyseColors.bg,
@@ -108,32 +100,44 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
           animation: _c,
           builder: (context, _) {
             final exit = _exit.value;
+            final word = _word.value;
             return Opacity(
               opacity: 1 - exit,
               child: Transform.scale(
-                scale: 1 + exit * .06,
+                scale: 1 + exit * .04,
                 child: Center(
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Opacity(
-                      opacity: _helm.value,
-                      child: Transform.translate(
-                        offset: Offset(0, 14 * (1 - _helm.value)),
-                        child: _Helm(
-                          size: markSize,
-                          reveal: _reveal.value,
-                          power: _power.value,
-                          sweep: _sweep.value,
-                        ),
-                      ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    _SunMark(
+                      height: markSize,
+                      rise: _rise.value,
+                      bands: [for (final b in _bands) b.value],
+                      horizon: _horizon.value * (1 - _horizonOut.value),
                     ),
-                    SizedBox(height: markSize * .14),
-                    _RisingWordmark(progress: _c.value, fontSize: wordSize),
-                    const SizedBox(height: 14),
-                    Opacity(
-                      opacity: _tagline.value,
-                      child: Transform.translate(
-                        offset: Offset(0, 6 * (1 - _tagline.value)),
-                        child: const _SpacedText('FIND YOUR NEXT OBSESSION', spacing: 3.2),
+                    // DIJO slides out from behind the mark; THEATER follows under it
+                    ClipRect(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: word,
+                        child: Padding(
+                          padding: EdgeInsets.only(left: markSize * .22),
+                          child: Opacity(
+                            opacity: word,
+                            child: Transform.translate(
+                              offset: Offset(-24 * (1 - word), 0),
+                              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text('DIJO', style: TextStyle(fontFamily: brandDisplayFont, fontSize: wordSize, height: 1, color: VyseColors.text)),
+                                SizedBox(height: markSize * .06),
+                                Opacity(
+                                  opacity: _theater.value,
+                                  child: Text(
+                                    'THEATER',
+                                    style: TextStyle(fontSize: wordSize * .17, fontWeight: FontWeight.w700, letterSpacing: wordSize * .17 * .45, color: VyseColors.accent),
+                                  ),
+                                ),
+                              ]),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ]),
@@ -149,196 +153,73 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
   }
 }
 
-/// Helm artwork with the eyes painted live on top, plus the light sweep.
-class _Helm extends StatelessWidget {
-  const _Helm({required this.size, required this.reveal, required this.power, required this.sweep});
-  final double size;
-  final double reveal;
-  final double power;
-  final double sweep;
+/// The Horizon D, drawn as it animates: [rise] 0..1 lifts the sun over its horizon (a thin line
+/// in the accent, [horizon] its strength), and each of [bands] sweeps a band of ground across it
+/// from the left. At 1, 1 and three 1s it is assets/brand/dijo_mark.svg.
+class _SunMark extends StatelessWidget {
+  const _SunMark({required this.height, required this.rise, required this.bands, required this.horizon});
+  final double height, rise, horizon;
+  final List<double> bands;
 
   @override
-  Widget build(BuildContext context) {
-    Widget helm = SvgPicture.asset('assets/brand/vyse_helm.svg', width: size, height: size);
-    if (sweep > 0 && sweep < 1) {
-      helm = ShaderMask(
-        blendMode: BlendMode.srcATop,
-        shaderCallback: (r) => LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: const [Color(0x00FFFFFF), Color(0x44FFFFFF), Color(0x00FFFFFF)],
-          stops: const [.42, .5, .58],
-          transform: _Shift(-r.width + sweep * r.width * 3),
-        ).createShader(Offset.zero & r.size),
-        child: helm,
+  Widget build(BuildContext context) => SizedBox(
+        width: height * 56 / 68,
+        height: height,
+        child: CustomPaint(painter: _SunPainter(rise: rise, bands: bands, horizon: horizon, ground: VyseColors.bg, line: VyseColors.accent)),
       );
-    }
-    return SizedBox.square(
-      dimension: size,
-      child: CustomPaint(
-        foregroundPainter: _EyesPainter(reveal: reveal, power: power),
-        child: helm,
-      ),
-    );
-  }
 }
 
-class _Shift extends GradientTransform {
-  const _Shift(this.dx);
-  final double dx;
-  @override
-  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) => Matrix4.translationValues(dx, 0, 0);
-}
+class _SunPainter extends CustomPainter {
+  _SunPainter({required this.rise, required this.bands, required this.horizon, required this.ground, required this.line});
+  final double rise, horizon;
+  final List<double> bands;
+  final Color ground, line;
 
-/// Eye blades from vyse_mark.svg (512 viewBox). Inner edge first, outer tip last.
-const _leftEye = [Offset(240, 276), Offset(236, 294), Offset(170, 272), Offset(146, 250)];
-const _rightEye = [Offset(272, 276), Offset(276, 294), Offset(342, 272), Offset(366, 250)];
+  // the mark's own units (its 56 x 68 box starts at 28, 20): the D, and its three bands
+  static const _cuts = [(60.0, 3.0), (68.0, 4.5), (77.0, 6.0)];
+  static const _sun = [Color(0xFFFFC24B), Color(0xFFFF7A45), Color(0xFFF0457A)];
 
-class _EyesPainter extends CustomPainter {
-  _EyesPainter({required this.reveal, required this.power});
-
-  /// 0..1 how far each blade has drawn out from the nose toward its tip.
-  final double reveal;
-
-  /// 0 = dark, ~0.1 = ember, 1 = lit, >1 = flash.
-  final double power;
-
-  static const _ember = Color(0xFF4A1E04);
-  static const _hot = Color(0xFFFFF6DC);
-  static const _amber = Color(0xFFFFB347);
-  static const _orange = Color(0xFFFF6A00);
-
-  Path _blade(List<Offset> pts, double s) {
-    final innerTop = pts[0], innerBottom = pts[1];
-    Offset grow(Offset p) => Offset.lerp(Offset.lerp(innerTop, innerBottom, .5)!, p, reveal)!;
-    return Path()
-      ..moveTo(innerTop.dx * s, innerTop.dy * s)
-      ..lineTo(innerBottom.dx * s, innerBottom.dy * s)
-      ..lineTo(grow(pts[2]).dx * s, grow(pts[2]).dy * s)
-      ..lineTo(grow(pts[3]).dx * s, grow(pts[3]).dy * s)
-      ..close();
-  }
+  Path _d(double dy) => Path()
+    ..moveTo(30, 22 + dy)
+    ..lineTo(50, 22 + dy)
+    ..arcToPoint(Offset(50, 86 + dy), radius: const Radius.circular(32))
+    ..lineTo(30, 86 + dy)
+    ..close();
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (reveal <= 0) return;
-    final s = size.width / 512;
-    final lit = power.clamp(0.0, 1.0);
-    final flare = (power - 1).clamp(0.0, 1.0);
-    final center = Offset(256 * s, 274 * s);
-
-    // wide amber bloom across the brow, anchored to the eyes
-    if (lit > .15) {
-      // Squash a circular falloff into a soft ellipse so it never shows an edge.
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.scale(1, .32);
-      canvas.drawCircle(
-        Offset.zero,
-        230 * s,
-        Paint()
-          ..shader = ui.Gradient.radial(
-            Offset.zero,
-            230 * s,
-            [
-              const Color(0xFFFF8A1A).withValues(alpha: .22 * lit + .2 * flare),
-              const Color(0xFFFF8A1A).withValues(alpha: .07 * lit),
-              const Color(0x00FF8A1A),
-            ],
-            [0, .45, 1],
-          ),
-      );
-      canvas.restore();
+    final k = size.height / 68;
+    canvas
+      ..save()
+      ..scale(k)
+      ..translate(-28, -20);
+    if (horizon > 0) {
+      final p = Paint()
+        ..shader = ui.Gradient.linear(const Offset(10, 86), const Offset(102, 86), [line.withValues(alpha: 0), line.withValues(alpha: horizon), line.withValues(alpha: 0)], const [0, .5, 1])
+        ..strokeWidth = .8;
+      canvas.drawLine(const Offset(10, 86.4), const Offset(102, 86.4), p);
     }
-
-    for (final eye in [_leftEye, _rightEye]) {
-      final path = _blade(eye, s);
-      final bounds = path.getBounds();
-      final innerIsRight = eye == _leftEye;
-
-      // soft glow halo
-      if (lit > .05) {
-        canvas.drawPath(
-          path,
-          Paint()
-            ..color = const Color(0xFFFF8A1A).withValues(alpha: (.9 * lit + .1 * flare).clamp(0, 1))
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, (10 + 10 * flare) * s),
-        );
-      }
-
-      // the blade: white-hot at the nose, burning out to orange at the tip
-      final inner = Color.lerp(_ember, _hot, lit)!;
-      final mid = Color.lerp(_ember, _amber, lit)!;
-      final outer = Color.lerp(_ember, _orange, lit)!;
-      canvas.drawPath(
-        path,
-        Paint()
-          ..shader = ui.Gradient.linear(
-            innerIsRight ? bounds.centerRight : bounds.centerLeft,
-            innerIsRight ? bounds.centerLeft : bounds.centerRight,
-            [inner, mid, outer],
-            [0, .4, 1],
-          ),
-      );
+    canvas.clipRect(const Rect.fromLTRB(0, 0, 120, 86));
+    final dy = (1 - rise) * 64;
+    final d = _d(dy);
+    canvas.drawPath(d, Paint()..shader = ui.Gradient.linear(Offset(0, 22 + dy), Offset(0, 86 + dy), _sun, const [0, .55, 1]));
+    canvas.clipPath(d);
+    final cut = Paint()..color = ground;
+    for (var i = 0; i < _cuts.length; i++) {
+      final (y, h) = _cuts[i];
+      if (bands[i] > 0) canvas.drawRect(Rect.fromLTWH(28, y + dy, 58 * bands[i], h), cut);
     }
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_EyesPainter old) => old.reveal != reveal || old.power != power;
-}
+  bool shouldRepaint(_SunPainter old) =>
+      old.rise != rise || old.horizon != horizon || old.ground != ground || old.line != line || !_same(old.bands, bands);
 
-class _RisingWordmark extends StatelessWidget {
-  const _RisingWordmark({required this.progress, required this.fontSize});
-  final double progress;
-  final double fontSize;
-
-  static const _letters = ['V', 'y', 's', 'e', 'T', 'V'];
-
-  @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        for (var i = 0; i < _letters.length; i++)
-          Builder(builder: (_) {
-            final start = .58 + i * .035;
-            final t = Curves.easeOutCubic.transform(((progress - start) / .14).clamp(0.0, 1.0));
-            final tv = i >= 4;
-            return Opacity(
-              opacity: t,
-              child: Transform.translate(
-                offset: Offset(0, fontSize * .45 * (1 - t)),
-                child: Text(
-                  _letters[i],
-                  style: TextStyle(
-                    fontSize: fontSize,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -.5,
-                    height: 1,
-                    color: tv ? VyseColors.accent : VyseColors.text,
-                    shadows: tv ? [Shadow(color: VyseColors.accentHot.withValues(alpha: .5 * t), blurRadius: 20)] : null,
-                  ),
-                ),
-              ),
-            );
-          }),
-      ]);
-}
-
-/// Letter-spaced text that stays optically centred (Flutter adds the spacing after the last glyph too).
-class _SpacedText extends StatelessWidget {
-  const _SpacedText(this.text, {required this.spacing});
-  final String text;
-  final double spacing;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(left: spacing),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: VyseColors.textFaint,
-            fontSize: 11.5,
-            letterSpacing: spacing,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      );
+  static bool _same(List<double> a, List<double> b) {
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
 }

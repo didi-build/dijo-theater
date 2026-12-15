@@ -207,12 +207,12 @@ class _RailBrand extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
         height: 44,
         child: Row(children: [
-          SizedBox(width: Layout.railCollapsed, child: Center(child: VyseMark(size: _mark))),
+          SizedBox(width: Layout.railCollapsed, child: Center(child: DijoMark(size: _mark))),
           Expanded(
             child: AnimatedOpacity(
               opacity: open ? 1 : 0,
               duration: const Duration(milliseconds: 200),
-              child: const VyseWordmark(fontSize: 24),
+              child: const DijoWordmark(fontSize: 26),
             ),
           ),
         ]),

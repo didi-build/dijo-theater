@@ -47,7 +47,6 @@ import 'core/nav.dart' show rootNavigatorKey;
 import 'core/logs/perf.dart';
 import 'core/logs/start_log.dart';
 import 'core/theme.dart';
-import 'core/tv_theme.dart' show tvLook;
 import 'dpad/dpad_root.dart';
 import 'dpad/gamepad.dart';
 import 'dpad/input_mode_tracker.dart';
@@ -250,7 +249,7 @@ Future<void> _prepare() async {
   if (isDesktopNative) {
     await windowManager.ensureInitialized();
     final options = WindowOptions(
-      title: 'VyseTV',
+      title: 'Dijo Theater',
       size: const Size(1440, 900),
       minimumSize: const Size(400, 640),
       center: true,
@@ -301,24 +300,19 @@ class VyseApp extends StatelessWidget {
   // charge. Focus is only ever drawn for the first; a mouse or a finger sees no change.
   //
   // The theme: Material 3 from the theme picked in Settings > Appearance, or, for the default
-  // one, Material You's colours (Android 12+) or Windows' accent (DynamicColorBuilder), light or
-  // dark as set there. A TV is always dark, in TV Material 3.
+  // one in the Solid style, Material You's colours (Android 12+) or Windows' accent. Dijo Theater
+  // is light only (Midsummer); a TV wears TV Material 3, light too. The player stays dark.
   @override
   Widget build(BuildContext context) => InputModeTracker(
         child: SystemColors(
-          builder: (light, dark) => ListenableBuilder(
-            listenable: Listenable.merge([AppSettings.themeId, AppSettings.themeMode, AppSettings.themeStyle]),
+          builder: (light, _) => ListenableBuilder(
+            listenable: Listenable.merge([AppSettings.themeId, AppSettings.themeStyle]),
             builder: (context, _) => MaterialApp(
-              title: 'VyseTV',
+              title: 'Dijo Theater',
               navigatorKey: rootNavigatorKey,
               debugShowCheckedModeBanner: false,
               theme: buildVyseTheme(brightness: Brightness.light, system: light),
-              darkTheme: buildVyseTheme(brightness: Brightness.dark, system: dark),
-              themeMode: switch (tvLook ? 'dark' : AppSettings.themeMode.value) {
-                'light' => ThemeMode.light,
-                'system' => ThemeMode.system,
-                _ => ThemeMode.dark,
-              },
+              themeMode: ThemeMode.light,
               scrollBehavior: const VyseScrollBehavior(),
               home: home,
               builder: (context, child) {
