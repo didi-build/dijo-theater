@@ -300,8 +300,21 @@ class TvCard extends StatelessWidget {
             : below
                 ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     if (aspectRatio != null) frame else Expanded(child: frame),
-                    const SizedBox(height: 8),
-                    ...words,
+                    if (VyseColors.sunset) ...[
+                      // Sunset glass: the words on a plate of glass, so they read on any part of
+                      // the sunset (no blur: a TV can't afford one per card)
+                      const SizedBox(height: plateGap),
+                      DecoratedBox(
+                        decoration: plate,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: platePad),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: words),
+                        ),
+                      ),
+                    ] else ...[
+                      const SizedBox(height: 8),
+                      ...words,
+                    ],
                   ])
                 : Row(children: [
                     frame,
@@ -319,8 +332,17 @@ class TvCard extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     double line(TextStyle? s) => scaler.scale(s?.fontSize ?? 14) * (s?.height ?? 1.4);
     // (rounded up: a row a hair shorter than its text overflows)
-    return (8 + line(text.titleSmall) + (subtitle ? line(text.bodySmall) : 0)).ceilToDouble();
+    final words = line(text.titleSmall) + (subtitle ? line(text.bodySmall) : 0);
+    return ((VyseColors.sunset ? plateGap + platePad * 2 : 8) + words).ceilToDouble();
   }
+
+  /// Sunset glass: the glass plate the words sit on, [plateGap] under the picture.
+  static const plateGap = 6.0, platePad = 6.0;
+  static final plate = BoxDecoration(
+    color: const Color(0x8CFFFFFF),
+    borderRadius: BorderRadius.circular(10),
+    border: Border.all(color: const Color(0x99FFFFFF)),
+  );
 }
 
 /// TV M3's `ListItem` / `DenseListItem`: leading, headline, supporting text and trailing, on a

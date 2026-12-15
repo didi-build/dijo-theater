@@ -272,7 +272,7 @@ class OutlineCard extends StatelessWidget {
             // lit (a pointer on it, or focus on a button inside it): a white outline, as in the
             // desktop look; with focus on the card itself TV M3's border covers it
             // (the ring goes round the card, not the name under it)
-            focusInset: below == null ? EdgeInsets.zero : const EdgeInsets.only(bottom: CardName.height),
+            focusInset: below == null ? EdgeInsets.zero : EdgeInsets.only(bottom: CardName.height),
             builder: (context, lit, _) {
               final card = AnimatedContainer(
                 duration: TvTheme.colourChange,
@@ -294,7 +294,7 @@ class OutlineCard extends StatelessWidget {
     onLongPress: onLongPress,
     focusScale: FocusTheme.fullCardFocusScale,
     // the ring goes round the card, not the name under it
-    focusInset: below == null ? EdgeInsets.zero : const EdgeInsets.only(bottom: CardName.height),
+    focusInset: below == null ? EdgeInsets.zero : EdgeInsets.only(bottom: CardName.height),
     builder: (context, hovered, pressed) {
       final card = AnimatedScale(
         scale: pressed ? .98 : 1,
@@ -448,23 +448,31 @@ class CardName extends StatelessWidget {
   final String? detail;
 
   /// What it adds under the card.
-  static const height = 38.0;
+  static double get height => VyseColors.sunset ? 46.0 : 38.0;
 
   @override
   Widget build(BuildContext context) => SizedBox(
     height: height,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(2, 7, 2, 0),
-      child: Column(
+    child: VyseColors.sunset
+        // Sunset glass: on a plate of glass, so the words read on any part of the sunset
+        ? Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: DecoratedBox(
+              decoration: TvCard.plate,
+              child: Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 0), child: _words()),
+            ),
+          )
+        : Padding(padding: const EdgeInsets.fromLTRB(2, 7, 2, 0), child: _words()),
+  );
+
+  Widget _words() => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w600)),
           if (detail != null && detail!.isNotEmpty)
-            Text(detail!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.2, color: VyseColors.textFaint)),
+            Text(detail!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.2, color: VyseColors.sunset ? VyseColors.textDim : VyseColors.textFaint)),
         ],
-      ),
-    ),
-  );
+      );
 }
 
 /// A top 10's place, on the accent colour: a poster's corner in a top 10 row.

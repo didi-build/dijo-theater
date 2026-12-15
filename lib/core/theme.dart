@@ -587,7 +587,8 @@ class PageTitle extends StatelessWidget {
       : Text(text, maxLines: maxLines, overflow: overflow, textAlign: textAlign, style: style);
 }
 
-/// Sunset glass's picture frame (Home's hero, a title's page): rounded, a rim of white glass and a warm shadow under it.
+/// Sunset glass's picture frame (Home's hero, a title's page): rounded, a rim of white glass (no shadow:
+/// Didi's call, 2026-12-15).
 class GlassFrame extends StatelessWidget {
   const GlassFrame({super.key, required this.child});
   final Widget child;
@@ -598,7 +599,6 @@ class GlassFrame extends StatelessWidget {
           borderRadius: BorderRadius.circular(22),
           color: Colors.white.withValues(alpha: .35),
           border: Border.all(color: Colors.white.withValues(alpha: .75), width: 1.5),
-          boxShadow: const [BoxShadow(color: Color(0x33781E00), blurRadius: 30, offset: Offset(0, 14))],
         ),
         child: Padding(
           padding: const EdgeInsets.all(5),
