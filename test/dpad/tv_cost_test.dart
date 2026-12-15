@@ -19,6 +19,7 @@ import 'package:flutter/semantics.dart' show debugSemanticsDisableAnimations;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vyse_tv/core/baked_gradient.dart';
+import 'package:vyse_tv/core/sunset_ground.dart';
 import 'package:vyse_tv/core/lean.dart';
 import 'package:vyse_tv/core/platform/platform_detector.dart';
 import 'package:vyse_tv/data/anime/anilist.dart';
@@ -87,11 +88,15 @@ Future<void> asTv(Future<void> Function() body) async {
   Lean.debugWeak = lean && weak;
   debugSemanticsDisableAnimations = lean;
   BakedGradient.debugOn = bake ? null : false;
+  // (the lava lamp's drift, lib/core/sunset_ground.dart, runs on a TV until it has been tried on
+  // a real one; it would tick at rest by design, so the pages are measured with it held still)
+  SunsetGround.debugMoving = false;
   try {
     await body();
   } finally {
     debugSemanticsDisableAnimations = null;
     BakedGradient.debugOn = null;
+    SunsetGround.debugMoving = null;
   }
 }
 

@@ -29,7 +29,7 @@ void main() {
     expect(SchedulerBinding.instance.transientCallbackCount, 0);
   });
 
-  testWidgets('lean (a TV): still, nothing ticking', (t) async {
+  testWidgets('lean (off a TV): still, nothing ticking', (t) async {
     Lean.debugOn = true;
     await show(t);
     await t.pump(const Duration(seconds: 3));

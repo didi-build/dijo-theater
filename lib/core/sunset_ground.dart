@@ -4,22 +4,32 @@ import 'dart:ui' as ui;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import '../data/app_settings.dart' show AppSettings;
 import 'baked_gradient.dart' show BakedGradient;
 import 'lean.dart' show Lean;
+import 'platform/platform_detector.dart' show PlatformDetector;
 
 /// Sunset glass's ground with its lava lamp (branding/README.md, "Living texture"): [gradient]
 /// unchanged, five soft glows that drift over it, and a gold veil behind the left text column
 /// that does not move.
 ///
 /// The glows move only by moving, turning and stretching (one radial gradient each, drawn under
-/// a transform): no shape is redrawn and nothing is blurred live. They hold still where the
-/// interface is lean ([Lean], a TV's default) or the system asks for less motion; on a TV the
-/// whole ground, glows and veil included, is then painted from one picture of itself made once
-/// ([BakedGradient.on]), so a page at rest draws nothing and costs what the plain sunset did.
+/// a transform): no shape is redrawn and nothing is blurred live. On a TV ([BakedGradient.on])
+/// the sunset and veil come from one picture made once and each glow from a small picture of
+/// itself, so a frame is six stretched pictures and no gradient arithmetic.
+///
+/// They hold still where the system asks for less motion, where Settings asks for fewer
+/// animations, and (off a TV) where the interface is lean. A TV's lean default does not stop
+/// them: Didi wants them seen moving on a real TV before deciding ([driftOnTv] turns that off).
+/// Held still on a TV, the whole ground is one picture and a page at rest draws nothing.
 class SunsetGround extends StatefulWidget {
   const SunsetGround({super.key, required this.gradient, required this.child});
   final Gradient gradient;
   final Widget child;
+
+  /// Whether the glows drift on a TV, where the interface is lean by default. On until the
+  /// drift has been tried on a real TV (2026-12-15).
+  static bool driftOnTv = true;
 
   /// Tests: stands in for whether the glows move.
   @visibleForTesting
@@ -42,7 +52,10 @@ class _SunsetGroundState extends State<SunsetGround> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final moving = SunsetGround.debugMoving ?? (!Lean.on && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false));
+    final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final moving =
+        SunsetGround.debugMoving ??
+        (!calm && (PlatformDetector.isTV() ? SunsetGround.driftOnTv && AppSettings.leanMotion.value != 'on' : !Lean.on));
     if (moving && !_ticker.isActive) {
       _ticker.start();
     } else if (!moving && _ticker.isActive) {
@@ -53,7 +66,7 @@ class _SunsetGroundState extends State<SunsetGround> with SingleTickerProviderSt
       gradient: widget.gradient,
       seconds: _seconds,
       moving: moving,
-      baked: !moving && BakedGradient.on,
+      baked: BakedGradient.on,
       textDirection: Directionality.maybeOf(context),
     );
     return Stack(
@@ -140,25 +153,35 @@ class _LavaPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     if (baked) {
-      final image = _Bake.of(this, size);
-      if (image != null) {
+      // still: all of it in one picture; moving: the sunset and veil in one, a picture a glow
+      final image = _Bake.of(this, size, glows: !moving);
+      final glows = moving ? _Bake.glows() : null;
+      if (image != null && (!moving || glows != null)) {
         final src = Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble());
         canvas.drawImageRect(image, src, Offset.zero & size, Paint()..filterQuality = FilterQuality.low);
+        if (glows != null) _paintGlows(canvas, size, seconds.value, glows);
         return;
       }
     }
     paintAt(canvas, size, moving ? seconds.value : 0);
   }
 
-  /// The ground on [size] at [t] seconds into the loops.
-  void paintAt(Canvas canvas, Size size, double t) {
+  /// The ground on [size] at [t] seconds into the loops; [glows] false leaves them out.
+  void paintAt(Canvas canvas, Size size, double t, {bool glows = true}) {
     final full = Offset.zero & size;
     canvas.drawRect(full, Paint()..shader = gradient.createShader(full, textDirection: textDirection));
+    if (glows) _paintGlows(canvas, size, t, null);
+    _paintVeil(canvas, size);
+  }
+
+  /// The five glows at [t]: from their gradients, or from [pictures] of them.
+  static void _paintGlows(Canvas canvas, Size size, double t, List<ui.Image>? pictures) {
     // (laid out on 1280 x 720; on another screen the places stretch with it and the glows keep
     // their round shape, sized by the screen's area)
     final fx = size.width / 1280, fy = size.height / 720, k = math.sqrt(fx * fy);
     canvas.save();
-    canvas.clipRect(full);
+    canvas.clipRect(Offset.zero & size);
+    final smooth = Paint()..filterQuality = FilterQuality.low;
     for (var i = 0; i < _glows.length; i++) {
       final g = _glows[i];
       final s = _step(g.keys, (t / g.period) % 1);
@@ -166,14 +189,24 @@ class _LavaPainter extends CustomPainter {
       canvas.translate(g.rect.center.dx * fx + s.dx * k, g.rect.center.dy * fy + s.dy * k);
       canvas.rotate(s.turn * math.pi / 180);
       canvas.scale(g.rect.width * k * s.sx, g.rect.height * k * s.sy);
-      canvas.drawRect(_unit, _glowPaints[i]);
+      if (pictures == null) {
+        canvas.drawRect(_unit, _glowPaints[i]);
+      } else {
+        final p = pictures[i];
+        canvas.drawImageRect(p, Rect.fromLTWH(0, 0, p.width.toDouble(), p.height.toDouble()), _unit, smooth);
+      }
       canvas.restore();
     }
+    canvas.restore();
+  }
+
+  static void _paintVeil(Canvas canvas, Size size) {
+    final fx = size.width / 1280, fy = size.height / 720, k = math.sqrt(fx * fy);
     canvas.save();
+    canvas.clipRect(Offset.zero & size);
     canvas.translate(_veil.rect.center.dx * fx, _veil.rect.center.dy * fy);
     canvas.scale(_veil.rect.width * k, _veil.rect.height * k);
     canvas.drawRect(_unit, _veilPaint);
-    canvas.restore();
     canvas.restore();
   }
 
@@ -196,26 +229,51 @@ class _LavaPainter extends CustomPainter {
 /// The still ground as one picture (a TV's), of at most 512 pixels on its longer side, stretched
 /// with smoothing: it is all soft light, and it loses nothing by it. The last few sizes are kept.
 abstract final class _Bake {
-  static final _cache = <(Gradient, int, int, TextDirection?), ui.Image>{};
+  static final _cache = <(Gradient, int, int, TextDirection?, bool), ui.Image>{};
   static const _side = 512;
+  static List<ui.Image>? _glows;
 
-  static ui.Image? of(_LavaPainter p, Size box) {
+  /// Each glow by itself, 128 pixels square (the unit square [_unit] it is drawn into).
+  static List<ui.Image>? glows() {
+    if (_glows != null) return _glows;
+    try {
+      _glows = [
+        for (final paint in _glowPaints)
+          _picture(128, 128, (c) {
+            c.scale(128);
+            c.translate(.5, .5);
+            c.drawRect(_unit, paint);
+          }),
+      ];
+    } catch (_) {
+      return null;
+    }
+    return _glows;
+  }
+
+  static ui.Image _picture(int w, int h, void Function(Canvas) draw) {
+    final recorder = ui.PictureRecorder();
+    draw(Canvas(recorder));
+    final picture = recorder.endRecording();
+    try {
+      return picture.toImageSync(w, h);
+    } finally {
+      picture.dispose();
+    }
+  }
+
+  /// The ground on [box] as one picture; [glows] false: the sunset and veil only.
+  static ui.Image? of(_LavaPainter p, Size box, {required bool glows}) {
     final scale = box.longestSide > _side ? _side / box.longestSide : 1.0;
     final w = math.max(1, (box.width * scale).round()), h = math.max(1, (box.height * scale).round());
-    final key = (p.gradient, w, h, p.textDirection);
+    final key = (p.gradient, w, h, p.textDirection, glows);
     var image = _cache.remove(key);
     if (image == null) {
       try {
-        final recorder = ui.PictureRecorder();
-        final canvas = Canvas(recorder);
-        canvas.scale(w / box.width, h / box.height);
-        p.paintAt(canvas, box, 0);
-        final picture = recorder.endRecording();
-        try {
-          image = picture.toImageSync(w, h);
-        } finally {
-          picture.dispose();
-        }
+        image = _picture(w, h, (c) {
+          c.scale(w / box.width, h / box.height);
+          p.paintAt(c, box, 0, glows: glows);
+        });
       } catch (_) {
         return null; // (drawn as it is, then)
       }

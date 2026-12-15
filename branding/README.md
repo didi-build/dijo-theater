@@ -81,9 +81,12 @@ red-orange `rgb(227,48,26)` at 60% low right, gold `rgb(255,196,70)` at 70% top 
 only by moving, turning and stretching (0.8 to 1.35); nothing changes shape and nothing is
 blurred live. A gold veil, `rgba(255,214,130,.35)`, sits still behind the left text column.
 
-On a TV (and wherever the interface is lean, or the system asks for less motion) the glows
-hold still, and on a TV the whole ground is painted from one picture of itself: a page at rest
-draws nothing, as `test/dpad/tv_cost_test.dart` checks. Film grain over it may come later.
+On a TV the glows drift too, for now: the sunset and veil are one picture made once and each
+glow a small picture of itself, moved and stretched, so a frame has no gradient arithmetic.
+Whether they keep moving there is decided after trying it on a real TV (`SunsetGround.driftOnTv`
+turns it off). They hold still where the system asks for less motion or Settings asks for fewer
+animations; held still on a TV, the whole ground is one picture and a page at rest draws
+nothing (`test/dpad/tv_cost_test.dart` measures the pages that way). Film grain may come later.
 
 ## Type
 
