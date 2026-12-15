@@ -682,8 +682,8 @@ class _Meta extends StatelessWidget {
       const SizedBox(width: 3),
       Text(
         media.rating.toStringAsFixed(1),
-        style: const TextStyle(
-          color: VyseColors.star,
+        style: TextStyle(
+          color: VyseColors.ratingText,
           fontWeight: FontWeight.w600,
           fontSize: 13,
         ),
@@ -800,6 +800,10 @@ extension on _Actions {
           valueListenable: MyList.saved,
           builder: (context, saved, _) {
             final on = saved.contains(media.key);
+            // (Sunset glass: named, not bare icons, 2026-12-15)
+            if (VyseColors.sunset) {
+              return TvButton.outlined(label: 'My List', icon: on ? Icons.check_rounded : Icons.add_rounded, onTap: () => TrackerHub.myListToggle(media));
+            }
             return TvIconButton(
               icon: on ? Icons.check_rounded : Icons.add_rounded,
               label: on ? 'Remove from My List' : 'Add to My List',
@@ -808,7 +812,10 @@ extension on _Actions {
           },
         ),
         const SizedBox(width: 12),
-        TvIconButton(icon: Icons.info_outline_rounded, label: 'Details', onTap: () => openDetails(context, media)),
+        if (VyseColors.sunset)
+          TvButton.outlined(label: 'Info', icon: Icons.info_outline_rounded, onTap: () => openDetails(context, media))
+        else
+          TvIconButton(icon: Icons.info_outline_rounded, label: 'Details', onTap: () => openDetails(context, media)),
       ]);
 }
 

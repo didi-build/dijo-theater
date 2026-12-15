@@ -271,8 +271,9 @@ class _HomePageState extends State<HomePage> {
     final heroH = phone
         ? (size.height * .74).clamp(460.0, 700.0)
         : tv
-            ? size.height * .8
-            : (size.height * .9).clamp(500.0, 1200.0);
+            // (Sunset glass: short enough that the whole first row shows under it, 2026-12-15)
+            ? size.height * (VyseColors.sunset ? .54 : .8)
+            : (size.height * (VyseColors.sunset ? .72 : .9)).clamp(500.0, 1200.0);
 
     // Settings > Appearance > Home (out of the box: classic, at the standard size)
     final cards = HomeLook.cards;
