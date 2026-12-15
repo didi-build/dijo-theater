@@ -606,16 +606,17 @@ class _AppShellState extends State<AppShell> {
     final sections = NavLayout.visible;
     // (the sunset, once, behind the shell and every section in it: a page opened over the
     // shell paints its own, and the shell is not drawn under it)
+    // Sunset glass, "one sheet" (Didi, 2026-12-15): the pages sit on one pane of the rail's
+    // glass that fills the screen beside it, painted with the sunset (on a TV, in the same
+    // picture); the sunset shows round its edge
     return PageGround(
      material: false,
+     sheet: VyseColors.sunset && !phone ? _sheetInsets : null,
      child: Scaffold(
       backgroundColor: Colors.transparent,
       body: ValueListenableBuilder<int>(
         valueListenable: fullWindow,
         builder: (context, full, _) => Stack(children: [
-        // Sunset glass, "one sheet" (Didi, 2026-12-15): the pages sit on one pane of the
-        // rail's glass that fills the screen beside it; the sunset shows round its edge
-        if (_sheet(phone, full)) const Positioned.fill(child: IgnorePointer(child: _Sheet())),
         Positioned.fill(
           // what the shell's own furniture covers: a focused control is scrolled clear of it
           // (the bottom bar only while it is there: a conversation or a room hides it)
@@ -741,41 +742,15 @@ class _AppShellState extends State<AppShell> {
   }
 }
 
-/// Sunset glass's sheet: where the pages sit, beside the rail ([_Sheet], [_SheetClip]).
-Rect _sheetRect(Size size) => Rect.fromLTRB(Layout.railCollapsed + 4, 10, size.width - 10, size.height - 10);
+/// Sunset glass's sheet: where the pages sit, beside the rail (painted by [PageGround];
+/// [_SheetClip] keeps the pages inside it).
+const _sheetInsets = EdgeInsets.fromLTRB(Layout.railCollapsed + 4, 10, 10, 10);
 const _sheetRadius = Radius.circular(28);
-
-class _Sheet extends StatelessWidget {
-  const _Sheet();
-
-  @override
-  Widget build(BuildContext context) => CustomSingleChildLayout(
-    delegate: const _SheetLayout(),
-    child: DecoratedBox(
-      // the rail's own glass, closed (rail.dart)
-      decoration: BoxDecoration(
-        borderRadius: const BorderRadius.all(_sheetRadius),
-        color: Colors.white.withValues(alpha: .3),
-        border: Border.all(color: Colors.white.withValues(alpha: .7)),
-      ),
-    ),
-  );
-}
-
-class _SheetLayout extends SingleChildLayoutDelegate {
-  const _SheetLayout();
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints c) => BoxConstraints.tight(_sheetRect(c.biggest).size);
-  @override
-  Offset getPositionForChild(Size size, Size child) => _sheetRect(size).topLeft;
-  @override
-  bool shouldRelayout(_SheetLayout old) => false;
-}
 
 class _SheetClip extends CustomClipper<RRect> {
   const _SheetClip();
   @override
-  RRect getClip(Size size) => RRect.fromRectAndRadius(_sheetRect(size), _sheetRadius);
+  RRect getClip(Size size) => RRect.fromRectAndRadius(_sheetInsets.deflateRect(Offset.zero & size), _sheetRadius);
   @override
   bool shouldReclip(_SheetClip old) => false;
 }

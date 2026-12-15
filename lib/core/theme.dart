@@ -545,15 +545,18 @@ class StageTheme extends StatelessWidget {
 /// see-through Material, so its text and ink have one (where the page had a Material in the
 /// page's colour).
 class PageGround extends StatelessWidget {
-  const PageGround({super.key, required this.child, this.material = true});
+  const PageGround({super.key, required this.child, this.material = true, this.sheet});
   final Widget child;
   final bool material;
+
+  /// Sunset glass: a sheet of glass over the sunset, inset this far ([SunsetGround.sheet]).
+  final EdgeInsets? sheet;
 
   @override
   Widget build(BuildContext context) {
     final inner = material ? Material(type: MaterialType.transparency, child: child) : child;
     if (context.dependOnInheritedWidgetOfExactType<_OnGround>() != null) return inner;
-    final ground = VyseColors.sunset ? SunsetGround(gradient: sunsetGradient, child: inner) : ColoredBox(color: VyseColors.bg, child: inner);
+    final ground = VyseColors.sunset ? SunsetGround(gradient: sunsetGradient, sheet: sheet, child: inner) : ColoredBox(color: VyseColors.bg, child: inner);
     return _OnGround(child: ground);
   }
 }
