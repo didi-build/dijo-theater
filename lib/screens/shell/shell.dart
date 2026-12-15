@@ -659,8 +659,8 @@ class _AppShellState extends State<AppShell> {
                     ? const Stack(children: [
                         Positioned(
                           left: Layout.railExpanded - 12,
-                          top: 0,
-                          bottom: 0,
+                          top: 10,
+                          bottom: 10,
                           width: 72,
                           child: GradientBox(gradient: LinearGradient(colors: [Color(0x66501400), Color(0x00501400)])),
                         ),
