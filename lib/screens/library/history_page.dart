@@ -143,7 +143,7 @@ class _HistoryPageState extends State<HistoryPage> {
                       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('Watch History', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+                            PageTitle('Watch History', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8)),
                             const SizedBox(height: 6),
                             Text(
                               all.isEmpty

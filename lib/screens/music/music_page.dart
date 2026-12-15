@@ -366,7 +366,7 @@ class _MadeForYouState extends State<_MadeForYou> with SingleTickerProviderState
       Padding(
         padding: EdgeInsets.fromLTRB(Layout.inset(context), 0, pageRight(context), 8),
         child: Row(children: [
-          Expanded(child: Text('Made for you', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w800, letterSpacing: -1.1))),
+          Expanded(child: PageTitle('Made for you', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w800, letterSpacing: -1.1))),
           if (!phone && picks.isNotEmpty) ...[
             _Arrow(icon: Icons.chevron_left_rounded, onTap: () => _go(_pos.value - 1)),
             const SizedBox(width: 8),

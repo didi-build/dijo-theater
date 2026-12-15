@@ -40,11 +40,12 @@ Sunset glass, the app's colours (`sunsetScheme` and `sunsetGradient` in `lib/cor
 |---|---|---|
 | Sunset (`sunsetGradient`) | `#E3301A` → `#F2601E` (32%) → `#FF9A1F` (66%) → `#FFCB2E`, bottom left to top right | Every page's ground (`VyseColors.ground`, `PageGround`), splash |
 | Sunset middle (`surface`) | `#F47A22` | Where something solid is needed under the glass; the Android launch window is `#F2601E` |
-| Glass (`surfaceContainer`) | white at 27% | Panels, cards, rows; `Glass` adds a white 50% border (and a blur off Android) |
-| Glass raised / highest | white at 40% / 55% | Hover, chips, inputs |
+| Glass (`surfaceContainer`) | white at 35% | Panels, cards, rows; `Glass` adds a white 50% border (and a blur off Android) |
+| Glass raised / highest | white at 50% / 65% | Hover, chips, inputs |
 | Panel (`VyseColors.panel`) | white at 62% over `#F47A22`, solid | Dialogs, sheets, menus: what must hide the page under it |
 | Ink (`onSurface`, `primary`) | `#2A0A02` | Titles, body, icons, the main button's fill, the focus ring |
-| Ink dim (`onSurfaceVariant`) | `#5A2410` | Meta lines, descriptions |
+| Ink dim (`onSurfaceVariant`) | `#461505` | Meta lines, descriptions (a deep brown, so they read on the gold end too) |
+| Danger (`VyseColors.danger`) | `#8A0A0A` | Warnings and failures in words |
 | On ink (`onPrimary`) | `#FFFFFF` | Words on the main button |
 
 Contrast: ink is 4.8:1 on the deepest red and about 10:1 on the orange. White text on the
@@ -74,15 +75,17 @@ shade.
 
 | Role | Face | Size (TV, 960 x 540 dp) |
 |---|---|---|
-| Hero title | Anton, caps | 64 |
-| Page title | Anton, caps | 36 |
-| Row title | Inter Bold | 22 |
-| Body | Inter Regular, line height 1.5 | 16 |
-| Meta | Inter Medium, dim | 13 |
+| Hero and title-page titles | Anton, ink | 52 / 48 |
+| Page titles (`PageTitle`, `SectionHeader`) | Anton | about 40 |
+| Row title | Inter ExtraBold (800) | 19 |
+| Body | Inter Medium (500), line height 1.5 | 16 |
+| Labels and buttons | Inter SemiBold / Bold (600 / 700) | 13-15 |
+| Meta | Inter, ink dim | 13 |
 
-Anton is for display only (titles, the wordmark); everything you read or act on is Inter
-(Roboto from the system on a TV, as today). Anton is bundled (`assets/fonts`, SIL Open
-Font License 1.1) as `brandDisplayFont`.
+On the sunset every weight is a step heavier than Material's (`sunsetWeights` in
+`lib/core/theme.dart`): thin words disappear into the orange. Anton is for display only;
+everything you read or act on is Inter (Roboto from the system on a TV). Anton is bundled
+(`assets/fonts`, SIL Open Font License 1.1) as `brandDisplayFont`.
 
 ## Components
 
@@ -90,6 +93,10 @@ Font License 1.1) as `brandDisplayFont`.
   outlined at a time.
 - **Buttons:** primary is filled ink with white words; secondary is glass.
 - **Cards:** artwork with a glass caption or a glass row, a progress bar in ink.
+- **Rail:** a floating pane of glass (inset 10, corners 22); open, it is solid glass and a
+  light veil covers the page.
+- **Pictures on Home's hero and a title's page:** in a glass frame (`GlassFrame`) at the top
+  right, the words on the sunset beside it, never a dimmed picture under the whole page.
 - **Home:** one hero (title, one meta line, Play + More info), then rows. No more than one
   hero per page.
 
@@ -105,8 +112,8 @@ OK, Space or Back skips it. The Android launch window before it is the sunset's 
 Done: the launcher icon (adaptive and legacy), the TV banner, the splash, the in-app mark and
 wordmark (`DijoMark`, `DijoWordmark`), and Sunset glass as the only look, TV included.
 
-Still to do, if wanted: Anton for hero and page titles, the one-hero home layout, the shorter
-menu, and the remaining "VyseTV" words in the app.
+Still to do, if wanted: glass captions on the poster cards, the shorter menu, and the
+remaining "VyseTV" words in the app.
 
 The design boards (every direction explored, the splash and the screens, dark and light) are
 on the design canvas linked from the PR.

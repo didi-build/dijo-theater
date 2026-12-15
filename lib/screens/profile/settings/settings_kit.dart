@@ -20,7 +20,7 @@ import '../../../widgets/tv.dart';
 Color get settingsCard => VyseColors.surface;
 
 /// Red, for what can't be undone (Danger Zone, Remove).
-const settingsDanger = Color(0xFFF26B6B);
+Color get settingsDanger => VyseColors.danger;
 
 /// The tabs of Settings, in the order the page lists them, with each one's name, one-line
 /// description and icon.

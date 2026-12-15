@@ -572,7 +572,7 @@ class _ListedAddon extends StatelessWidget {
         ],
         if (error != null) ...[
           const SizedBox(height: 6),
-          Text(error!, style: const TextStyle(fontSize: 12.5, color: settingsDanger, height: 1.35)),
+          Text(error!, style: TextStyle(fontSize: 12.5, color: settingsDanger, height: 1.35)),
         ],
       ],
     );
@@ -983,7 +983,7 @@ class _AddonRow extends StatelessWidget {
         // TMDB off with nothing in its place: say what that leaves
         if (a.manifestUrl == Addon.tmdb.manifestUrl && !a.enabled && Addons.catalogAddons.isEmpty) ...[
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'With TMDB off and no metadata addon on, Home, Discover and search have nothing to show.',
             style: TextStyle(fontSize: 12.5, color: settingsDanger, height: 1.35),
           ),

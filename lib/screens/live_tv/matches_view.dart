@@ -251,7 +251,7 @@ class _MatchPageState extends State<MatchPage> {
                         ]),
                       )
                     else
-                      Text(m.name, style: TextStyle(fontSize: phone ? 26 : 38, fontWeight: FontWeight.w800, letterSpacing: -1.1, height: 1.05)),
+                      PageTitle(m.name, style: TextStyle(fontSize: phone ? 26 : 38, fontWeight: FontWeight.w800, letterSpacing: -1.1, height: 1.05)),
                     const SizedBox(height: 18),
                     Text([when, ?m.venue].join('  ·  '), style: TextStyle(fontSize: 13, color: VyseColors.textSoft)),
                   ]),
@@ -331,7 +331,7 @@ class _BigSide extends StatelessWidget {
     return Column(children: [
       TeamBadge(url: team.logo, size: phone ? 64 : 96),
       const SizedBox(height: 12),
-      Text(team.name,
+      PageTitle(team.name,
           maxLines: 2,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,

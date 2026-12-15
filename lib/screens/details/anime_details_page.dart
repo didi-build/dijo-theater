@@ -344,6 +344,16 @@ class _AnimeBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = VyseColors.bg;
+    // (Sunset glass: framed at the top right, as a film's page has it)
+    if (VyseColors.sunset && !Layout.isPhone(context)) {
+      return FutureBuilder<AnimeExtras>(
+        future: extras,
+        builder: (context, x) => _FramedArt(
+          url: x.data?.fanart ?? (x.connectionState == ConnectionState.done ? anime.banner ?? anime.cover : null),
+          scroll: scroll,
+        ),
+      );
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -416,7 +426,7 @@ class _AnimeHeader extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _AnimeTitleBlock(anime: anime),
+            ConstrainedBox(constraints: BoxConstraints(maxWidth: framedTextWidth(context)), child: _AnimeTitleBlock(anime: anime)),
             const SizedBox(height: 18),
             _AnimeBody(anime: anime, loaded: loaded, onPlay: onPlay, playLabel: playLabel, onRandom: onRandom),
           ]),
@@ -624,7 +634,7 @@ class _AnimeBody extends StatelessWidget {
           delay: const Duration(milliseconds: 170),
           offset: 10,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
+            constraints: BoxConstraints(maxWidth: framedTextWidth(context)),
             child: Text(
               a.description.isNotEmpty ? a.description : (loaded ? 'No overview yet.' : ''),
               textAlign: align,

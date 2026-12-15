@@ -405,7 +405,7 @@ class _Header extends StatelessWidget {
                   child: Icon(Icons.bookmark_rounded, size: phone ? 20 : 24, color: Colors.black),
                 ),
                 const SizedBox(width: 12),
-                Text('My List', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+                PageTitle('My List', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8)),
               ]),
               const SizedBox(height: 8),
               Text(

@@ -395,7 +395,7 @@ class _Header extends StatelessWidget {
       ],
       FadeSlideIn(
         offset: 10,
-        child: Text(title,
+        child: PageTitle(title,
             style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
       ),
       const SizedBox(height: 6),

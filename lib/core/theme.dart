@@ -91,6 +91,10 @@ class VyseColors {
   /// Errors and warnings: a soft red, whatever the theme.
   static const alert = Color(0xFFFF6B5B);
 
+  /// Warnings and failures in words on the page: a soft red, or on the sunset a deep red (the
+  /// soft one all but vanished into the orange).
+  static Color get danger => sunset ? const Color(0xFF8A0A0A) : const Color(0xFFF26B6B);
+
   /// [c]'s deeper end: a touch further round the wheel and darker.
   static Color deeper(Color c) {
     final hsl = HSLColor.fromColor(c);
@@ -222,20 +226,42 @@ const sunsetScheme = ColorScheme(
   onError: Color(0xFFFFFFFF),
   surface: Color(0xFFF47A22),
   onSurface: sunsetInk,
-  onSurfaceVariant: Color(0xFF5A2410),
-  surfaceContainerLowest: Color(0x1AFFFFFF),
-  surfaceContainerLow: Color(0x2EFFFFFF),
-  surfaceContainer: Color(0x45FFFFFF),
-  surfaceContainerHigh: Color(0x66FFFFFF),
-  surfaceContainerHighest: Color(0x8CFFFFFF),
-  outline: Color(0xFF7A3A1A),
-  outlineVariant: Color(0x80FFFFFF),
+  // (a deep brown, not a lighter orange: secondary words have to read on the gold end too)
+  onSurfaceVariant: Color(0xFF461505),
+  surfaceContainerLowest: Color(0x26FFFFFF),
+  surfaceContainerLow: Color(0x3DFFFFFF),
+  surfaceContainer: Color(0x59FFFFFF),
+  surfaceContainerHigh: Color(0x80FFFFFF),
+  surfaceContainerHighest: Color(0xA6FFFFFF),
+  outline: Color(0xFF5A2410),
+  outlineVariant: Color(0xB3FFFFFF),
   inverseSurface: sunsetInk,
   onInverseSurface: Color(0xFFFFF4EC),
   inversePrimary: Color(0xFFFFCB2E),
   scrim: Color(0xFF000000),
   shadow: Color(0xFF7A2A08),
 );
+
+/// Sunset glass's type: a step heavier than Material's, so words read on the sunset without
+/// a panel behind every line (the boards: body 500, labels 600, titles 700-800). Other looks
+/// keep [t] as it is.
+TextTheme sunsetWeights(TextTheme t, ColorScheme s) {
+  if (s.surfaceContainer.a >= 1 || s.brightness != Brightness.light) return t;
+  TextStyle? w(TextStyle? x, FontWeight f) => x?.copyWith(fontWeight: f);
+  return t.copyWith(
+    bodySmall: w(t.bodySmall, FontWeight.w500),
+    bodyMedium: w(t.bodyMedium, FontWeight.w500),
+    bodyLarge: w(t.bodyLarge, FontWeight.w500),
+    labelSmall: w(t.labelSmall, FontWeight.w600),
+    labelMedium: w(t.labelMedium, FontWeight.w600),
+    labelLarge: w(t.labelLarge, FontWeight.w700),
+    titleSmall: w(t.titleSmall, FontWeight.w700),
+    titleMedium: w(t.titleMedium, FontWeight.w700),
+    titleLarge: w(t.titleLarge, FontWeight.w800),
+    headlineSmall: w(t.headlineSmall, FontWeight.w800),
+    headlineMedium: w(t.headlineMedium, FontWeight.w800),
+  );
+}
 
 /// [VyseColors.panel] for [s]: a solid colour for dialogs, sheets and menus, Sunset glass's
 /// frosted white over its orange; [ColorScheme.surfaceContainerHigh] for an opaque scheme.
@@ -347,7 +373,7 @@ ThemeData buildVyseTheme({Brightness brightness = Brightness.dark, ColorScheme? 
   );
   const pill = StadiumBorder();
   return base.copyWith(
-    textTheme: base.textTheme.apply(bodyColor: s.onSurface, displayColor: s.onSurface),
+    textTheme: sunsetWeights(base.textTheme.apply(bodyColor: s.onSurface, displayColor: s.onSurface), s),
     // M3's shape scale: small 8 (chips), medium 12 (cards), large 16, extra large 28 (dialogs, sheets)
     cardTheme: CardThemeData(
       color: s.surfaceContainerHighest,
@@ -398,7 +424,7 @@ ThemeData _classicTheme(ColorScheme s) {
     highlightColor: Colors.transparent,
   );
   return base.copyWith(
-    textTheme: base.textTheme.apply(bodyColor: s.onSurface, displayColor: s.onSurface),
+    textTheme: sunsetWeights(base.textTheme.apply(bodyColor: s.onSurface, displayColor: s.onSurface), s),
     tooltipTheme: TooltipThemeData(
       waitDuration: tooltipWait(),
       decoration: BoxDecoration(
@@ -469,7 +495,7 @@ ThemeData _tvTheme() {
     extensions: [tvThemeFor(scheme)],
   );
   return base.copyWith(
-    textTheme: base.textTheme.apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface),
+    textTheme: sunsetWeights(base.textTheme.apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface), scheme),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(hoverColor: Colors.transparent, focusColor: scheme.onSurface.withValues(alpha: .12), highlightColor: scheme.onSurface.withValues(alpha: .12)),
     ),
@@ -496,7 +522,7 @@ class StageTheme extends StatelessWidget {
       data: base.copyWith(
         colorScheme: s,
         scaffoldBackgroundColor: s.surface,
-        textTheme: base.textTheme.apply(bodyColor: s.onSurface, displayColor: s.onSurface),
+        textTheme: sunsetWeights(base.textTheme.apply(bodyColor: s.onSurface, displayColor: s.onSurface), s),
         iconTheme: base.iconTheme.copyWith(color: s.onSurface),
         extensions: [if (base.extension<TvTheme>() != null) tvThemeFor(s)],
       ),
@@ -531,6 +557,48 @@ class _OnGround extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_OnGround old) => false;
+}
+
+/// A page's title: as [style] has it, or in Sunset glass in Anton, a size larger (the
+/// boards' page and hero titles).
+class PageTitle extends StatelessWidget {
+  const PageTitle(this.text, {super.key, required this.style, this.maxLines, this.overflow, this.textAlign});
+  final String text;
+  final TextStyle style;
+  final int? maxLines;
+  final TextOverflow? overflow;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) => VyseColors.sunset
+      ? Text(
+          text,
+          maxLines: maxLines,
+          overflow: overflow,
+          textAlign: textAlign,
+          style: style.copyWith(fontFamily: brandDisplayFont, fontWeight: FontWeight.w400, letterSpacing: 0, fontSize: (style.fontSize ?? 30) * 1.15, height: 1),
+        )
+      : Text(text, maxLines: maxLines, overflow: overflow, textAlign: textAlign, style: style);
+}
+
+/// Sunset glass's picture frame (Home's hero, a title's page): rounded, a rim of white glass and a warm shadow under it.
+class GlassFrame extends StatelessWidget {
+  const GlassFrame({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          color: Colors.white.withValues(alpha: .35),
+          border: Border.all(color: Colors.white.withValues(alpha: .75), width: 1.5),
+          boxShadow: const [BoxShadow(color: Color(0x33781E00), blurRadius: 30, offset: Offset(0, 14))],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(5),
+          child: ClipRRect(borderRadius: BorderRadius.circular(17), child: child),
+        ),
+      );
 }
 
 /// Rebuilds every page once, after the theme picked in Settings > Appearance changes: the app's

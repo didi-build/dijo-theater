@@ -245,7 +245,7 @@ class _TopResult extends StatelessWidget {
                           style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: VyseColors.onAccent, letterSpacing: .4)),
                     ),
                     const SizedBox(height: 10),
-                    Text(media.title,
+                    PageTitle(media.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: phone ? 22 : 30, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.08)),

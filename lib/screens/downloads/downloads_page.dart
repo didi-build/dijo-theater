@@ -173,7 +173,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Downloads', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+                                  PageTitle('Downloads', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8)),
                                   const SizedBox(height: 6),
                                   Text(
                                     all.isEmpty
@@ -322,7 +322,7 @@ class _DownloadCard extends StatelessWidget {
               value: d.state == DownloadState.running && d.progress == null ? null : (d.progress ?? 0),
               minHeight: 5,
               backgroundColor: VyseColors.ink.withValues(alpha: .08),
-              color: failed ? const Color(0xFFFF6B6B) : (d.state == DownloadState.paused ? VyseColors.textFaint : VyseColors.accent),
+              color: failed ? VyseColors.danger : (d.state == DownloadState.paused ? VyseColors.textFaint : VyseColors.accent),
             ),
           ),
           const SizedBox(height: 7),
@@ -334,7 +334,7 @@ class _DownloadCard extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             height: 1.35,
-            color: failed ? const Color(0xFFFF9C9C) : VyseColors.textDim,
+            color: failed ? VyseColors.danger : VyseColors.textDim,
             fontWeight: FontWeight.w500,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),

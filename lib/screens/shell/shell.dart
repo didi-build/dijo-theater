@@ -649,8 +649,12 @@ class _AppShellState extends State<AppShell> {
                   // (on a TV from a strip of itself, core/baked_gradient.dart)
                   return GradientBox(
                     gradient: LinearGradient(
-                      colors: [VyseColors.bg.withValues(alpha: .95), VyseColors.bg.withValues(alpha: .9), VyseColors.bg.withValues(alpha: 0)],
-                      stops: [0, rail, (rail + .25).clamp(rail, 1.0).toDouble()],
+                      // (Sunset glass: a light veil over the whole page; the open rail is a
+                      // pane of solid glass of its own)
+                      colors: VyseColors.sunset
+                          ? const [Color(0x8CFFC878), Color(0x8CFFC878)]
+                          : [VyseColors.bg.withValues(alpha: .95), VyseColors.bg.withValues(alpha: .9), VyseColors.bg.withValues(alpha: 0)],
+                      stops: VyseColors.sunset ? const [0, 1] : [0, rail, (rail + .25).clamp(rail, 1.0).toDouble()],
                     ),
                   );
                 }),

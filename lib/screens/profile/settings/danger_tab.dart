@@ -29,7 +29,7 @@ class DangerTab extends StatelessWidget {
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text(action, style: const TextStyle(color: settingsDanger, fontWeight: FontWeight.w700)),
+              child: Text(action, style: TextStyle(color: settingsDanger, fontWeight: FontWeight.w700)),
             ),
           ],
         ),

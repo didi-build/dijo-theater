@@ -68,14 +68,16 @@ class SectionHeader extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             FadeSlideIn(
               offset: 10,
-              child: Text(title,
-                  style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
+              child: VyseColors.sunset
+                  // Sunset glass: page titles in Anton
+                  ? Text(title, style: TextStyle(fontFamily: brandDisplayFont, fontSize: phone ? 32 : 40, height: 1))
+                  : Text(title, style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
             ),
             const SizedBox(height: 6),
             FadeSlideIn(
               delay: const Duration(milliseconds: 60),
               offset: 8,
-              child: Text(subtitle, style: TextStyle(color: VyseColors.textDim, fontSize: 13)),
+              child: Text(subtitle, style: TextStyle(color: VyseColors.textDim, fontSize: 13, fontWeight: VyseColors.sunset ? FontWeight.w600 : null)),
             ),
           ]),
         ),

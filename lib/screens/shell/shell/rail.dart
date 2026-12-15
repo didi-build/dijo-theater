@@ -72,7 +72,30 @@ class _SideRailState extends State<SideRail> {
 
   // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
-  Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
+  Widget build(BuildContext context) {
+    final rail = classicLook ? _vyse(context) : _m3(context);
+    if (!VyseColors.sunset) return rail;
+    // Sunset glass: the rail floats on the sunset as a pane of glass, solid enough to read
+    // its labels on once it opens over the page
+    return Stack(children: [
+      Positioned.fill(
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeOutQuart,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              color: _open ? VyseColors.panel : Colors.white.withValues(alpha: .3),
+              border: Border.all(color: Colors.white.withValues(alpha: .7)),
+              boxShadow: const [BoxShadow(color: Color(0x2E781E00), blurRadius: 30, offset: Offset(0, 14))],
+            ),
+          ),
+        ),
+      ),
+      rail,
+    ]);
+  }
 
   Widget _m3(BuildContext context) {
     final top = Layout.topChrome(context);

@@ -331,7 +331,7 @@ class _AnimePageState extends State<AnimePage> {
                         Transform.translate(offset: const Offset(-8, 0), child: _BackLink(onTap: () => Navigator.of(context).maybePop())),
                         const SizedBox(height: 10),
                       ],
-                      Text(widget.title, style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
+                      PageTitle(widget.title, style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
                       const SizedBox(height: 6),
                       Text(
                         _total > 0 ? 'From AniList  ·  ${_countLabel(_total)}' : 'From AniList',

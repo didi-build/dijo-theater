@@ -167,7 +167,7 @@ class ShelfHeader extends StatelessWidget {
       return Padding(
         padding: EdgeInsets.only(left: Layout.inset(context), right: 40, bottom: 2),
         child: DefaultTextStyle.merge(
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: VyseColors.sunset ? FontWeight.w800 : FontWeight.w600),
           child: titleWidget ?? Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       );
@@ -176,15 +176,19 @@ class ShelfHeader extends StatelessWidget {
       padding: EdgeInsets.only(left: Layout.inset(context), right: phone ? 16 : 40, bottom: 8),
       child: Row(
         children: [
-          Container(
-            width: 3,
-            height: 15,
-            margin: const EdgeInsets.only(right: 9),
-            decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(2)),
-          ),
+          // (Sunset glass: a heavier title in ink, no accent bar)
+          if (!VyseColors.sunset)
+            Container(
+              width: 3,
+              height: 15,
+              margin: const EdgeInsets.only(right: 9),
+              decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(2)),
+            ),
           Expanded(
             child: DefaultTextStyle.merge(
-              style: TextStyle(fontSize: phone ? 15 : 16, fontWeight: FontWeight.w700, letterSpacing: -.2),
+              style: VyseColors.sunset
+                  ? TextStyle(fontSize: phone ? 17 : 19, fontWeight: FontWeight.w800, letterSpacing: -.3)
+                  : TextStyle(fontSize: phone ? 15 : 16, fontWeight: FontWeight.w700, letterSpacing: -.2),
               child: titleWidget ?? Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),

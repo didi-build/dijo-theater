@@ -162,6 +162,8 @@ class _Backdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // (Sunset glass: no dimmed film behind a person's page; their photo is the picture)
+    if (VyseColors.sunset) return const SizedBox.shrink();
     final bg = VyseColors.bg;
     return Stack(fit: StackFit.expand, children: [
       ScrollVeil(

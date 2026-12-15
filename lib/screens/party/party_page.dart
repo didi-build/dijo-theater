@@ -371,7 +371,7 @@ class _HomeState extends State<_Home> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    PageTitle(
                       'Party',
                       style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8),
                     ),

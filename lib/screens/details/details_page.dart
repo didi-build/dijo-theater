@@ -401,6 +401,56 @@ class _RenderMeasureSize extends RenderProxyBox {
 
 // ───────────────────────── Backdrop ─────────────────────────
 
+/// Sunset glass: how wide a title page's framed picture is.
+double framedArtWidth(BuildContext context) => (MediaQuery.sizeOf(context).width * .4).clamp(280.0, 720.0);
+
+/// Sunset glass: how wide the title and the overview may run, beside the framed picture (the
+/// buttons under them keep the whole width); 680 otherwise.
+double framedTextWidth(BuildContext context) {
+  if (!VyseColors.sunset || Layout.isPhone(context)) return 680;
+  final room = MediaQuery.sizeOf(context).width - Layout.inset(context) - 40 - framedArtWidth(context) - 32;
+  return room.clamp(240.0, 680.0);
+}
+
+/// Sunset glass: a title's picture in a glass frame at the top right, scrolling with the page,
+/// the words on the sunset beside it.
+class _FramedArt extends StatelessWidget {
+  const _FramedArt({required this.url, required this.scroll});
+  final String? url;
+  final ScrollController scroll;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = framedArtWidth(context);
+    return ListenableBuilder(
+      listenable: scroll,
+      builder: (context, _) {
+        final off = scroll.hasClients ? scroll.offset : 0.0;
+        return Stack(children: [
+          Positioned(
+            right: 40,
+            top: Layout.topChrome(context) + 22 - off,
+            width: w,
+            height: w * 9 / 16,
+            child: GlassFrame(
+              child: url == null
+                  ? ColoredBox(color: VyseColors.surface)
+                  : CachedNetworkImage(
+                      imageUrl: url!,
+                      fit: BoxFit.cover,
+                      memCacheWidth: (w * MediaQuery.devicePixelRatioOf(context)).round(),
+                      filterQuality: FilterQuality.low,
+                      fadeInDuration: Lean.on ? Duration.zero : const Duration(milliseconds: 400),
+                      errorWidget: (_, _, _) => ColoredBox(color: VyseColors.surface),
+                    ),
+            ),
+          ),
+        ]);
+      },
+    );
+  }
+}
+
 class _Backdrop extends StatelessWidget {
   const _Backdrop({required this.media, required this.scroll});
   final Media media;
@@ -410,6 +460,9 @@ class _Backdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = VyseColors.bg;
     final url = media.backdrop(Layout.isPhone(context) ? 'w780' : backdropSize);
+    // Sunset glass: the picture in a glass frame at the top right (_FramedArt), in place of a
+    // dimmed picture under the whole page
+    if (VyseColors.sunset && !Layout.isPhone(context)) return _FramedArt(url: url, scroll: scroll);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -553,7 +606,7 @@ class _InfoColumn extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _TitleBlock(media: media, details: details),
+      ConstrainedBox(constraints: BoxConstraints(maxWidth: framedTextWidth(context)), child: _TitleBlock(media: media, details: details)),
       const SizedBox(height: 18),
       _Body(media: media, details: details),
     ],
@@ -580,8 +633,11 @@ class _TitleBlock extends StatelessWidget {
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
           textAlign: centered ? TextAlign.center : TextAlign.start,
-          // (the TV look: TV M3's display type, and no blurred shadow to draw)
-          style: tvLook
+          // (Sunset glass: Anton, in ink. The TV look: TV M3's display type, and no
+          // blurred shadow to draw)
+          style: VyseColors.sunset
+              ? TextStyle(fontFamily: brandDisplayFont, fontSize: compact ? 34 : (tvLook ? 48 : 56), height: .98, color: VyseColors.text)
+              : tvLook
               ? const TextStyle(fontSize: 36, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -.5)
               : TextStyle(
                   fontSize: compact ? 26 : 34,
@@ -804,7 +860,7 @@ class _Body extends StatelessWidget {
           delay: const Duration(milliseconds: 170),
           offset: 10,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
+            constraints: BoxConstraints(maxWidth: framedTextWidth(context)),
             child: Text(
               media.overview.isEmpty ? 'No overview yet.' : media.overview,
               textAlign: align,

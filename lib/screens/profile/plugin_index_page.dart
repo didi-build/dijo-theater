@@ -258,7 +258,7 @@ class _PluginIndexPageState extends State<PluginIndexPage> {
             _Round(icon: Icons.arrow_back_rounded, tooltip: 'Back', onTap: () => Navigator.of(context).maybePop()),
             const SizedBox(width: 14),
             Expanded(
-              child: Text('Find plugins', style: TextStyle(fontSize: phone ? 24 : 30, fontWeight: FontWeight.w800, letterSpacing: -.6), maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: PageTitle('Find plugins', style: TextStyle(fontSize: phone ? 24 : 30, fontWeight: FontWeight.w800, letterSpacing: -.6), maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
             if (_loading && d != null) const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
           ],

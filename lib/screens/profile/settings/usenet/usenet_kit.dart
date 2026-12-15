@@ -123,7 +123,7 @@ Future<bool> confirmUsenetDelete(BuildContext context) async =>
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete source', style: TextStyle(color: settingsDanger, fontWeight: FontWeight.w700)),
+            child: Text('Delete source', style: TextStyle(color: settingsDanger, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
