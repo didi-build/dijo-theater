@@ -88,7 +88,7 @@ class _SideRailState extends State<SideRail> {
               borderRadius: BorderRadius.circular(22),
               color: _open ? VyseColors.panel : Colors.white.withValues(alpha: .3),
               border: Border.all(color: Colors.white.withValues(alpha: .7)),
-              boxShadow: const [BoxShadow(color: Color(0x2E781E00), blurRadius: 30, offset: Offset(0, 14))],
+              boxShadow: _open ? null : const [BoxShadow(color: Color(0x2E781E00), blurRadius: 30, offset: Offset(0, 14))],
             ),
           ),
         ),

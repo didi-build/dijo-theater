@@ -643,18 +643,27 @@ class _AppShellState extends State<AppShell> {
                 // (the page's colour all the way across the open rail, then fading: it faded from the start,
                 // and a bright poster behind the labels drowned the ring on them, a Samsung
                 // tester, 2026-11-27)
-                child: LayoutBuilder(builder: (context, c) {
+                // (Sunset glass: no veil; the open rail casts a soft shadow to its right over the
+                // page instead, Didi 2026-12-15)
+                child: VyseColors.sunset
+                    // (a gradient strip, not a blurred shadow: the same on a TV, for less)
+                    ? const Stack(children: [
+                        Positioned(
+                          left: Layout.railExpanded - 12,
+                          top: 0,
+                          bottom: 0,
+                          width: 72,
+                          child: GradientBox(gradient: LinearGradient(colors: [Color(0x66501400), Color(0x00501400)])),
+                        ),
+                      ])
+                    : LayoutBuilder(builder: (context, c) {
                   final w = c.maxWidth <= 0 ? 1.0 : c.maxWidth;
                   final rail = (Layout.railExpanded / w).clamp(.1, .6).toDouble();
                   // (on a TV from a strip of itself, core/baked_gradient.dart)
                   return GradientBox(
                     gradient: LinearGradient(
-                      // (Sunset glass: a light veil over the whole page; the open rail is a
-                      // pane of solid glass of its own)
-                      colors: VyseColors.sunset
-                          ? const [Color(0x8CFFC878), Color(0x8CFFC878)]
-                          : [VyseColors.bg.withValues(alpha: .95), VyseColors.bg.withValues(alpha: .9), VyseColors.bg.withValues(alpha: 0)],
-                      stops: VyseColors.sunset ? const [0, 1] : [0, rail, (rail + .25).clamp(rail, 1.0).toDouble()],
+                      colors: [VyseColors.bg.withValues(alpha: .95), VyseColors.bg.withValues(alpha: .9), VyseColors.bg.withValues(alpha: 0)],
+                      stops: [0, rail, (rail + .25).clamp(rail, 1.0).toDouble()],
                     ),
                   );
                 }),
