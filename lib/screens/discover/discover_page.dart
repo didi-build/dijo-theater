@@ -302,8 +302,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
     if (_empty) {
       final phone = Layout.isPhone(context);
-      return ColoredBox(
-        color: VyseColors.bg,
+      return PageGround(
+        material: false,
         child: ListView(
           padding: EdgeInsets.fromLTRB(phone ? 16.0 : Layout.inset(context), top, phone ? 16.0 : 40.0, 40),
           children: [
@@ -314,8 +314,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
       );
     }
 
-    return ColoredBox(
-      color: VyseColors.bg,
+    return PageGround(
+      material: false,
       child: Stack(children: [
         // Soft haze in the theme's accent, in the corner so the page isn't a flat slab.
         const Positioned(top: -220, right: -160, child: _Haze()),

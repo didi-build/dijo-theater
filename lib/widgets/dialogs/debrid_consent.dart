@@ -17,7 +17,7 @@ Future<bool> allowDebridInRoom(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: VyseColors.surface,
+      backgroundColor: VyseColors.panel,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       // phones: narrow margins, and the text scrolls when the screen is short (landscape);
       // the two buttons stack by themselves when they don't fit side by side

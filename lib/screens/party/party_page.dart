@@ -25,8 +25,7 @@ class PartyPage extends StatelessWidget {
   const PartyPage({super.key});
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: VyseColors.bg,
+  Widget build(BuildContext context) => PageGround(
     child: ValueListenableBuilder<AccountUser?>(
       valueListenable: Account.user,
       builder: (context, u, _) => AnimatedSwitcher(

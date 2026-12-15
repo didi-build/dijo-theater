@@ -195,7 +195,7 @@ Future<void> showPartyMusicPicker(BuildContext context) {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.panel,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (_) => const FractionallySizedBox(heightFactor: .86, child: body),
     );
@@ -204,7 +204,7 @@ Future<void> showPartyMusicPicker(BuildContext context) {
     context: context,
     barrierColor: Colors.black.withValues(alpha: .6),
     builder: (_) => Dialog(
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.panel,
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: VyseColors.stroke)),
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520, maxHeight: 620), child: body),

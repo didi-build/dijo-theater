@@ -216,6 +216,10 @@ void main() {
     // Live gradients over more of the screen than .3x: the welcome Servers shows until a server
     // is added (the service tiles and the shade behind its pitch).
     const liveGradients = {'servers': .75};
+    // Blended over more than 3x of the screen: a person's page, its backdrop's two scrims over
+    // the sunset (Sunset glass, 2026-12-15: the page's ground is a screen drawn from a picture of
+    // the gradient, where it was a flat fill).
+    const blendedOver = {'a person': 3.3};
     final over = <String>[];
     for (final r in reports) {
       final s = r.scene;
@@ -225,7 +229,7 @@ void main() {
       if (s.saveLayerArea / s.screenArea > (buffers[r.name] ?? 0) + .01) over.add('${r.name}: off-screen buffers over ${(s.saveLayerArea / s.screenArea).toStringAsFixed(2)}x of the screen ${s.layers}');
       if (s.blurArea / s.screenArea > .5) over.add('${r.name}: blurs over ${(s.blurArea / s.screenArea).toStringAsFixed(2)}x of the screen');
       if (s.overdraw > 6.5) over.add('${r.name}: every pixel drawn ${s.overdraw.toStringAsFixed(2)} times');
-      if (s.blended / s.screenArea > 3) over.add('${r.name}: ${(s.blended / s.screenArea).toStringAsFixed(2)}x of the screen blended');
+      if (s.blended / s.screenArea > (blendedOver[r.name] ?? 3)) over.add('${r.name}: ${(s.blended / s.screenArea).toStringAsFixed(2)}x of the screen blended');
       // A gradient over a large part of the screen is drawn from a picture of itself on a TV
       // (lib/core/baked_gradient.dart): what is left live is small (a card's shade, a logo's).
       if (bake && s.gradientArea / s.screenArea > (liveGradients[r.name] ?? .3)) over.add('${r.name}: live gradients over ${(s.gradientArea / s.screenArea).toStringAsFixed(2)}x of the screen');

@@ -452,7 +452,7 @@ Future<void> showBlockedDialog(BuildContext context) => showDialog<void>(
   context: context,
   barrierColor: Colors.black.withValues(alpha: .6),
   builder: (context) => Dialog(
-    backgroundColor: VyseColors.bg,
+    backgroundColor: VyseColors.panel,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),

@@ -339,7 +339,7 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
       useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: VyseColors.surface,
+      backgroundColor: VyseColors.panel,
       constraints: const BoxConstraints(maxWidth: 560),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheet) => SafeArea(
@@ -456,8 +456,8 @@ class _PortalBrowserPageState extends State<PortalBrowserPage> {
   // ───────────────────────── Layout ─────────────────────────
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: VyseColors.bg,
+  Widget build(BuildContext context) => PageGround(
+        material: false,
         child: ListenableBuilder(
           listenable: Listenable.merge([_data, _alive, LiveFavorites.ids]),
           builder: (context, _) {

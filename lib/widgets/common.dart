@@ -356,13 +356,19 @@ class Glass extends StatelessWidget {
     final light = lightEffects || solid;
     // (from the theme, not VyseColors: under a StageTheme, a page that stays dark, it is dark too)
     final s = Theme.of(context).colorScheme;
+    // Sunset glass's containers are see-through white already: the glass, a step denser; and a
+    // panel meant to hide what is under it (a dialog's) frosted solid
+    final clear = s.surfaceContainer.a < 1;
+    final fill = clear
+        ? (opacity >= .85 ? panelFor(s) : s.surfaceContainer.withValues(alpha: s.surfaceContainer.a * 1.6 * (light ? (opacity + .35).clamp(0, .96) : opacity)))
+        : s.surfaceContainer.withValues(alpha: light ? (opacity + .35).clamp(0, .96) : opacity);
     final panel = Container(
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: r,
         // without the blur behind it, a denser tint keeps text just as readable
-        color: s.surfaceContainer.withValues(alpha: light ? (opacity + .35).clamp(0, .96) : opacity),
-        border: Border.all(color: borderColor ?? s.onSurface.withValues(alpha: .08)),
+        color: fill,
+        border: Border.all(color: borderColor ?? (clear ? Colors.white.withValues(alpha: .5) : s.onSurface.withValues(alpha: .08))),
       ),
       child: child,
     );
@@ -569,7 +575,15 @@ class DijoMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      SvgPicture.asset('assets/brand/dijo_mark.svg', width: size * 56 / 68, height: size, semanticsLabel: 'Dijo Theater');
+      SvgPicture.asset(
+        'assets/brand/dijo_mark.svg',
+        width: size * 56 / 68,
+        height: size,
+        // (Sunset glass: in the page's ink, as the wordmark; the sun's own colours would melt into
+        // the sunset behind it)
+        colorFilter: VyseColors.sunset ? ColorFilter.mode(VyseColors.text, BlendMode.srcIn) : null,
+        semanticsLabel: 'Dijo Theater',
+      );
 }
 
 /// The wordmark: DIJO in Anton, in the page's ink.

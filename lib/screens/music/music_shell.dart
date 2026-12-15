@@ -154,8 +154,8 @@ class _MusicShellState extends State<MusicShell> {
       },
       child: DpadBackScope(
        onBack: _back,
-       child: ColoredBox(
-        color: VyseColors.bg,
+       child: PageGround(
+        material: false,
         child: Column(children: [
           Expanded(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

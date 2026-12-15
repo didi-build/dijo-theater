@@ -360,7 +360,7 @@ Future<int?> showRoomSizeDialog(BuildContext context, PartyRoom room) {
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, set) => AlertDialog(
-        backgroundColor: VyseColors.surface,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Room size', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(width: 340, child: RoomSizeStepper(value: n, least: room.size, onChanged: (v) => set(() => n = v))),
@@ -474,7 +474,7 @@ class PartySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: VyseColors.bg,
+    backgroundColor: VyseColors.panel,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),

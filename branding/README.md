@@ -1,10 +1,10 @@
-# Dijo Theater brand: Midsummer
+# Dijo Theater brand: Sunset glass
 
-Clean, bold, minimal, and bright like a midsummer day. The app is light only: a sunlit cream
-ground with dark ink, so it feels open and alive while the posters lead. The sunset (gold,
-orange, pink) shows up only where the eye should go: the logo, the one main action, and focus.
-One hero, one bright button, then rows. The player, and the pages that sit over a picture,
-stay dark (Golden Hour) so video always plays on black.
+Clean, bold, minimal, and warm like a summer evening. The app is light only: every page sits on
+a sunset that runs from deep red low on the left, through orange, to gold high on the right.
+Panels and cards are frosted white glass on top of it, and words and the one main action are
+dark ink. The player, and the pages that sit over a picture, stay dark (Golden Hour) so video
+always plays on black.
 
 ## Logo
 
@@ -21,30 +21,34 @@ The mark is a half-sun setting on a stem, cut by three widening bands of ground:
 sunset at once. Its fill runs top to bottom: Sun `#FFC24B` → Orange `#FF7A45` (55%) →
 Dusk `#F0457A`.
 
-- On the app's cream ground the bands read as cream; on the icon and banner, as black.
+- On the icon and TV banner the mark keeps its sunset colours and the bands read as black.
+- In the app, on the sunset, the mark is one colour: ink in the menu and on Home, white on the
+  splash. Its bands are cut out, so the sunset shows through them.
 - Keep clear space of at least a quarter of the mark's width on every side.
 - Below 32 px the bands blur together: that is fine, the D still reads.
-- The wordmark is **DIJO** in Anton (cream `#FFF4EC`) over **THEATER** in Inter Bold,
-  tracked 0.42em, in orange.
+- The wordmark is **DIJO** in Anton over **THEATER** in Inter Bold, tracked 0.42em, both in
+  ink on the sunset (cream and orange on the dark icon and banner).
 
 Regenerate every asset with `tool/brand/make_brand_assets.py` (instructions at its top).
 `flutter_launcher_icons` in `pubspec.yaml` points at the same sources for iOS, web and Windows.
 
 ## Colour
 
-Midsummer, the app's colours (`midsummerScheme` in `lib/core/theme.dart`):
+Sunset glass, the app's colours (`sunsetScheme` and `sunsetGradient` in `lib/core/theme.dart`):
 
-| Token | Hex | Use |
+| Token | Value | Use |
 |---|---|---|
-| Ground (`surface`) | `#FFF8EF` | Page background, splash |
-| Sand (`surfaceContainer`) | `#FFEEDC` | Panels, nav, sheets |
-| Raised (`surfaceContainerHigh`) | `#FBE2CA` | Cards at rest, secondary buttons |
-| Highest (`surfaceContainerHighest`) | `#F6D3B3` | Inputs, chips |
-| Ink (`onSurface`) | `#1E1410` | Titles and body |
-| Ink dim (`onSurfaceVariant`) | `#6B5A52` | Meta lines, descriptions (6:1 on the ground) |
-| Primary / focus (`primary`) | `#F05A1A` | The one main action, focus ring (3.3:1 on the ground), progress |
-| On primary | `#1E1410` | Text on orange (dark text: 5:1; white would fail) |
-| Eyebrow text | `#B8420C` | Small orange labels like TONIGHT'S PICK (4.5:1) |
+| Sunset (`sunsetGradient`) | `#E3301A` → `#F2601E` (32%) → `#FF9A1F` (66%) → `#FFCB2E`, bottom left to top right | Every page's ground (`VyseColors.ground`, `PageGround`), splash |
+| Sunset middle (`surface`) | `#F47A22` | Where something solid is needed under the glass; the Android launch window is `#F2601E` |
+| Glass (`surfaceContainer`) | white at 27% | Panels, cards, rows; `Glass` adds a white 50% border (and a blur off Android) |
+| Glass raised / highest | white at 40% / 55% | Hover, chips, inputs |
+| Panel (`VyseColors.panel`) | white at 62% over `#F47A22`, solid | Dialogs, sheets, menus: what must hide the page under it |
+| Ink (`onSurface`, `primary`) | `#2A0A02` | Titles, body, icons, the main button's fill, the focus ring |
+| Ink dim (`onSurfaceVariant`) | `#5A2410` | Meta lines, descriptions |
+| On ink (`onPrimary`) | `#FFFFFF` | Words on the main button |
+
+Contrast: ink is 4.8:1 on the deepest red and about 10:1 on the orange. White text on the
+sunset fails (about 2:1 on the orange), so words are never white on it.
 
 Golden Hour, the dark side (`goldenHourScheme`), for the player and what draws over a
 picture (`VyseDark`, and `StageTheme` for a whole page that stays dark):
@@ -59,12 +63,12 @@ picture (`VyseDark`, and `StageTheme` for a whole page that stays dark):
 The sunset itself: Sun `#FFC24B` → Orange `#FF7A45` → Dusk `#F0457A` (`VyseColors.sun`,
 `goldenHourOrange`, `VyseColors.dusk`).
 
-Midsummer is the default theme in Settings > Appearance (id `vyse`, kept so saved choices still
-work). Picking another theme swaps the accents and keeps the ground. There is no dark mode.
+Sunset is the default theme in Settings > Appearance (id `vyse`, kept so saved choices still
+work). Picking another theme swaps the accents and keeps the sunset. There is no dark mode.
 
-Rules: screens are flat. A gradient appears only in the logo, the page haze and artwork.
-One orange button per screen; everything else is Raised or outlined. Text over artwork is
-always light, on a dark shade.
+Rules: the sunset is the only gradient on a page; everything on it is glass or ink. One ink
+button per screen; everything else is glass. Text over artwork is always light, on a dark
+shade.
 
 ## Type
 
@@ -82,28 +86,27 @@ Font License 1.1) as `brandDisplayFont`.
 
 ## Components
 
-- **Focus (TV):** a 3 dp orange outline with a small gap and a 1.08–1.1x lift. Only one thing
-  on the screen is orange and lit at a time.
-- **Buttons:** primary is filled orange with dark text; secondary is Raised or a 12% white fill.
-  Corners 6 px.
-- **Cards:** corners 6 px, Raised at rest, a 4 px progress bar in orange.
+- **Focus (TV):** an ink outline with a small gap and a lift. Only one thing on the screen is
+  outlined at a time.
+- **Buttons:** primary is filled ink with white words; secondary is glass.
+- **Cards:** artwork with a glass caption or a glass row, a progress bar in ink.
 - **Home:** one hero (title, one meta line, Play + More info), then rows. No more than one
   hero per page.
 
 ## Splash
 
-On the ground, a sun rises over a thin orange horizon, three bands of ground sweep across it
-from the left and make it the D, then DIJO slides out from behind it with THEATER under it, and
+On the sunset, a white sun rises over a thin white horizon, three bands sweep across it from
+the left and cut it into the D, then DIJO slides out from behind it with THEATER under it, and
 everything fades into Home. About two seconds (`lib/screens/shell/intro_screen.dart`); a tap,
-OK, Space or Back skips it. The Android launch window before it is the same cream, so nothing flashes.
+OK, Space or Back skips it. The Android launch window before it is the sunset's orange, so nothing flashes.
 
 ## In the app so far
 
 Done: the launcher icon (adaptive and legacy), the TV banner, the splash, the in-app mark and
-wordmark (`DijoMark`, `DijoWordmark`), and Midsummer as the only look (focus is orange on a TV).
+wordmark (`DijoMark`, `DijoWordmark`), and Sunset glass as the only look, TV included.
 
-Still to do: Anton for hero and page titles, the 6 px corners, the one-hero home layout, the
-shorter menu, and the remaining "VyseTV" words in the app.
+Still to do, if wanted: Anton for hero and page titles, the one-hero home layout, the shorter
+menu, and the remaining "VyseTV" words in the app.
 
 The design boards (every direction explored, the splash and the screens, dark and light) are
 on the design canvas linked from the PR.

@@ -134,8 +134,8 @@ class _AnimeDetailsPageState extends State<AnimeDetailsPage> {
         onPointerDown: (e) {
           if (e.buttons & kBackMouseButton != 0) _back();
         },
-        child: ColoredBox(
-          color: VyseColors.bg,
+        child: PageGround(
+          material: false,
           child: Stack(
             children: [
               Positioned.fill(child: _AnimeBackdrop(anime: widget.anime, extras: _extras, scroll: _scroll)),

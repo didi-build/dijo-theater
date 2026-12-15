@@ -48,8 +48,8 @@ class _ServersPageState extends State<ServersPage> {
   }
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: VyseColors.bg,
+  Widget build(BuildContext context) => PageGround(
+    material: false,
     child: ListenableBuilder(
       listenable: _servers,
       builder: (context, _) {
@@ -939,7 +939,7 @@ Future<void> showServerAccounts(BuildContext context) {
       useRootNavigator: true, // over the navbar, not under it
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.panel,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (context) => const SingleChildScrollView(child: body),
     );
@@ -948,7 +948,7 @@ Future<void> showServerAccounts(BuildContext context) {
     context: context,
     barrierColor: Colors.black.withValues(alpha: .65),
     builder: (context) => Dialog(
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.panel,
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: VyseColors.stroke)),
       clipBehavior: Clip.antiAlias,
@@ -1039,7 +1039,7 @@ class _AccountCardState extends State<_AccountCard> {
       context: context,
       barrierColor: Colors.black.withValues(alpha: .6),
       builder: (context) => AlertDialog(
-        backgroundColor: VyseColors.bg,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: VyseColors.stroke)),
         title: Text('Sign out of ${a is PlexAccount ? 'Plex' : (a as JellyfinAccount).conn.serverName}?', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         content: Text('Your progress stays on the server. You can sign in again any time.', style: TextStyle(fontSize: 13.5, color: VyseColors.textDim)),
@@ -1120,7 +1120,7 @@ class _AccountCardState extends State<_AccountCard> {
                                   Positioned(
                                     right: -2,
                                     bottom: -2,
-                                    child: CircleAvatar(radius: 9, backgroundColor: VyseColors.bg, child: Icon(Icons.lock_rounded, size: 11, color: VyseColors.textDim)),
+                                    child: CircleAvatar(radius: 9, backgroundColor: VyseColors.panel, child: Icon(Icons.lock_rounded, size: 11, color: VyseColors.textDim)),
                                   ),
                               ]),
                               const SizedBox(height: 6),
@@ -1187,7 +1187,7 @@ Future<String?> _askPin(BuildContext context, String name) {
     context: context,
     barrierColor: Colors.black.withValues(alpha: .6),
     builder: (context) => AlertDialog(
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.panel,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: VyseColors.stroke)),
       title: Text("$name's PIN", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
       content: TextField(

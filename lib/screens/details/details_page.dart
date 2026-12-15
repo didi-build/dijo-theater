@@ -108,8 +108,8 @@ class _DetailsPageState extends State<DetailsPage> {
         onPointerDown: (e) {
           if (e.buttons & kBackMouseButton != 0) _back();
         },
-        child: ColoredBox(
-          color: VyseColors.bg,
+        child: PageGround(
+          material: false,
           child: Stack(
             children: [
               Positioned.fill(

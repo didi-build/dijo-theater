@@ -547,7 +547,7 @@ class _AppShellState extends State<AppShell> {
       final leave = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: VyseColors.surface,
+          backgroundColor: VyseColors.panel,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: const Text('Leave VyseTV?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           actions: [
@@ -602,8 +602,12 @@ class _AppShellState extends State<AppShell> {
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     // the navbar's sections: the user's order, without the ones they hid
     final sections = NavLayout.visible;
-    return Scaffold(
-      backgroundColor: VyseColors.bg,
+    // (the sunset, once, behind the shell and every section in it: a page opened over the
+    // shell paints its own, and the shell is not drawn under it)
+    return PageGround(
+     material: false,
+     child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: ValueListenableBuilder<int>(
         valueListenable: fullWindow,
         builder: (context, full, _) => Stack(children: [
@@ -710,6 +714,7 @@ class _AppShellState extends State<AppShell> {
         ],
       ]),
       ),
+    ),
     );
   }
 }

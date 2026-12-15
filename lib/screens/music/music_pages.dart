@@ -517,7 +517,7 @@ class _MyPlaylistPageState extends State<MyPlaylistPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.bg,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Delete ${p.name}?', style: const TextStyle(fontWeight: FontWeight.w800)),
         content: Text("It's removed from every device you're signed in on.", style: TextStyle(color: VyseColors.textDim, height: 1.4)),

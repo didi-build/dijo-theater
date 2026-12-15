@@ -219,7 +219,7 @@ class _SourceTokenDialogState extends State<_SourceTokenDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     title: Text(_account.tokenName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
     content: SizedBox(

@@ -32,8 +32,8 @@ class _LivePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final phone = Layout.isPhone(context);
     final top = Layout.topChrome(context) + (phone ? 12 : 30);
-    return ColoredBox(
-      color: VyseColors.bg,
+    return PageGround(
+      material: false,
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(

@@ -158,8 +158,8 @@ class _SearchPageState extends State<SearchPage> {
 
     // opened over another page (a Stremio link's search): a way back, as on Discover
     final pushed = widget.query != null && Navigator.of(context).canPop();
-    return ColoredBox(
-      color: VyseColors.bg,
+    return PageGround(
+      material: false,
       child: Stack(children: [
         const Positioned(top: -260, left: 0, right: 0, child: Center(child: _Glow())),
         PageScrollbar(

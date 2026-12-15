@@ -66,8 +66,8 @@ class _PersonPageState extends State<PersonPage> {
         onPointerDown: (e) {
           if (e.buttons & kBackMouseButton != 0) _back();
         },
-        child: ColoredBox(
-          color: VyseColors.bg,
+        child: PageGround(
+          material: false,
           child: FutureBuilder<PersonDetails>(
             future: _details,
             builder: (context, snap) {

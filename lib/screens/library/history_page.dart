@@ -88,7 +88,7 @@ class _HistoryPageState extends State<HistoryPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: VyseColors.bg,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Clear watch history?', style: TextStyle(fontWeight: FontWeight.w800)),
         content: Text(

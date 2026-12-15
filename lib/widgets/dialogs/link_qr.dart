@@ -10,7 +10,7 @@ Future<void> showLinkQr(BuildContext context, String link, {String title = 'Open
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: VyseColors.surface,
+      backgroundColor: VyseColors.panel,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
       content: Column(

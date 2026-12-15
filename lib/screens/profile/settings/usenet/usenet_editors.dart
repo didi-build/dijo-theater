@@ -397,7 +397,7 @@ class _UUserAgentDialogState extends State<UsenetUserAgentDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     title: Text(widget.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
     content: SizedBox(

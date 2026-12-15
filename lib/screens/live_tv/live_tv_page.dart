@@ -70,8 +70,8 @@ class _LiveTvPageState extends State<LiveTvPage> {
     final right = pageRight(context);
     final top = Layout.topChrome(context) + (phone ? 12 : 34);
 
-    return ColoredBox(
-      color: VyseColors.bg,
+    return PageGround(
+      material: false,
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(
@@ -429,7 +429,7 @@ class _LiveTvPageState extends State<LiveTvPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surfaceHi,
+        backgroundColor: VyseColors.panel,
         title: const Text('Delete all playlists?'),
         content: const Text('This removes every saved M3U playlist from this device.'),
         actions: [

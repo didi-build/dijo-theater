@@ -261,7 +261,7 @@ class _RailItem extends StatelessWidget {
         focusRadius: 14,
         focusInset: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         builder: (context, hovered, pressed) {
-          final color = active || hovered ? VyseColors.text : const Color(0xFF8B90A3);
+          final color = active || hovered ? VyseColors.text : VyseColors.textDim;
           return SizedBox(
             height: height,
             child: Row(children: [

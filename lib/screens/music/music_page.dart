@@ -109,8 +109,8 @@ class _MusicPageState extends State<MusicPage> {
   Widget build(BuildContext context) {
     final scope = widget.embedded ? MusicShellScope.of(context) : null;
     if (scope != null) {
-      return ColoredBox(
-        color: VyseColors.bg,
+      return PageGround(
+        material: false,
         child: ValueListenableBuilder<String>(
           valueListenable: scope.query,
           builder: (context, q, _) => PageScrollbar(
@@ -129,8 +129,8 @@ class _MusicPageState extends State<MusicPage> {
     final right = pageRight(context);
     final top = Layout.topChrome(context) + (phone ? 12 : 34);
 
-    return ColoredBox(
-      color: VyseColors.bg,
+    return PageGround(
+      material: false,
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(

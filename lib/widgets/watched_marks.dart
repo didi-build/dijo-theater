@@ -151,7 +151,7 @@ class _SeriesWatchedButtonState extends State<SeriesWatchedButton> {
       await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: VyseColors.surface,
+          backgroundColor: VyseColors.panel,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: const Text('Mark all unwatched?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           content: SizedBox(

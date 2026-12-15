@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../data/app_settings.dart';
 import 'platform/platform_detector.dart' show PlatformDetector;
+import 'baked_gradient.dart';
 import 'tv_theme.dart';
 
 /// The app's own colours, for the widgets that draw themselves (most of the app predates
@@ -17,8 +18,8 @@ import 'tv_theme.dart';
 /// control beside it always agree. Read as the app builds: a change of scheme rebuilds every page
 /// once ([rebuildForTheme]).
 class VyseColors {
-  // (until the app is built: the default theme's, Midsummer's orange on cream)
-  static ColorScheme _s = glowScheme(midsummerOrange, Brightness.light);
+  // (until the app is built: the default theme's, Sunset glass)
+  static ColorScheme _s = glowScheme(sunsetOrange, Brightness.light);
 
   /// Takes [scheme]'s colours. True when they changed (the caller then rebuilds the app).
   static bool use(ColorScheme scheme) {
@@ -34,7 +35,15 @@ class VyseColors {
   static bool get light => _s.brightness == Brightness.light;
 
   static Color get bg => _s.surface;
+
+  /// Sunset glass: Dijo Theater's own style in the light app, every page on the sunset.
+  static bool get sunset => light && !AppSettings.solidStyle;
+
   static Color get surface => _s.surfaceContainer;
+
+  /// What opens over a page and must hide it: a dialog, a sheet, a menu. Sunset glass's
+  /// containers are see-through ([surface]), so this is its frosted glass made solid.
+  static Color get panel => panelFor(_s);
   static Color get surfaceHi => _s.surfaceContainerHigh;
   static Color get stroke => _s.onSurface.withValues(alpha: .08);
   static Color get strokeHi => _s.onSurface.withValues(alpha: .2);
@@ -42,7 +51,7 @@ class VyseColors {
   static Color get textDim => _s.onSurfaceVariant;
   static Color get textFaint => _s.outline;
 
-  /// The main button's fill: the accent in a light app, Midsummer's one bright action (a
+  /// The main button's fill: the accent in a light app, Sunset glass's ink, its one main action (a
   /// touch deeper under the pointer); white in a dark one ([rest] at rest, [lit] under the
   /// pointer). And its words ([onPill]).
   static Color pill(bool hovered, {Color rest = Colors.white, Color lit = const Color(0xFFE6E7EE)}) =>
@@ -60,7 +69,7 @@ class VyseColors {
   static Color get accent => _s.primary;
 
   /// The accent's deeper end, for gradients (Golden Hour's orange sets into its pink dusk).
-  static Color get accentHot => accent == midsummerOrange || accent == goldenHourOrange ? dusk : deeper(accent);
+  static Color get accentHot => accent == goldenHourOrange ? dusk : deeper(accent);
 
   /// Text and icons on an accent fill.
   static Color get onAccent => _s.onPrimary;
@@ -70,7 +79,9 @@ class VyseColors {
   /// TV look.
   static RadialGradient? haze(double alpha) {
     if (!AppSettings.solidStyle) {
-      final a = light ? alpha * .6 : alpha;
+      // (Sunset glass: the sunset behind the page is all the glow it needs)
+      if (light) return null;
+      final a = alpha;
       return RadialGradient(colors: [accent.withValues(alpha: a), dusk.withValues(alpha: a * .5), dusk.withValues(alpha: 0)], stops: const [0, .45, 1]);
     }
     if (!AppSettings.theme.glow || light || tvLook) return null;
@@ -134,15 +145,14 @@ ColorScheme schemeFor(Brightness brightness, {ColorScheme? system}) {
   return system ?? monoScheme(brightness);
 }
 
-/// Dijo Theater's own colours with [accent]: Midsummer's cream (dark: Golden Hour's warm black),
+/// Dijo Theater's own colours with [accent]: Sunset glass (dark: Golden Hour's warm black),
 /// the accent on its controls, and the accent's tint where Material 3 fills a selected control.
 ColorScheme glowScheme(Color accent, Brightness brightness) {
   final tone = ColorScheme.fromSeed(seedColor: accent, brightness: brightness);
   if (brightness == Brightness.light) {
-    // Dijo Theater's own theme: Midsummer as drawn, its orange as it is (a seed's tone would
-    // brown it)
-    if (accent == midsummerOrange) return midsummerScheme;
-    const base = midsummerScheme;
+    // Dijo Theater's own theme: Sunset glass as drawn, its ink as it is
+    if (accent == sunsetOrange) return sunsetScheme;
+    const base = sunsetScheme;
     return base.copyWith(
       primary: tone.primary,
       onPrimary: tone.onPrimary,
@@ -171,47 +181,69 @@ const brandDisplayFont = 'Anton';
 /// Golden Hour's orange: the dark scheme's accent (the logo's middle tone).
 const goldenHourOrange = Color(0xFFFF7A45);
 
-/// Midsummer's orange: the default theme's accent and the focus colour on a TV. A step deeper
-/// than [goldenHourOrange] so a focus ring keeps 3:1 on cream; dark words sit on it.
-const midsummerOrange = Color(0xFFF05A1A);
+/// The sunset's middle orange: the default theme's swatch in Settings > Appearance, the colour
+/// that picks Sunset glass ([sunsetScheme]).
+const sunsetOrange = Color(0xFFF2601E);
 
-/// Midsummer, Dijo Theater's own colours (branding/README.md): the app is light only, a sunlit
-/// cream ground with dark ink, and the sunset (gold, orange, pink) only where the eye should go:
-/// the one main action, focus, the logo. The player and what draws over pictures stay dark
-/// ([VyseDark]). With another theme's accent picked, the accents change and the ground stays.
-const midsummerScheme = ColorScheme(
-  brightness: Brightness.light,
-  primary: midsummerOrange,
-  onPrimary: Color(0xFF1E1410),
-  primaryContainer: Color(0xFFFFDCC8),
-  onPrimaryContainer: Color(0xFF4A1A04),
-  secondary: Color(0xFFC92E62),
-  onSecondary: Color(0xFFFFFFFF),
-  secondaryContainer: Color(0xFFFFE0E9),
-  onSecondaryContainer: Color(0xFF4A0A22),
-  tertiary: Color(0xFF9A6200),
-  onTertiary: Color(0xFFFFFFFF),
-  error: Color(0xFFBA1A1A),
-  onError: Color(0xFFFFFFFF),
-  surface: Color(0xFFFFF8EF),
-  onSurface: Color(0xFF1E1410),
-  onSurfaceVariant: Color(0xFF6B5A52),
-  surfaceContainerLowest: Color(0xFFFFFFFF),
-  surfaceContainerLow: Color(0xFFFFF3E6),
-  surfaceContainer: Color(0xFFFFEEDC),
-  surfaceContainerHigh: Color(0xFFFBE2CA),
-  surfaceContainerHighest: Color(0xFFF6D3B3),
-  outline: Color(0xFF8A7870),
-  outlineVariant: Color(0xFFE8D2C0),
-  inverseSurface: Color(0xFF2A201E),
-  onInverseSurface: Color(0xFFFFF4EC),
-  inversePrimary: Color(0xFFFF9A6B),
-  scrim: Color(0xFF000000),
-  shadow: Color(0xFF5A3A20),
+/// Sunset glass's ink: its words, its icons, its main button's fill and focus ring. White on the
+/// sunset fails contrast (about 2:1 on its orange); this keeps 4.8:1 on the deep red end and
+/// nearly 10:1 on the orange.
+const sunsetInk = Color(0xFF2A0A02);
+
+/// The sunset behind every page: deep red low on the left, through orange, to gold high on the
+/// right (branding/README.md).
+const sunsetGradient = LinearGradient(
+  begin: Alignment.bottomLeft,
+  end: Alignment.topRight,
+  colors: [Color(0xFFE3301A), sunsetOrange, Color(0xFFFF9A1F), Color(0xFFFFCB2E)],
+  stops: [0, .32, .66, 1],
 );
 
+/// Sunset glass, Dijo Theater's own colours (branding/README.md): the app is light only, every
+/// page on the sunset ([sunsetGradient], painted by [PageGround]), frosted white glass for its
+/// panels and cards, dark ink for words and the one main action. [ColorScheme.surface] is the
+/// sunset's opaque middle, for what must hide what is under it (dialogs, sheets); the containers
+/// are see-through white, the glass. The player and what draws over pictures stay dark
+/// ([VyseDark], [StageTheme]). With another theme's accent picked, the accents change and the
+/// sunset stays.
+const sunsetScheme = ColorScheme(
+  brightness: Brightness.light,
+  primary: sunsetInk,
+  onPrimary: Color(0xFFFFFFFF),
+  primaryContainer: Color(0xFFFFE2C2),
+  onPrimaryContainer: sunsetInk,
+  secondary: Color(0xFF7A1A08),
+  onSecondary: Color(0xFFFFFFFF),
+  secondaryContainer: Color(0x99FFFFFF),
+  onSecondaryContainer: sunsetInk,
+  tertiary: Color(0xFF6A3A00),
+  onTertiary: Color(0xFFFFFFFF),
+  error: Color(0xFF7A0010),
+  onError: Color(0xFFFFFFFF),
+  surface: Color(0xFFF47A22),
+  onSurface: sunsetInk,
+  onSurfaceVariant: Color(0xFF5A2410),
+  surfaceContainerLowest: Color(0x1AFFFFFF),
+  surfaceContainerLow: Color(0x2EFFFFFF),
+  surfaceContainer: Color(0x45FFFFFF),
+  surfaceContainerHigh: Color(0x66FFFFFF),
+  surfaceContainerHighest: Color(0x8CFFFFFF),
+  outline: Color(0xFF7A3A1A),
+  outlineVariant: Color(0x80FFFFFF),
+  inverseSurface: sunsetInk,
+  onInverseSurface: Color(0xFFFFF4EC),
+  inversePrimary: Color(0xFFFFCB2E),
+  scrim: Color(0xFF000000),
+  shadow: Color(0xFF7A2A08),
+);
+
+/// [VyseColors.panel] for [s]: a solid colour for dialogs, sheets and menus, Sunset glass's
+/// frosted white over its orange; [ColorScheme.surfaceContainerHigh] for an opaque scheme.
+Color panelFor(ColorScheme s) =>
+    s.surfaceContainer.a < 1 ? Color.alphaBlend(Colors.white.withValues(alpha: .62), s.surface) : s.surfaceContainerHigh;
+
 /// Golden Hour, the dark side of Dijo Theater's colours: a warm black ground. The app is light
-/// only ([midsummerScheme]); this stays for the dark scheme [glowScheme] can still make.
+/// only ([sunsetScheme]); this stays for the dark scheme [glowScheme] can still make.
 const goldenHourScheme = ColorScheme(
   brightness: Brightness.dark,
   primary: goldenHourOrange,
@@ -301,7 +333,7 @@ class _SystemColorsState extends State<SystemColors> {
   Widget build(BuildContext context) => widget.builder(_light, _dark);
 }
 
-/// Material 3 for [brightness]. The app asks for light only (Midsummer); a TV gets its TV look.
+/// Material 3 for [brightness]. The app asks for light only (Sunset glass); a TV gets its TV look.
 ThemeData buildVyseTheme({Brightness brightness = Brightness.dark, ColorScheme? system}) {
   if (tvLook) return _tvTheme();
   final s = schemeFor(brightness, system: system);
@@ -329,7 +361,7 @@ ThemeData buildVyseTheme({Brightness brightness = Brightness.dark, ColorScheme? 
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: pill)),
     chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
     dialogTheme: DialogThemeData(
-      backgroundColor: s.surfaceContainerHigh,
+      backgroundColor: panelFor(s),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
     ),
     bottomSheetTheme: BottomSheetThemeData(
@@ -376,6 +408,9 @@ ThemeData _classicTheme(ColorScheme s) {
       ),
       textStyle: TextStyle(color: s.onSurface, fontSize: 12),
     ),
+    dialogTheme: DialogThemeData(backgroundColor: panelFor(s)),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: panelFor(s)),
+    popupMenuTheme: PopupMenuThemeData(color: panelFor(s)),
   );
 }
 
@@ -418,7 +453,7 @@ ColorScheme monoScheme(Brightness brightness) => brightness == Brightness.dark
 /// font to download, one font less in a TV's memory).
 ThemeData _tvTheme() {
   final picked = AppSettings.theme;
-  // (Dijo Theater's own style: Midsummer's cream and the theme's accent, here too; Solid: the
+  // (Dijo Theater's own style: Sunset glass, here too; Solid: the
   // theme seeds every colour, the default theme the near-white monochrome)
   final scheme = AppSettings.solidStyle
       ? (picked.id == 'vyse' ? monoScheme(Brightness.light) : ColorScheme.fromSeed(seedColor: picked.color))
@@ -439,6 +474,9 @@ ThemeData _tvTheme() {
       style: IconButton.styleFrom(hoverColor: Colors.transparent, focusColor: scheme.onSurface.withValues(alpha: .12), highlightColor: scheme.onSurface.withValues(alpha: .12)),
     ),
     tooltipTheme: TooltipThemeData(waitDuration: tooltipWait()),
+    dialogTheme: DialogThemeData(backgroundColor: panelFor(scheme)),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: panelFor(scheme)),
+    popupMenuTheme: PopupMenuThemeData(color: panelFor(scheme)),
   );
 }
 
@@ -465,6 +503,34 @@ class StageTheme extends StatelessWidget {
       child: DefaultTextStyle.merge(style: TextStyle(color: s.onSurface), child: child),
     );
   }
+}
+
+/// A page's root on the page's ground: the sunset in Sunset glass (on a TV from a picture of
+/// itself, [GradientBox]), [VyseColors.bg] otherwise. Painted once: a page inside another page's
+/// ground (a section in the shell, a page opened beside the rail) lets that one show through, as
+/// a second screen of pixels under every page is what a TV can least afford (and the shell's
+/// pages crossfade, so nothing of the page under it shows once it is open). [material]: in a
+/// see-through Material, so its text and ink have one (where the page had a Material in the
+/// page's colour).
+class PageGround extends StatelessWidget {
+  const PageGround({super.key, required this.child, this.material = true});
+  final Widget child;
+  final bool material;
+
+  @override
+  Widget build(BuildContext context) {
+    final inner = material ? Material(type: MaterialType.transparency, child: child) : child;
+    if (context.dependOnInheritedWidgetOfExactType<_OnGround>() != null) return inner;
+    final ground = VyseColors.sunset ? GradientBox(gradient: sunsetGradient, child: inner) : ColoredBox(color: VyseColors.bg, child: inner);
+    return _OnGround(child: ground);
+  }
+}
+
+class _OnGround extends InheritedWidget {
+  const _OnGround({required super.child});
+
+  @override
+  bool updateShouldNotify(_OnGround old) => false;
 }
 
 /// Rebuilds every page once, after the theme picked in Settings > Appearance changes: the app's

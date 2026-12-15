@@ -72,8 +72,12 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
     final markSize = (shortest * .3).clamp(110.0, 220.0);
     final wordSize = markSize * .74;
 
-    return Scaffold(
-      backgroundColor: VyseColors.bg,
+    // (Sunset glass: the sunset behind it, a white sun and words in ink)
+    final sunset = VyseColors.sunset;
+    return PageGround(
+     material: false,
+     child: Scaffold(
+      backgroundColor: Colors.transparent,
       // A tap skips the intro; so does OK, Space or Back on a keyboard, a remote or a controller.
       body: CallbackShortcuts(
        bindings: {
@@ -109,6 +113,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     _SunMark(
                       height: markSize,
+                      fill: sunset ? Colors.white : null,
                       rise: _rise.value,
                       bands: [for (final b in _bands) b.value],
                       horizon: _horizon.value * (1 - _horizonOut.value),
@@ -131,7 +136,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
                                   opacity: _theater.value,
                                   child: Text(
                                     'THEATER',
-                                    style: TextStyle(fontSize: wordSize * .17, fontWeight: FontWeight.w700, letterSpacing: wordSize * .17 * .45, color: VyseColors.accent),
+                                    style: TextStyle(fontSize: wordSize * .17, fontWeight: FontWeight.w700, letterSpacing: wordSize * .17 * .45, color: sunset ? VyseColors.text : VyseColors.accent),
                                   ),
                                 ),
                               ]),
@@ -149,6 +154,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
       ),
        ),
       ),
+    ),
     );
   }
 }
@@ -157,23 +163,27 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
 /// in the accent, [horizon] its strength), and each of [bands] sweeps a band of ground across it
 /// from the left. At 1, 1 and three 1s it is assets/brand/dijo_mark.svg.
 class _SunMark extends StatelessWidget {
-  const _SunMark({required this.height, required this.rise, required this.bands, required this.horizon});
+  const _SunMark({required this.height, required this.rise, required this.bands, required this.horizon, this.fill});
   final double height, rise, horizon;
+
+  /// The sun's one colour; null for its own gradient (gold, orange, pink).
+  final Color? fill;
   final List<double> bands;
 
   @override
   Widget build(BuildContext context) => SizedBox(
         width: height * 56 / 68,
         height: height,
-        child: CustomPaint(painter: _SunPainter(rise: rise, bands: bands, horizon: horizon, ground: VyseColors.bg, line: VyseColors.accent)),
+        child: CustomPaint(painter: _SunPainter(rise: rise, bands: bands, horizon: horizon, fill: fill, line: fill ?? VyseColors.accent)),
       );
 }
 
 class _SunPainter extends CustomPainter {
-  _SunPainter({required this.rise, required this.bands, required this.horizon, required this.ground, required this.line});
+  _SunPainter({required this.rise, required this.bands, required this.horizon, required this.fill, required this.line});
   final double rise, horizon;
   final List<double> bands;
-  final Color ground, line;
+  final Color? fill;
+  final Color line;
 
   // the mark's own units (its 56 x 68 box starts at 28, 20): the D, and its three bands
   static const _cuts = [(60.0, 3.0), (68.0, 4.5), (77.0, 6.0)];
@@ -202,19 +212,28 @@ class _SunPainter extends CustomPainter {
     canvas.clipRect(const Rect.fromLTRB(0, 0, 120, 86));
     final dy = (1 - rise) * 64;
     final d = _d(dy);
-    canvas.drawPath(d, Paint()..shader = ui.Gradient.linear(Offset(0, 22 + dy), Offset(0, 86 + dy), _sun, const [0, .55, 1]));
-    canvas.clipPath(d);
-    final cut = Paint()..color = ground;
+    // (the bands are cut out of the sun, so whatever ground is behind shows through them)
+    canvas.saveLayer(const Rect.fromLTRB(0, 0, 120, 86), Paint());
+    final sun = Paint();
+    if (fill != null) {
+      sun.color = fill!;
+    } else {
+      sun.shader = ui.Gradient.linear(Offset(0, 22 + dy), Offset(0, 86 + dy), _sun, const [0, .55, 1]);
+    }
+    canvas.drawPath(d, sun);
+    final cut = Paint()..blendMode = BlendMode.clear;
     for (var i = 0; i < _cuts.length; i++) {
       final (y, h) = _cuts[i];
       if (bands[i] > 0) canvas.drawRect(Rect.fromLTWH(28, y + dy, 58 * bands[i], h), cut);
     }
-    canvas.restore();
+    canvas
+      ..restore()
+      ..restore();
   }
 
   @override
   bool shouldRepaint(_SunPainter old) =>
-      old.rise != rise || old.horizon != horizon || old.ground != ground || old.line != line || !_same(old.bands, bands);
+      old.rise != rise || old.horizon != horizon || old.fill != fill || old.line != line || !_same(old.bands, bands);
 
   static bool _same(List<double> a, List<double> b) {
     for (var i = 0; i < a.length; i++) {

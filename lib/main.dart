@@ -301,7 +301,7 @@ class VyseApp extends StatelessWidget {
   //
   // The theme: Material 3 from the theme picked in Settings > Appearance, or, for the default
   // one in the Solid style, Material You's colours (Android 12+) or Windows' accent. Dijo Theater
-  // is light only (Midsummer); a TV wears TV Material 3, light too. The player stays dark.
+  // is light only (Sunset glass); a TV wears TV Material 3, light too. The player stays dark.
   @override
   Widget build(BuildContext context) => InputModeTracker(
         child: SystemColors(

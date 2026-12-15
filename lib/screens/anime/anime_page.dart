@@ -227,7 +227,7 @@ class _AnimePageState extends State<AnimePage> {
       pageBuilder: (panel, _, _) => Align(
         alignment: Alignment.centerRight,
         child: Material(
-          color: VyseColors.surface,
+          color: VyseColors.panel,
           child: Container(
             width: 420,
             decoration: BoxDecoration(border: Border(left: BorderSide(color: VyseColors.stroke))),
@@ -276,7 +276,7 @@ class _AnimePageState extends State<AnimePage> {
         maxChildSize: .95,
         builder: (context, sc) => Container(
           decoration: BoxDecoration(
-            color: VyseColors.surface,
+            color: VyseColors.panel,
             borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
             border: Border(top: BorderSide(color: VyseColors.stroke)),
           ),
@@ -315,8 +315,8 @@ class _AnimePageState extends State<AnimePage> {
       FormFactor.desktop => (MediaQuery.sizeOf(context).width * .11).clamp(160.0, 210.0),
     };
 
-    return ColoredBox(
-      color: VyseColors.bg,
+    return PageGround(
+      material: false,
       child: PageScrollbar(
         controller: _scroll,
         child: CustomScrollView(controller: _scroll, slivers: [
@@ -933,7 +933,7 @@ class _AnimeFiltersState extends State<_AnimeFilters> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Adult anime (18+)', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(

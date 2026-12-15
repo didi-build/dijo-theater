@@ -392,8 +392,7 @@ class _DmPageState extends State<DmPage> {
     // a real keyboard: Enter sends and Shift+Enter is a new line; a phone's has its own Send key
     final softKeys = hasSoftKeyboard || (!floating && phone);
     final p = widget.partner;
-    return Material(
-      color: VyseColors.bg,
+    return PageGround(
       child: LayoutBuilder(
         builder: (context, page) => Column(
         children: [

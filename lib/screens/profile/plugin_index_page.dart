@@ -160,7 +160,8 @@ class _PluginIndexPageState extends State<PluginIndexPage> {
     final d = _data;
     final shown = d == null ? const <PluginListing>[] : _shown(d);
     return Scaffold(
-      backgroundColor: VyseColors.bg,
+      // (the sunset behind the app shows through)
+      backgroundColor: Colors.transparent,
       body: ValueListenableBuilder<List<Addon>>(
         valueListenable: Addons.list,
         builder: (context, installed, _) {

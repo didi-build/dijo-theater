@@ -115,7 +115,7 @@ Future<bool> confirmUsenetDelete(BuildContext context) async =>
     await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete source', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: Text('Remove this source, and its saved password or API key, from this device?', style: TextStyle(color: VyseColors.textDim, height: 1.4)),
@@ -475,7 +475,7 @@ class _UDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: VyseColors.surfaceHi,
+    backgroundColor: VyseColors.panel,
     insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: VyseColors.stroke)),
     child: ConstrainedBox(

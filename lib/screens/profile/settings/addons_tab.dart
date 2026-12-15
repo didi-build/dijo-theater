@@ -338,7 +338,7 @@ class _TmdbKeyDialogState extends State<_TmdbKeyDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     title: const Text('TMDB key', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
     content: SizedBox(
@@ -597,7 +597,7 @@ class _ListedAddon extends StatelessWidget {
 Future<void> _showPluginLog(BuildContext context) => showDialog<void>(
   context: context,
   builder: (ctx) => AlertDialog(
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     title: const Text('Plugin log', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
     content: SizedBox(
@@ -633,7 +633,7 @@ Future<void> _showPluginLog(BuildContext context) => showDialog<void>(
 Future<void> _showPluginCatalogs(BuildContext context, Addon a) => showDialog<void>(
   context: context,
   builder: (ctx) => AlertDialog(
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     title: const Text('Catalogs to browse', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
     content: SizedBox(width: double.maxFinite, height: 420, child: _PluginCatalogList(addon: a)),
@@ -796,7 +796,7 @@ class _PluginBrowseRow extends StatelessWidget {
 Future<void> _showAddonCatalogs(BuildContext context, Addon a) => showDialog<void>(
   context: context,
   builder: (ctx) => AlertDialog(
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     title: Text('Rows on Home · ${a.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
     content: SizedBox(width: double.maxFinite, height: 420, child: _AddonCatalogList(addon: a)),

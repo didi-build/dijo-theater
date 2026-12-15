@@ -23,10 +23,10 @@ class AppTheme {
 }
 
 const appThemes = [
-  // Dijo Theater's own, Midsummer: sunset orange on sunlit cream, a pink haze (the id stays
+  // Dijo Theater's own, Sunset glass: frosted glass on a red-to-gold sunset (the id stays
   // 'vyse' so a saved choice keeps working). In the Solid style: your system's colours (Material
   // You), or monochrome.
-  AppTheme('vyse', 'Midsummer', 'Sunset orange on sunlit cream', Color(0xFFF05A1A), glow: false, solidColor: Color(0xFFF1F1F1), solidBlurb: 'Your system colours, or monochrome like the logo'),
+  AppTheme('vyse', 'Sunset', 'Frosted glass on a sunset', Color(0xFFF2601E), glow: false, solidColor: Color(0xFFF1F1F1), solidBlurb: 'Your system colours, or monochrome like the logo'),
   AppTheme('crimson', 'Crimson', 'Low red glow, like a cinema', Color(0xFFE5383B)),
   AppTheme('abyss', 'Abyss', 'Deep navy, blue haze', Color(0xFF3B82F6)),
   AppTheme('amber', 'Amber', 'Warm gold undertones', Color(0xFFF59E0B)),

@@ -164,8 +164,7 @@ class _WhoIsWatchingPageState extends State<WhoIsWatchingPage> {
       }),
       // (a Material, not a plain colour: it opens over the whole app, where nothing above it
       // gives the text its style)
-      child: Material(
-        color: VyseColors.bg,
+      child: PageGround(
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -539,7 +538,7 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     title: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
     content: SizedBox(width: 440, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: body)),
