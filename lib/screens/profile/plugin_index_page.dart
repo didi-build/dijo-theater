@@ -529,7 +529,7 @@ class _Tag extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: strong ? VyseColors.accent : VyseColors.textDim),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: strong ? VyseColors.accent : VyseColors.textDim),
           ),
         ),
       ],

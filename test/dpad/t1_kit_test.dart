@@ -548,7 +548,7 @@ void main() {
       final w = t.widget<FocusChrome>(find.byType(FocusChrome));
       expect(w.color, const Color(0xFF2A0A02), reason: "Sunset glass's ink, the default theme");
       expect(w.radius, BorderRadius.circular(12));
-      expect(w.width, 2);
+      expect(w.width, 3);
     });
   });
 

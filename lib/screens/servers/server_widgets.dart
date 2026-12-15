@@ -195,7 +195,7 @@ Widget _dimmer(bool hovered) => IgnorePointer(
 Widget? _corner(MediaItem m) {
   final left = m.unwatchedCount;
   if (left != null && left > 0 && m.kind != MediaKind.episode && m.kind != MediaKind.movie) {
-    return _Pill(child: Text('$left', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.black)));
+    return _Pill(child: Text('$left', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.black)));
   }
   if (m.isWatched) return const _Pill(child: Icon(Icons.check_rounded, size: 13, color: Colors.black));
   return null;
@@ -269,7 +269,7 @@ class CaptionedPoster extends StatelessWidget {
       Text(
         [?item.year?.toString(), ?episodeCode(item)].join(' · '),
         maxLines: 1,
-        style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint, fontWeight: FontWeight.w600),
+        style: TextStyle(fontSize: 12, color: VyseColors.textFaint, fontWeight: FontWeight.w600),
       ),
     ],
   );
@@ -354,7 +354,7 @@ class ServerWideCard extends StatelessWidget {
                       sub,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VyseColors.ink.withValues(alpha: .75)),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VyseColors.ink.withValues(alpha: .75)),
                     ),
                 ],
               ),

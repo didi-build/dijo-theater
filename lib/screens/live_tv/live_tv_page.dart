@@ -571,7 +571,7 @@ class _FavoriteRow extends StatelessWidget {
               Text(channel.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
               if (channel.from != null && channel.from!.isNotEmpty) ...[
                 const SizedBox(height: 2),
-                Text(channel.from!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: VyseColors.textDim)),
+                Text(channel.from!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: VyseColors.textDim)),
               ],
             ]),
           ),

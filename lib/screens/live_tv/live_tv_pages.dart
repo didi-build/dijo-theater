@@ -114,7 +114,7 @@ class _LiveChannelPageState extends State<LiveChannelPage> {
           SizedBox(
             width: 84,
             child: Text(label.toUpperCase(),
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1, color: VyseColors.textFaint)),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1, color: VyseColors.textFaint)),
           ),
           Expanded(
             child: SizedBox(
@@ -325,13 +325,13 @@ class _HitRow extends StatelessWidget {
                 Text(hit.stream.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
                 Text(portalLabel(hit.portal),
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: VyseColors.textDim)),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: VyseColors.textDim)),
                 if (guide != null) ...[
                   const SizedBox(height: 3),
                   Text('Showing  ${guide!.title}  ·  ${hhmm(guide!.start)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: VyseColors.accent)),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: VyseColors.accent)),
                 ],
               ]),
             ),

@@ -186,7 +186,7 @@ class MusicHero extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: phone ? CrossAxisAlignment.center : CrossAxisAlignment.start,
                 children: [
-                  Text(kind.toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: accentOf(context))),
+                  Text(kind.toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: accentOf(context))),
                   const SizedBox(height: 8),
                   Text(
                     title,
@@ -743,7 +743,7 @@ class YtArtistCard extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 10.5, color: VyseColors.textFaint),
+        style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
       ),
     ]),
   );

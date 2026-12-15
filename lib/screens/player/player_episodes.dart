@@ -777,7 +777,7 @@ class _UpNextCardState extends State<UpNextCard> with SingleTickerProviderStateM
                     Expanded(
                       child: Text(
                         'UP NEXT  ·  ${episodeLabel(e.season, e.number)}',
-                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseColors.accent),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseColors.accent),
                       ),
                     ),
                     Pressable(

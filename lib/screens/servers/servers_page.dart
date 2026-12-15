@@ -370,7 +370,7 @@ class _NearbyChip extends StatelessWidget {
         const SizedBox(width: 10),
         Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text(server.name, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-          Text(server.address, style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+          Text(server.address, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
         ]),
         const SizedBox(width: 14),
         Icon(Icons.add_circle_outline_rounded, size: 18, color: hovered ? VyseColors.accent : VyseColors.textDim),
@@ -876,7 +876,7 @@ class _Spotlight extends StatelessWidget {
               children: [
                 Text(
                   resuming ? 'CONTINUE WATCHING' : 'NEW ON ${server.name.toUpperCase()}',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.6, color: VyseColors.accent),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1.6, color: VyseColors.accent),
                 ),
                 const SizedBox(height: 10),
                 ConstrainedBox(
@@ -1094,7 +1094,7 @@ class _AccountCardState extends State<_AccountCard> {
               return Padding(
                 padding: const EdgeInsets.only(top: 16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text("WHO'S WATCHING", style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 1.4, color: VyseColors.textFaint)),
+                  Text("WHO'S WATCHING", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1.4, color: VyseColors.textFaint)),
                   const SizedBox(height: 10),
                   Wrap(spacing: 14, runSpacing: 12, children: [
                     for (final u in users)
@@ -1128,7 +1128,7 @@ class _AccountCardState extends State<_AccountCard> {
                                 u.displayName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: on ? VyseColors.text : VyseColors.textDim),
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: on ? VyseColors.text : VyseColors.textDim),
                               ),
                             ]),
                           );

@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/layout.dart' show Layout;
+import '../core/theme.dart';
 import '../core/tv_theme.dart';
 import '../dpad/dpad_traversal.dart' show DpadRail;
 import '../dpad/focus_chrome.dart' show FocusRingTarget;
@@ -164,11 +165,18 @@ class TvButton extends StatelessWidget {
       height: h,
       scale: TvTheme.maybeOf(context)?.buttonScale,
       padding: EdgeInsets.symmetric(horizontal: wide ? 16 : (icon == null ? 20 : 16)),
-      container: outlined ? _clear : scheme.onSurface.withValues(alpha: wide ? .1 : .8),
-      content: outlined || wide ? scheme.onSurface : scheme.surface,
-      focusedContainer: scheme.onSurface,
-      focusedContent: scheme.onInverseSurface,
-      restingBorder: outlined ? BorderSide(color: scheme.outline.withValues(alpha: .6)) : null,
+      // Sunset glass: the main button is solid ink with white words and turns white under focus;
+      // the others are glass with ink words and turn ink under focus (a tinted ink read as a
+      // brown pill with orange words, 2026-12-15)
+      container: VyseColors.sunset
+          ? (outlined || wide ? Colors.white.withValues(alpha: .35) : scheme.onSurface)
+          : (outlined ? _clear : scheme.onSurface.withValues(alpha: wide ? .1 : .8)),
+      content: outlined || wide ? scheme.onSurface : (VyseColors.sunset ? Colors.white : scheme.surface),
+      focusedContainer: VyseColors.sunset && !outlined && !wide ? Colors.white : scheme.onSurface,
+      focusedContent: VyseColors.sunset && !outlined && !wide ? scheme.onSurface : scheme.onInverseSurface,
+      restingBorder: outlined || (VyseColors.sunset && wide)
+          ? BorderSide(color: VyseColors.sunset ? Colors.white.withValues(alpha: .7) : scheme.outline.withValues(alpha: .6))
+          : null,
       child: ConstrainedBox(
         constraints: BoxConstraints(minWidth: minWidth),
         child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [

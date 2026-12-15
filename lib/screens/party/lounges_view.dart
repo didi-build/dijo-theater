@@ -109,7 +109,7 @@ class _LoungeList extends StatelessWidget {
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             title.toUpperCase(),
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
           ),
         ),
         Container(
@@ -198,7 +198,7 @@ class LoungeRow extends StatelessWidget {
                 decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(9)),
                 child: Text(
                   '@${l.replies > 9 ? '9+' : l.replies}',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.black),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.black),
                 ),
               ),
             ] else if (fresh) ...[
@@ -503,7 +503,7 @@ class LoungeCard extends StatelessWidget {
                     margin: const EdgeInsets.only(left: 6),
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                     decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(9)),
-                    child: Text('@${l.replies}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.black)),
+                    child: Text('@${l.replies}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.black)),
                   ),
               ],
             ),
@@ -537,7 +537,7 @@ class LoungeCard extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: l.joined ? VyseColors.accent : VyseColors.textFaint),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: l.joined ? VyseColors.accent : VyseColors.textFaint),
                   ),
                 ),
               ],

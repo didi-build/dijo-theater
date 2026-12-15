@@ -377,7 +377,7 @@ class _CategoryTile extends StatelessWidget {
             child: Text(
               fmtThousands(count),
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: selected ? onAccentOf(context) : VyseColors.textDim,
                 fontFeatures: const [FontFeature.tabularFigures()],

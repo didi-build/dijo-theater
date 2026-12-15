@@ -424,7 +424,7 @@ class _HistoryRow extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     '$watchedEps episodes watched${e.episodesFinished > 0 ? ' · ${e.episodesFinished} finished' : ''}',
-                    style: TextStyle(fontSize: 11.5, color: VyseColors.textDim, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 12, color: VyseColors.textDim, fontWeight: FontWeight.w600),
                   ),
                 ],
                 SizedBox(height: phone ? 8 : 10),
@@ -506,7 +506,7 @@ class _FinishedBadge extends StatelessWidget {
     child: const Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(Icons.check_circle_rounded, size: 12, color: Color(0xFF3DDC97)),
       SizedBox(width: 4),
-      Text('Finished', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Color(0xFF3DDC97))),
+      Text('Finished', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF3DDC97))),
     ]),
   );
 }

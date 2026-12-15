@@ -445,7 +445,7 @@ class _SourceSwitch extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Text(sub, style: TextStyle(fontSize: 10.5, color: VyseColors.textFaint)),
+                    Text(sub, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
                   ],
                 ),
               ),

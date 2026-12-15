@@ -13,6 +13,7 @@ import '../core/theme.dart';
 import '../core/tv_theme.dart';
 import '../data/catalog/discover.dart';
 import '../data/catalog/tmdb.dart';
+import '../dpad/focus_theme.dart' show FocusTheme;
 import '../dpad/dpad_reveal.dart';
 import '../dpad/dpad_traversal.dart';
 import 'common.dart';
@@ -291,7 +292,7 @@ class OutlineCard extends StatelessWidget {
       : Pressable(
     onTap: onTap ?? () => comingSoon(context, label),
     onLongPress: onLongPress,
-    focusScale: 1.03,
+    focusScale: FocusTheme.fullCardFocusScale,
     // the ring goes round the card, not the name under it
     focusInset: below == null ? EdgeInsets.zero : const EdgeInsets.only(bottom: CardName.height),
     builder: (context, hovered, pressed) {
@@ -459,7 +460,7 @@ class CardName extends StatelessWidget {
         children: [
           Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w600)),
           if (detail != null && detail!.isNotEmpty)
-            Text(detail!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, height: 1.2, color: VyseColors.textFaint)),
+            Text(detail!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.2, color: VyseColors.textFaint)),
         ],
       ),
     ),
@@ -623,7 +624,7 @@ class _LandscapeCardState extends State<LandscapeCard> {
                     const SizedBox(height: 2),
                     Text(
                       [m.year ?? '', m.kind, '★ ${m.rating.toStringAsFixed(1)}'].where((s) => s.isNotEmpty).join('  ·  '),
-                      style: TextStyle(fontSize: 10.5, color: VyseColors.textDim),
+                      style: TextStyle(fontSize: 12, color: VyseColors.textDim),
                     ),
                   ],
                 ),
@@ -706,7 +707,7 @@ class Top10Card extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: VyseDark.text),
                       ),
-                      Text(media.year ?? '', style: const TextStyle(fontSize: 10, color: VyseDark.textDim)),
+                      Text(media.year ?? '', style: const TextStyle(fontSize: 12, color: VyseDark.textDim)),
                     ],
                   ),
                 ),
@@ -1023,7 +1024,7 @@ class StudioTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
       ),
-      Text([studio.kind, ?studio.country].join(' · '), maxLines: 1, style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+      Text([studio.kind, ?studio.country].join(' · '), maxLines: 1, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
     ],
   );
 }

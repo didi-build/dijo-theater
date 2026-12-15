@@ -119,7 +119,7 @@ class _FileRow extends StatelessWidget {
                     Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.3)),
                     if (folder.isNotEmpty) ...[
                       const SizedBox(height: 2),
-                      Text(folder, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
+                      Text(folder, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
                     ],
                   ],
                 ),

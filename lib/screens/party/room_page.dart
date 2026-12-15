@@ -1265,7 +1265,7 @@ class _Tile extends StatelessWidget {
                     if (away && !phone)
                       Padding(
                         padding: EdgeInsets.only(top: 2),
-                        child: Text('connecting…', style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+                        child: Text('connecting…', style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
                       ),
                   ],
                 ),
@@ -1423,7 +1423,7 @@ class _WatchTile extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                     decoration: BoxDecoration(color: const Color(0xFFE5484D), borderRadius: BorderRadius.circular(5)),
-                    child: const Text('LIVE', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: .6)),
+                    child: const Text('LIVE', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .6)),
                   ),
                   const SizedBox(width: 9),
                   Expanded(

@@ -106,7 +106,7 @@ class MenuCaption extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
-    child: Text(text, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.3, color: MenuInk.faint)),
+    child: Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.3, color: MenuInk.faint)),
   );
 }
 
@@ -124,7 +124,7 @@ class MenuTag extends StatelessWidget {
     ),
     child: Text(
       text,
-      style: TextStyle(fontSize: 10.5, height: 1.35, fontWeight: FontWeight.w700, letterSpacing: .1, color: strong ? VyseColors.accent : MenuInk.dim),
+      style: TextStyle(fontSize: 12, height: 1.35, fontWeight: FontWeight.w700, letterSpacing: .1, color: strong ? VyseColors.accent : MenuInk.dim),
     ),
   );
 }
@@ -225,7 +225,7 @@ class MenuRow extends StatelessWidget {
                                 children: [
                                   TextSpan(
                                     text: '    $detail',
-                                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w400, letterSpacing: 0, color: selected ? MenuInk.body : MenuInk.dim),
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, letterSpacing: 0, color: selected ? MenuInk.body : MenuInk.dim),
                                   ),
                                 ],
                               ),

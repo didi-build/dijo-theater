@@ -84,7 +84,7 @@ class _Watching extends StatelessWidget {
               children: [
                 const Text(
                   'WATCHING',
-                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: .8, color: Color(0xFF3DDC97)),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .8, color: Color(0xFF3DDC97)),
                 ),
                 const SizedBox(height: 3),
                 Text(
@@ -329,7 +329,7 @@ class PartyProfileCard extends StatelessWidget {
                         else ...[
                           Text(
                             'ABOUT ME',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .8, color: VyseColors.textDim),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .8, color: VyseColors.textDim),
                           ),
                           const SizedBox(height: 6),
                           Text(
@@ -348,7 +348,7 @@ class PartyProfileCard extends StatelessWidget {
                           const SizedBox(height: 12),
                           Text(
                             'MEMBER SINCE',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .8, color: VyseColors.textDim),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .8, color: VyseColors.textDim),
                           ),
                           const SizedBox(height: 4),
                           Text('${_months[p.joined!.month - 1]} ${p.joined!.day}, ${p.joined!.year}', style: const TextStyle(fontSize: 13)),
@@ -383,7 +383,7 @@ class _Badge extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           label,
-          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: VyseColors.textDim),
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: VyseColors.textDim),
         ),
       ],
     ),
@@ -1074,7 +1074,7 @@ class PartyPersonRow extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text(
                           'you',
-                          style: TextStyle(fontSize: 11.5, color: VyseColors.accent, fontWeight: FontWeight.w800),
+                          style: TextStyle(fontSize: 12, color: VyseColors.accent, fontWeight: FontWeight.w800),
                         ),
                       ],
                       if (p.private) ...[const SizedBox(width: 6), Icon(Icons.lock_outline_rounded, size: 13, color: VyseColors.textFaint)],

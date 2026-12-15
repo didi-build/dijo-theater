@@ -163,7 +163,7 @@ class _MatchesViewState extends State<MatchesView> {
             Padding(
               padding: EdgeInsets.fromLTRB(inset, 4, right, 0),
               child: Text('Fixtures and US listings from ESPN. International channels added by VyseTV.',
-                  style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+                  style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
             ),
           ],
         ]);
@@ -295,7 +295,7 @@ class _MatchPageState extends State<MatchPage> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                                   decoration: BoxDecoration(color: Colors.black.withValues(alpha: .78), borderRadius: BorderRadius.circular(5)),
-                                  child: Text(l, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                                  child: Text(l, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white)),
                                 ),
                             ]),
                           ),

@@ -683,7 +683,7 @@ class _LiveBadge extends StatelessWidget {
         child: const Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.circle, size: 7, color: Colors.white),
           SizedBox(width: 5),
-          Text('LIVE', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: .6, color: Colors.white)),
+          Text('LIVE', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .6, color: Colors.white)),
         ]),
       );
 }
@@ -710,7 +710,7 @@ class _EpgStrip extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Text('NOW  ', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: VyseColors.accent, letterSpacing: .6)),
+                Text('NOW  ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: VyseColors.accent, letterSpacing: .6)),
                 Expanded(
                   child: Text(cur.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                 ),

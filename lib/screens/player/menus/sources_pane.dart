@@ -197,7 +197,7 @@ class _FilmSourcesPaneState extends State<FilmSourcesPane> {
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 2),
           child: Text(
             widget.hostOrder ? 'The host’s Settings → Sources sets this list' : 'Change the order in Settings → Sources',
-            style: const TextStyle(fontSize: 11.5, color: MenuInk.faint),
+            style: const TextStyle(fontSize: 12, color: MenuInk.faint),
           ),
         ),
       ],

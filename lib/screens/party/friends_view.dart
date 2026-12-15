@@ -170,7 +170,7 @@ class _TabPill extends StatelessWidget {
                 decoration: BoxDecoration(color: const Color(0xFFFF4D4F), borderRadius: BorderRadius.circular(10)),
                 child: Text(
                   '$badge',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white),
                 ),
               ),
             ] else if (count != null && count! > 0) ...[
@@ -267,7 +267,7 @@ class _Label extends StatelessWidget {
     padding: const EdgeInsets.only(left: 4, bottom: 8),
     child: Text(
       text.toUpperCase(),
-      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
     ),
   );
 }
@@ -588,7 +588,7 @@ class _ThreadRow extends StatelessWidget {
               children: [
                 Text(
                   when,
-                  style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 12, color: VyseColors.textFaint, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 5),
                 if (t.unread > 0)
@@ -597,11 +597,11 @@ class _ThreadRow extends StatelessWidget {
                     decoration: BoxDecoration(color: const Color(0xFFFF4D4F), borderRadius: BorderRadius.circular(10)),
                     child: Text(
                       '${t.unread}',
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white),
                     ),
                   )
                 else if (last != null && last.mine && last.readAt != null)
-                  Text('Seen', style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+                  Text('Seen', style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
               ],
             ),
           ],

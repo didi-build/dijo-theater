@@ -91,9 +91,14 @@ class VyseColors {
   /// Errors and warnings: a soft red, whatever the theme.
   static const alert = Color(0xFFFF6B5B);
 
-  /// Warnings and failures in words on the page: a soft red, or on the sunset a deep red (the
-  /// soft one all but vanished into the orange).
-  static Color get danger => sunset ? const Color(0xFF8A0A0A) : const Color(0xFFF26B6B);
+  /// Warnings and failures in words on the page: a soft red, or on the sunset the ink (no red
+  /// keeps its contrast from the gold end to the red one; the icon beside it says it is a
+  /// warning).
+  static Color get danger => sunset ? text : const Color(0xFFF26B6B);
+
+  /// A rating's number: the star's gold, or on the sunset the ink (gold vanished on its gold
+  /// end); the star icon beside it stays gold.
+  static Color get ratingText => sunset ? text : star;
 
   /// [c]'s deeper end: a touch further round the wheel and darker.
   static Color deeper(Color c) {
@@ -227,7 +232,7 @@ const sunsetScheme = ColorScheme(
   surface: Color(0xFFF47A22),
   onSurface: sunsetInk,
   // (a deep brown, not a lighter orange: secondary words have to read on the gold end too)
-  onSurfaceVariant: Color(0xFF461505),
+  onSurfaceVariant: Color(0xFF36100A),
   surfaceContainerLowest: Color(0x26FFFFFF),
   surfaceContainerLow: Color(0x3DFFFFFF),
   surfaceContainer: Color(0x59FFFFFF),

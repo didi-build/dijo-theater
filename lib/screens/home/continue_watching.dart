@@ -346,9 +346,9 @@ class _ResumeCardState extends State<_ResumeCard> {
                         sub,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11.5, height: 1.2, fontWeight: FontWeight.w600, color: Color(0xFFD5D7E2)),
+                        style: const TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: Color(0xFFD5D7E2)),
                       ),
-                    Text(left, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, height: 1.25, fontWeight: FontWeight.w700, color: VyseColors.accent)),
+                    Text(left, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.25, fontWeight: FontWeight.w700, color: VyseColors.accent)),
                   ]),
                 )
               else
@@ -387,7 +387,7 @@ class _ResumeCardState extends State<_ResumeCard> {
                         sub,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFFD5D7E2)),
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFFD5D7E2)),
                       ),
                     ),
                     Container(
@@ -396,7 +396,7 @@ class _ResumeCardState extends State<_ResumeCard> {
                       margin: const EdgeInsets.symmetric(horizontal: 7),
                       decoration: BoxDecoration(color: VyseColors.textFaint, shape: BoxShape.circle),
                     ),
-                    Text(left, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: VyseColors.accent)),
+                    Text(left, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: VyseColors.accent)),
                   ]),
                 ]),
               ),

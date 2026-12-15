@@ -275,12 +275,12 @@ class _AnimeDetailsPageState extends State<AnimeDetailsPage> {
             title: 'Seasons, films and side stories',
             load: () async => related,
             itemWidth: posterW,
-            itemHeight: posterW * 1.5 + 22,
+            itemHeight: posterW * 1.5 + 24,
             spacing: 14,
             itemBuilder: (_, r, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(width: posterW, height: posterW * 1.5, child: AnimeCard(anime: r.anime)),
               const SizedBox(height: 6),
-              Text(r.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+              Text(r.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
             ]),
           ),
         ),
@@ -564,7 +564,7 @@ class _AnimeMetaLine extends StatelessWidget {
           Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.star_rounded, color: VyseColors.star, size: 15),
             const SizedBox(width: 3),
-            Text((a.score! / 10).toStringAsFixed(1), style: const TextStyle(color: VyseColors.star, fontWeight: FontWeight.w700, fontSize: 13)),
+            Text((a.score! / 10).toStringAsFixed(1), style: TextStyle(color: VyseColors.ratingText, fontWeight: FontWeight.w700, fontSize: 13)),
             if (a.popularity > 0) ...[
               const SizedBox(width: 4),
               Text('(${fmtCompact(a.popularity)})', style: TextStyle(color: VyseColors.textFaint, fontSize: 12)),
@@ -577,7 +577,7 @@ class _AnimeMetaLine extends StatelessWidget {
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), border: Border.all(color: VyseColors.ink.withValues(alpha: .3))),
             child: Text(
               (animeStatuses[a.status] ?? a.status).toUpperCase(),
-              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: VyseColors.textSoft),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: VyseColors.textSoft),
             ),
           ),
       ],
@@ -597,7 +597,7 @@ class _AnimeGenreChip extends StatelessWidget {
       duration: const Duration(milliseconds: 150),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: VyseColors.ink.withValues(alpha: hovered ? .16 : .08)),
-      child: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim)),
+      child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim)),
     ),
   );
 }
@@ -777,14 +777,14 @@ class _CharacterTile extends StatelessWidget {
             c.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textSoft),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textSoft),
           ),
           const SizedBox(height: 2),
           Text(
             c.actor ?? c.roleLabel,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 10.5, color: VyseColors.textFaint),
+            style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
           ),
         ],
       ),

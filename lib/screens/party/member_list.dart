@@ -215,7 +215,7 @@ class _Header extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(8, 16, 8, 6),
     child: Text(
       text.toUpperCase(),
-      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
     ),
   );
 }
@@ -279,7 +279,7 @@ class _MemberRow extends StatelessWidget {
                               line,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 11.5, color: VyseColors.textDim),
+                              style: TextStyle(fontSize: 12, color: VyseColors.textDim),
                             ),
                           ),
                         ],
@@ -358,7 +358,7 @@ class _ActivityCard extends StatelessWidget {
                           ].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 11.5, color: VyseColors.textDim),
+                          style: TextStyle(fontSize: 12, color: VyseColors.textDim),
                         ),
                       ),
                     ],

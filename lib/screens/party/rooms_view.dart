@@ -72,7 +72,7 @@ class PartyRoomsPanel extends StatelessWidget {
             Expanded(
               child: Text(
                 'ROOMS — ${rooms.length}',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
               ),
             ),
             IconButton(
@@ -161,7 +161,7 @@ class _RoomRow extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       '${r.size}/${r.limit}',
-                      style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint, fontWeight: FontWeight.w700),
+                      style: TextStyle(fontSize: 12, color: VyseColors.textFaint, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -307,7 +307,7 @@ class _CreateRoomState extends State<_CreateRoom> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-                            Text(body, style: TextStyle(fontSize: 11.5, color: VyseColors.textDim)),
+                            Text(body, style: TextStyle(fontSize: 12, color: VyseColors.textDim)),
                           ],
                         ),
                       ),

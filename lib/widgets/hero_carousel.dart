@@ -705,7 +705,7 @@ class _Meta extends StatelessWidget {
         child: Text(
           media.kind,
           style: TextStyle(
-            fontSize: 10.5,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             color: VyseColors.textDim,
           ),
@@ -952,7 +952,7 @@ class _KeyHints extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-      fontSize: 11,
+      fontSize: 12,
       color: VyseColors.textFaint,
       fontWeight: FontWeight.w500,
     );
@@ -987,7 +987,7 @@ class _Key extends StatelessWidget {
     child: Text(
       glyph,
       style: TextStyle(
-        fontSize: 9.5,
+        fontSize: 12,
         color: VyseColors.textDim,
         height: 1,
       ),

@@ -714,7 +714,7 @@ class _MetaLine extends StatelessWidget {
             const SizedBox(width: 3),
             Text(
               media.rating.toStringAsFixed(1),
-              style: const TextStyle(color: VyseColors.star, fontWeight: FontWeight.w700, fontSize: 13),
+              style: TextStyle(color: VyseColors.ratingText, fontWeight: FontWeight.w700, fontSize: 13),
             ),
             if (d != null && d.voteCount > 0) ...[
               const SizedBox(width: 4),
@@ -731,7 +731,7 @@ class _MetaLine extends StatelessWidget {
             ),
             child: Text(
               d!.certification!,
-              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: VyseColors.textDim),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: VyseColors.textDim),
             ),
           ),
       ],
@@ -780,7 +780,7 @@ class _GenreChip extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: VyseColors.ink.withValues(alpha: .16))),
-          child: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
+          child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
         );
       }
       final genre = r.catalog.genres.firstWhere((g) => g.toLowerCase() == label.toLowerCase());
@@ -797,7 +797,7 @@ class _GenreChip extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: VyseColors.ink.withValues(alpha: .08)),
-        child: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
+        child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
       );
       if (r == null) return chip;
       final genre = r.catalog.genres.firstWhere((g) => g.toLowerCase() == label.toLowerCase());
@@ -807,7 +807,7 @@ class _GenreChip extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: VyseColors.ink.withValues(alpha: hovered ? .16 : .08)),
-          child: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim)),
+          child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim)),
         ),
       );
     }
@@ -825,7 +825,7 @@ class _GenreChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim),
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim),
       ),
     ),
   );
@@ -1359,7 +1359,7 @@ class _FranchiseCard extends StatelessWidget {
           ? Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(color: Colors.black.withValues(alpha: .72), borderRadius: BorderRadius.circular(4)),
-              child: const Text('Viewing', style: TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w800, color: Colors.white)),
+              child: const Text('Viewing', style: TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w800, color: Colors.white)),
             )
           : ValueListenableBuilder<List<WatchEntry>>(
               valueListenable: WatchProgress.entries,
@@ -1447,7 +1447,7 @@ class _CastTile extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.left,
-          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textSoft),
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textSoft),
         ),
         const SizedBox(height: 2),
         Text(
@@ -1455,7 +1455,7 @@ class _CastTile extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.left,
-          style: TextStyle(fontSize: 10.5, color: VyseColors.textFaint),
+          style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
         ),
       ],
     ),
@@ -1548,7 +1548,7 @@ class _VideoCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
                   ),
-                  Text(video.type, style: TextStyle(fontSize: 10.5, color: VyseColors.textDim)),
+                  Text(video.type, style: TextStyle(fontSize: 12, color: VyseColors.textDim)),
                 ],
               ),
             ),

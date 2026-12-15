@@ -107,7 +107,7 @@ class _ChannelDetailsState extends State<_ChannelDetails> {
         if (e.start.isAfter(t)) e,
     ].take(6).toList();
     if (now == null && later.isEmpty) return Text('No guide for this channel', style: quiet);
-    final label = TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1, color: VyseColors.textFaint);
+    final label = TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1, color: VyseColors.textFaint);
     final time = TextStyle(fontSize: 12.5, color: VyseColors.textDim, fontFeatures: [FontFeature.tabularFigures()]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,7 +198,7 @@ class _NowNextStripState extends State<_NowNextStrip> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Row(children: [
-                  Text('NOW  ', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: accentOf(context), letterSpacing: .6)),
+                  Text('NOW  ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: accentOf(context), letterSpacing: .6)),
                   Expanded(
                     child: Text(now.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                   ),

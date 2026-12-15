@@ -618,7 +618,7 @@ class _LiveBadge extends StatelessWidget {
         child: const Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.circle, size: 7, color: Colors.white),
           SizedBox(width: 5),
-          Text('LIVE', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: .6, color: Colors.white)),
+          Text('LIVE', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .6, color: Colors.white)),
         ]),
       );
 }

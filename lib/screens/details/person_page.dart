@@ -382,7 +382,7 @@ class _Stat extends StatelessWidget {
             child: Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
           ),
         ]),
       );
@@ -957,7 +957,7 @@ class _CreditRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: VyseColors.ink.withValues(alpha: .18)),
                 ),
-                child: Text(m.kind, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
+                child: Text(m.kind, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
               ),
             ],
             const SizedBox(width: 12),

@@ -611,7 +611,7 @@ class _Footer extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           'This product uses the TMDB API but is not endorsed or certified by TMDB.',
-          style: TextStyle(fontSize: 11, color: VyseColors.textFaint),
+          style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
         ),
       ],
     ),
@@ -758,7 +758,7 @@ class _MenuLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-    child: Text(text, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseColors.textFaint)),
+    child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseColors.textFaint)),
   );
 }
 
@@ -807,7 +807,7 @@ class _SeedItem extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               [media.kind, media.year ?? ''].where((s) => s.isNotEmpty).join('  ·  '),
-              style: TextStyle(fontSize: 11, color: VyseColors.textFaint),
+              style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
             ),
           ]),
         ),

@@ -241,7 +241,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage> {
         GlassIconButton(icon: Icons.keyboard_arrow_down_rounded, label: 'Close (Esc)', size: 40, onTap: _close),
         const Spacer(),
         Column(children: [
-          const Text('NOW PLAYING', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseDark.textDim)),
+          const Text('NOW PLAYING', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseDark.textDim)),
           const SizedBox(height: 2),
           Text(t.album, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
         ]),
@@ -390,7 +390,7 @@ class _ScreenOff extends StatelessWidget {
                           ),
                         ],
                         const SizedBox(height: 10),
-                        Text('Press any key', style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: .14))),
+                        Text('Press any key', style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: .14))),
                       ]);
                     },
                   ),
@@ -542,7 +542,7 @@ class _SeekState extends State<_Seek> {
           builder: (context, pos, _) {
             final max = total.inMilliseconds.toDouble().clamp(1.0, double.infinity);
             final value = (_drag ?? sentTo?.inMilliseconds.toDouble() ?? pos.inMilliseconds.toDouble()).clamp(0.0, max);
-            const style = TextStyle(fontSize: 11.5, color: VyseDark.textDim, fontFeatures: [FontFeature.tabularFigures()]);
+            const style = TextStyle(fontSize: 12, color: VyseDark.textDim, fontFeatures: [FontFeature.tabularFigures()]);
             return Column(children: [
               SliderTheme(
                 data: SliderThemeData(
@@ -809,7 +809,7 @@ class _QueueView extends StatelessWidget {
                   Expanded(
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                      Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: VyseDark.textDim)),
+                      Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: VyseDark.textDim)),
                     ]),
                   ),
                   // came on its own (autoplay or radio), not added by you
@@ -818,7 +818,7 @@ class _QueueView extends StatelessWidget {
                       margin: const EdgeInsets.only(left: 6),
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(borderRadius: BorderRadius.circular(5), color: Colors.white.withValues(alpha: .08)),
-                      child: const Text('Autoplay', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: VyseDark.textFaint)),
+                      child: const Text('Autoplay', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: VyseDark.textFaint)),
                     ),
                   IconButton(
                     tooltip: 'Remove',

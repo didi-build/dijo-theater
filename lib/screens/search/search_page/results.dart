@@ -242,7 +242,7 @@ class _TopResult extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                       decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(4)),
                       child: Text('TOP RESULT',
-                          style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: VyseColors.onAccent, letterSpacing: .4)),
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: VyseColors.onAccent, letterSpacing: .4)),
                     ),
                     const SizedBox(height: 10),
                     PageTitle(media.title,
@@ -254,7 +254,7 @@ class _TopResult extends StatelessWidget {
                       const Icon(Icons.star_rounded, size: 15, color: VyseColors.star),
                       const SizedBox(width: 3),
                       Text(media.rating.toStringAsFixed(1),
-                          style: const TextStyle(color: VyseColors.star, fontWeight: FontWeight.w700, fontSize: 13)),
+                          style: TextStyle(color: VyseColors.ratingText, fontWeight: FontWeight.w700, fontSize: 13)),
                       const SizedBox(width: 10),
                       Text([media.year ?? '', media.kind].where((s) => s.isNotEmpty).join('  ·  '),
                           style: TextStyle(color: VyseColors.textDim, fontSize: 13)),
@@ -374,12 +374,12 @@ class _TitledPoster extends StatelessWidget {
             maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
         const SizedBox(height: 1),
         Row(children: [
-          Text(media.year ?? '—', style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+          Text(media.year ?? '—', style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
           const Spacer(),
           if (media.rating > 0) ...[
             const Icon(Icons.star_rounded, size: 11, color: VyseColors.star),
             const SizedBox(width: 2),
-            Text(media.rating.toStringAsFixed(1), style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+            Text(media.rating.toStringAsFixed(1), style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
           ],
         ]),
       ]);
@@ -460,7 +460,7 @@ class _PersonTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 10.5, color: VyseColors.textFaint),
+            style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
           ),
         ]),
       );
@@ -508,7 +508,7 @@ class _PersonTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 10.5, color: VyseColors.textFaint),
+            style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
           ),
         ]),
       );

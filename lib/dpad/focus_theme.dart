@@ -11,14 +11,16 @@ import '../core/platform/tizen_tv.dart' show LinuxTv; // VyseTV
 class FocusTheme {
   FocusTheme._();
 
-  static const double focusScale = 1.02;
-  static const double fullCardFocusScale = 1.03;
+  // Dijo Theater: 1.05 and 1.06 (VyseTV: 1.02, 1.03), so what has focus is plain from the sofa
+  static const double focusScale = 1.05;
+  static const double fullCardFocusScale = 1.06;
 
   /// Round 40px player controls: the card scale is imperceptible on a
   /// control that small, so the focused disc grows enough to be seen move.
   static const double playerControlFocusScale = 1.12;
   // VyseTV: 2 px (upstream: 2.5) and a tighter glow, to sit with VyseTV's thin outlines.
-  static const double focusBorderWidth = 2;
+  // Dijo Theater: 3 (a 2 point ink ring was hard to follow on the sunset)
+  static const double focusBorderWidth = 3;
 
   /// VyseTV: how many times thicker the ring is drawn on an LG or a Samsung TV. An Android TV
   /// lays the app out at 960 by 540 on a 1080p screen, so 2 points of ring are 4 pixels; an LG

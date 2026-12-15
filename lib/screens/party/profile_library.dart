@@ -64,7 +64,7 @@ class _ProfileLibraryPageState extends State<ProfileLibraryPage> {
                   const SizedBox(width: 18),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(p.isMe ? 'YOUR LIBRARY' : 'LIBRARY', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: accentOf(context))),
+                      Text(p.isMe ? 'YOUR LIBRARY' : 'LIBRARY', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: accentOf(context))),
                       const SizedBox(height: 6),
                       Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: Layout.isPhone(context) ? 26 : 36, fontWeight: FontWeight.w800, letterSpacing: -1)),
                       const SizedBox(height: 4),
@@ -253,7 +253,7 @@ class _Poster extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: Colors.black.withValues(alpha: .65)),
-                child: Text(m.anime ? 'Anime' : (m.isTv ? 'Show' : 'Movie'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
+                child: Text(m.anime ? 'Anime' : (m.isTv ? 'Show' : 'Movie'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
               ),
             ),
           ]),
@@ -261,7 +261,7 @@ class _Poster extends StatelessWidget {
       ),
       const SizedBox(height: 7),
       Text(m.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-      Text(m.date.length >= 4 ? m.date.substring(0, 4) : '', style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+      Text(m.date.length >= 4 ? m.date.substring(0, 4) : '', style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
     ]);
   }
 }

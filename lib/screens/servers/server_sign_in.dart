@@ -700,7 +700,7 @@ class _Nearby extends StatelessWidget {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-                        Text(s.address, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
+                        Text(s.address, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
                       ]),
                     ),
                     Text('Connect', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: hovered ? VyseColors.accent : VyseColors.textDim)),
@@ -776,7 +776,7 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Icon(icon, size: 14, color: VyseColors.textFaint),
     const SizedBox(width: 7),
-    Expanded(child: Text(text, style: TextStyle(fontSize: 11.5, height: 1.4, color: VyseColors.textFaint))),
+    Expanded(child: Text(text, style: TextStyle(fontSize: 12, height: 1.4, color: VyseColors.textFaint))),
   ]);
 }
 

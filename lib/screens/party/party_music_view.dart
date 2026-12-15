@@ -792,7 +792,7 @@ class _SeekState extends State<_Seek> {
           builder: (context, _) {
             final total = widget.duration.value;
             final now = _drag != null ? total * _drag! : widget.position.value;
-            const style = TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0x99FFFFFF), fontFeatures: [FontFeature.tabularFigures()]);
+            const style = TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0x99FFFFFF), fontFeatures: [FontFeature.tabularFigures()]);
             return Row(
               children: [
                 Text(_clock(now), style: style),

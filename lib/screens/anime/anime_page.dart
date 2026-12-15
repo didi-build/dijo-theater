@@ -616,7 +616,7 @@ class AnimeCard extends StatelessWidget {
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(a.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.2)),
+                Text(a.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.2, color: VyseDark.text)),
                 const SizedBox(height: 3),
                 Row(children: [
                   Expanded(
@@ -624,13 +624,13 @@ class AnimeCard extends StatelessWidget {
                       [a.formatLabel, if (a.year != null) '${a.year}', if (a.episodes != null && !a.isMovie) '${a.episodes} ep'].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 10.5, color: VyseColors.textDim),
+                      style: const TextStyle(fontSize: 12, color: VyseDark.textDim),
                     ),
                   ),
                   if (a.score != null) ...[
                     const Icon(Icons.star_rounded, size: 12, color: VyseColors.star),
                     const SizedBox(width: 2),
-                    Text('${a.score}%', style: const TextStyle(fontSize: 10.5, color: VyseColors.star)),
+                    Text('${a.score}%', style: const TextStyle(fontSize: 12, color: VyseColors.star)),
                   ],
                 ]),
               ]),
@@ -804,7 +804,7 @@ class _FiltersButton extends StatelessWidget {
                   margin: const EdgeInsets.only(left: 6),
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                   decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(10)),
-                  child: Text('$count', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: VyseColors.onAccent)),
+                  child: Text('$count', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: VyseColors.onAccent)),
                 ),
             ]),
           ),
@@ -1112,7 +1112,7 @@ class _AnimeFiltersState extends State<_AnimeFilters> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Doujin only', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             SizedBox(height: 2),
-            Text('Self-published, unlicensed works', style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
+            Text('Self-published, unlicensed works', style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
           ]),
         ),
         Switch(value: q.doujin, activeThumbColor: VyseColors.accent, onChanged: (v) => _set(q.copyWith(doujin: v))),
@@ -1124,7 +1124,7 @@ class _AnimeFiltersState extends State<_AnimeFilters> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Show adult anime', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               SizedBox(height: 2),
-              Text('Hentai and other titles AniList marks 18+', style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
+              Text('Hentai and other titles AniList marks 18+', style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
             ]),
           ),
           Switch(value: false, activeThumbColor: VyseColors.accent, onChanged: (_) => _allowAdult()),
@@ -1176,7 +1176,7 @@ class _Label extends StatelessWidget {
           Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
           if (hint != null) ...[
             const SizedBox(width: 8),
-            Flexible(child: Text(hint!, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: VyseColors.textFaint))),
+            Flexible(child: Text(hint!, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: VyseColors.textFaint))),
           ],
         ]),
       );
