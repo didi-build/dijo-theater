@@ -9,8 +9,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../data/app_settings.dart';
 import 'platform/platform_detector.dart' show PlatformDetector;
-import 'baked_gradient.dart';
 import 'tv_theme.dart';
+import 'sunset_ground.dart';
 
 /// The app's own colours, for the widgets that draw themselves (most of the app predates
 /// Material 3). They are a view of the [ColorScheme] in use ([use]): the theme picked in Settings >
@@ -522,7 +522,8 @@ class StageTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = Theme.of(context);
-    final s = glowScheme(base.colorScheme.primary, Brightness.dark);
+    // (Sunset glass's ink is its main colour, and ink on the dark is lost: the sunset's orange there)
+    final s = glowScheme(VyseColors.sunset ? sunsetOrange : base.colorScheme.primary, Brightness.dark);
     return Theme(
       data: base.copyWith(
         colorScheme: s,
@@ -536,8 +537,8 @@ class StageTheme extends StatelessWidget {
   }
 }
 
-/// A page's root on the page's ground: the sunset in Sunset glass (on a TV from a picture of
-/// itself, [GradientBox]), [VyseColors.bg] otherwise. Painted once: a page inside another page's
+/// A page's root on the page's ground: the sunset with its lava lamp in Sunset glass
+/// ([SunsetGround]; still on a TV, and painted from a picture of itself), [VyseColors.bg] otherwise. Painted once: a page inside another page's
 /// ground (a section in the shell, a page opened beside the rail) lets that one show through, as
 /// a second screen of pixels under every page is what a TV can least afford (and the shell's
 /// pages crossfade, so nothing of the page under it shows once it is open). [material]: in a
@@ -552,7 +553,7 @@ class PageGround extends StatelessWidget {
   Widget build(BuildContext context) {
     final inner = material ? Material(type: MaterialType.transparency, child: child) : child;
     if (context.dependOnInheritedWidgetOfExactType<_OnGround>() != null) return inner;
-    final ground = VyseColors.sunset ? GradientBox(gradient: sunsetGradient, child: inner) : ColoredBox(color: VyseColors.bg, child: inner);
+    final ground = VyseColors.sunset ? SunsetGround(gradient: sunsetGradient, child: inner) : ColoredBox(color: VyseColors.bg, child: inner);
     return _OnGround(child: ground);
   }
 }

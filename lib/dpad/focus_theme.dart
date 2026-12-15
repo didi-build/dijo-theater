@@ -2,6 +2,7 @@
 // compared; anything changed for VyseTV is marked "VyseTV".
 import 'package:flutter/material.dart';
 import '../core/accent.dart'; // VyseTV
+import '../core/theme.dart' show VyseColors; // Dijo Theater
 import '../core/tv_theme.dart'; // VyseTV
 import '../core/platform/device_performance.dart';
 // VyseTV: upstream's theme tokens (theme/mono_tokens.dart) are not here; durations are fixed.
@@ -47,6 +48,8 @@ class FocusTheme {
   /// (upstream: the Material theme's primary colour).
   /// VyseTV: on a TV, TV Material 3's focus border (the theme's `border`).
   static Color getFocusBorderColor(BuildContext context) {
+    // Dijo Theater: in Sunset glass the ring is white, as the glass's own edge is
+    if (VyseColors.sunset) return const Color(0xFFFFFFFF);
     return TvTheme.maybeOf(context)?.border ?? accentOf(context);
   }
 

@@ -44,8 +44,8 @@ Sunset glass, the app's colours (`sunsetScheme` and `sunsetGradient` in `lib/cor
 | Glass raised / highest | white at 50% / 65% | Hover, chips, inputs |
 | Panel (`VyseColors.panel`) | white at 62% over `#F47A22`, solid | Dialogs, sheets, menus: what must hide the page under it |
 | Ink (`onSurface`, `primary`) | `#2A0A02` | Titles, body, icons, the main button's fill, the focus ring |
-| Ink dim (`onSurfaceVariant`) | `#461505` | Meta lines, descriptions (a deep brown, so they read on the gold end too) |
-| Danger (`VyseColors.danger`) | `#8A0A0A` | Warnings and failures in words |
+| Ink dim (`onSurfaceVariant`) | `#36100A` | Meta lines, descriptions (a deep brown, so they read on the gold end too) |
+| Danger (`VyseColors.danger`) | ink | Warnings and failures in words (red and gold fail on the sunset; ratings are ink too, `VyseColors.ratingText`) |
 | On ink (`onPrimary`) | `#FFFFFF` | Words on the main button |
 
 Contrast: ink is 4.8:1 on the deepest red and about 10:1 on the orange. White text on the
@@ -70,6 +70,20 @@ work). Picking another theme swaps the accents and keeps the sunset. There is no
 Rules: the sunset is the only gradient on a page; everything on it is glass or ink. One ink
 button per screen; everything else is glass. Text over artwork is always light, on a dark
 shade.
+
+### Lava lamp
+
+The sunset moves, a little (`SunsetGround` in `lib/core/sunset_ground.dart`, from the canvas's
+"Living texture", choice B). Over the unchanged gradient, five soft glows drift on loops of 17
+to 25 seconds, so they never line up: deep red `rgb(176,14,24)` at 75% low left, pale gold
+`rgb(255,232,120)` at 90% top right, hot pink `rgb(240,69,122)` at 55% low in the middle,
+red-orange `rgb(227,48,26)` at 60% low right, gold `rgb(255,196,70)` at 70% top left. Each moves
+only by moving, turning and stretching (0.8 to 1.35); nothing changes shape and nothing is
+blurred live. A gold veil, `rgba(255,214,130,.35)`, sits still behind the left text column.
+
+On a TV (and wherever the interface is lean, or the system asks for less motion) the glows
+hold still, and on a TV the whole ground is painted from one picture of itself: a page at rest
+draws nothing, as `test/dpad/tv_cost_test.dart` checks. Film grain over it may come later.
 
 ## Type
 

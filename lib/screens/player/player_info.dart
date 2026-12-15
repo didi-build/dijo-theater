@@ -251,48 +251,50 @@ Future<void> showReportCard(BuildContext context, PlaybackReport report) => show
   context: context,
   useRootNavigator: true,
   barrierColor: Colors.black.withValues(alpha: .6),
-  builder: (context) => Dialog(
-    backgroundColor: VyseDark.surface,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-    insetPadding: const EdgeInsets.all(20),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 860),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(13, 20, 14, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 13),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(report.title.isEmpty ? 'Last playback' : report.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -.4)),
-                  const SizedBox(height: 4),
-                  const Text('Take a photo of this card when you report a problem.', style: TextStyle(fontSize: 13, color: VyseDark.textDim)),
-                ],
+  builder: (context) => StageTheme(
+    child: Dialog(
+      backgroundColor: VyseDark.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      insetPadding: const EdgeInsets.all(20),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 860),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(13, 20, 14, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 13),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(report.title.isEmpty ? 'Last playback' : report.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -.4)),
+                    const SizedBox(height: 4),
+                    const Text('Take a photo of this card when you report a problem.', style: TextStyle(fontSize: 13, color: VyseDark.textDim)),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
-            Flexible(
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final card = report.card;
-                  // side by side where there is room for three columns; one under another on a phone
-                  if (box.maxWidth < 560) {
-                    return SingleChildScrollView(child: FactColumn(sections: card, width: box.maxWidth));
-                  }
-                  final each = (box.maxWidth - 2 * TvRails.gap) / 3;
-                  return TvRails([for (final section in card) FactColumn(sections: [section], width: each)]);
-                },
+              const SizedBox(height: 14),
+              Flexible(
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final card = report.card;
+                    // side by side where there is room for three columns; one under another on a phone
+                    if (box.maxWidth < 560) {
+                      return SingleChildScrollView(child: FactColumn(sections: card, width: box.maxWidth));
+                    }
+                    final each = (box.maxWidth - 2 * TvRails.gap) / 3;
+                    return TvRails([for (final section in card) FactColumn(sections: [section], width: each)]);
+                  },
+                ),
               ),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: DpadStart(child: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close'))),
-            ),
-          ],
+              Align(
+                alignment: Alignment.centerRight,
+                child: DpadStart(child: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close'))),
+              ),
+            ],
+          ),
         ),
       ),
     ),

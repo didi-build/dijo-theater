@@ -165,15 +165,14 @@ class TvButton extends StatelessWidget {
       height: h,
       scale: TvTheme.maybeOf(context)?.buttonScale,
       padding: EdgeInsets.symmetric(horizontal: wide ? 16 : (icon == null ? 20 : 16)),
-      // Sunset glass: the main button is solid ink with white words and turns white under focus;
-      // the others are glass with ink words and turn ink under focus (a tinted ink read as a
-      // brown pill with orange words, 2026-12-15)
+      // Sunset glass: the main button is solid ink with white words; the others are glass with ink
+      // words; under focus every one turns white with ink words, as the focus ring is white
       container: VyseColors.sunset
           ? (outlined || wide ? Colors.white.withValues(alpha: .35) : scheme.onSurface)
           : (outlined ? _clear : scheme.onSurface.withValues(alpha: wide ? .1 : .8)),
       content: outlined || wide ? scheme.onSurface : (VyseColors.sunset ? Colors.white : scheme.surface),
-      focusedContainer: VyseColors.sunset && !outlined && !wide ? Colors.white : scheme.onSurface,
-      focusedContent: VyseColors.sunset && !outlined && !wide ? scheme.onSurface : scheme.onInverseSurface,
+      focusedContainer: VyseColors.sunset ? Colors.white : scheme.onSurface,
+      focusedContent: VyseColors.sunset ? scheme.onSurface : scheme.onInverseSurface,
       restingBorder: outlined || (VyseColors.sunset && wide)
           ? BorderSide(color: VyseColors.sunset ? Colors.white.withValues(alpha: .7) : scheme.outline.withValues(alpha: .6))
           : null,
