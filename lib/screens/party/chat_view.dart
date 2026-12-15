@@ -203,13 +203,13 @@ class PartyChatList extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(chatClock(line.created), style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+                        Text(chatClock(line.created), style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
                       ],
                     ),
                   if (line.hidden)
                     const Padding(
                       padding: EdgeInsets.only(bottom: 2),
-                      child: Text('Hidden after reports. Only moderators see it.', style: TextStyle(fontSize: 11.5, color: _red, fontWeight: FontWeight.w700)),
+                      child: Text('Hidden after reports. Only moderators see it.', style: TextStyle(fontSize: 12, color: _red, fontWeight: FontWeight.w700)),
                     ),
                   Text(
                     line.body,

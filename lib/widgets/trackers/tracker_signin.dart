@@ -121,7 +121,7 @@ class _SignInState extends State<_SignIn> {
   Widget build(BuildContext context) {
     final dim = TextStyle(color: VyseColors.textDim, height: 1.5);
     return AlertDialog(
-      backgroundColor: VyseColors.surface,
+      backgroundColor: VyseColors.panel,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: _title(widget.id),
       content: SizedBox(
@@ -244,7 +244,7 @@ class _DeviceCodeDialogState extends State<_DeviceCodeDialog> {
     final left = c == null ? Duration.zero : c.expiresAt.difference(DateTime.now());
     final mins = left.inMinutes, secs = left.inSeconds % 60;
     return AlertDialog(
-      backgroundColor: VyseColors.surface,
+      backgroundColor: VyseColors.panel,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: _title(widget.id),
       content: SizedBox(

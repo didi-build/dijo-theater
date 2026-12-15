@@ -247,7 +247,7 @@ void main() {
         SizedBox(width: 150, height: 225, child: OutlineCard(label: 'A card', onTap: () => n++, builder: (_) => const ColoredBox(color: Colors.teal))),
         presses: () => n,
         shape: _r(7),
-        scale: 1.03,
+        scale: 1.06,
       );
     }, variant: screen);
 
@@ -267,18 +267,18 @@ void main() {
         (Top10Card(media: film, rank: 3), const Size(240, 135)),
       ]) {
         await _show(t, SizedBox.fromSize(size: size, child: card));
-        await _checkLook(t, find.byType(FocusableWrapper).first, shape: _r(7), scale: 1.03);
+        await _checkLook(t, find.byType(FocusableWrapper).first, shape: _r(7), scale: 1.06);
       }
     }, variant: screen);
 
     testWidgets('PlatformTile, StudioTile and the genre tiles', (t) async {
       await _show(t, const SizedBox(width: 172, height: 118, child: PlatformTile(provider: WatchProvider(8, 'Netflix', '/l8.jpg'))));
-      await _checkLook(t, find.byType(FocusableWrapper).first, shape: _r(10), scale: 1.03);
+      await _checkLook(t, find.byType(FocusableWrapper).first, shape: _r(10), scale: 1.06);
       await _show(t, const SizedBox(width: 200, height: 160, child: StudioTile(studio: Studio(70, 'Northlight Pictures', '/c70.png', isNetwork: false))));
-      await _checkLook(t, find.byType(FocusableWrapper).first, shape: _r(12), scale: 1.03);
+      await _checkLook(t, find.byType(FocusableWrapper).first, shape: _r(12), scale: 1.06);
       await _show(t, const SizedBox(width: 1000, child: GenreGrid()));
       expect(find.byType(FocusableWrapper), findsNWidgets(8));
-      await _checkLook(t, find.byType(FocusableWrapper).at(2), shape: _r(10), scale: 1.03);
+      await _checkLook(t, find.byType(FocusableWrapper).at(2), shape: _r(10), scale: 1.06);
     }, variant: screen);
 
     testWidgets('a row\'s paging arrows are passed over; its cards are stops', (t) async {

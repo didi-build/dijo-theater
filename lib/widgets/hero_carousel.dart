@@ -135,7 +135,8 @@ class HeroCarouselState extends State<HeroCarousel> {
     final size = MediaQuery.sizeOf(context);
     final ff = Layout.of(context);
     final phone = ff == FormFactor.phone;
-    final centered = phone || widget.immersive;
+    // (Sunset glass: the words stay on the left beside the framed picture, full screen too)
+    final centered = phone || (widget.immersive && !VyseColors.sunset);
     final m = widget.items[_index];
 
     final inset = Layout.inset(context);
@@ -148,10 +149,17 @@ class HeroCarouselState extends State<HeroCarousel> {
             FormFactor.desktop => (size.width * .148).clamp(170.0, 250.0),
           };
     const posterGap = 32.0;
-    final showPoster = !centered && posterW > 0;
+    // (Sunset glass: the framed picture stands in for the poster)
+    final showPoster = !centered && posterW > 0 && !VyseColors.sunset;
     final available = size.width - (phone ? 32 : inset + 48);
+    // Sunset glass: the picture in a glass frame on the right, the words on the sunset beside
+    // it (branding/README.md), in place of a picture under the whole hero
+    // (the words keep at least 380 wide: the frame gives way, and below 220 is left out)
+    final room = available - (showPoster ? posterW + posterGap : 0) - 380 - 48;
+    final frameW = math.min(math.min(size.width * .44, (widget.height * .72) * 16 / 9), room);
+    final framed = VyseColors.sunset && !centered && frameW >= 220;
     final blockW = math.min(
-      available - (showPoster ? posterW + posterGap : 0),
+      available - (showPoster ? posterW + posterGap : 0) - (framed ? frameW + 48 : 0),
       centered ? 660.0 : 560.0,
     );
 
@@ -175,6 +183,15 @@ class HeroCarouselState extends State<HeroCarousel> {
             // Parallax: the backdrop layer only moves; the fade-out is a dark overlay painted on
             // top. (Opacity on a full-screen image forces an off-screen copy every frame, which
             // measured at 20-80 ms per frame on a 1440p / 179 Hz display.)
+            if (framed)
+              Positioned(
+                right: 48,
+                top: math.max(Layout.topChrome(context) + 16, widget.height * .1),
+                width: frameW,
+                height: frameW * 9 / 16,
+                child: GlassFrame(child: RepaintBoundary(child: _Backdrop(media: m, phone: false))),
+              )
+            else ...[
             ClipRect(
               child: ListenableBuilder(
                 listenable: widget.scroll,
@@ -210,6 +227,7 @@ class HeroCarouselState extends State<HeroCarousel> {
               ),
             ),
             RepaintBoundary(child: _Scrims(centered: centered)),
+            ],
             Positioned(
               left: phone ? 16 : inset,
               right: phone ? 16 : 48,
@@ -274,6 +292,8 @@ class HeroCarouselState extends State<HeroCarousel> {
 }
 
 // ───────────────────────── Backdrop + scrims ─────────────────────────
+
+
 
 class _Backdrop extends StatelessWidget {
   const _Backdrop({required this.media, required this.phone});
@@ -610,13 +630,16 @@ class _Title extends StatelessWidget {
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       textAlign: centered ? TextAlign.center : TextAlign.start,
-      style: TextStyle(
-        fontSize: compact ? 32 : (tvLook ? 36 : (centered ? 46 : 48)),
-        height: tvLook ? 1.12 : 1.04,
-        fontWeight: tvLook ? FontWeight.w700 : FontWeight.w800,
-        letterSpacing: compact ? -.9 : (tvLook ? -.5 : -1.4),
-        shadows: const [Shadow(color: Colors.black45, blurRadius: 24)],
-      ),
+      style: VyseColors.sunset
+          // Sunset glass: Anton, in ink, no shadow (it muddied the ink)
+          ? TextStyle(fontFamily: brandDisplayFont, fontSize: compact ? 40 : (tvLook ? 52 : 64), height: .95, color: VyseColors.text)
+          : TextStyle(
+              fontSize: compact ? 32 : (tvLook ? 36 : (centered ? 46 : 48)),
+              height: tvLook ? 1.12 : 1.04,
+              fontWeight: tvLook ? FontWeight.w700 : FontWeight.w800,
+              letterSpacing: compact ? -.9 : (tvLook ? -.5 : -1.4),
+              shadows: const [Shadow(color: Colors.black45, blurRadius: 24)],
+            ),
     );
     if (!centered) return text;
 
@@ -659,8 +682,8 @@ class _Meta extends StatelessWidget {
       const SizedBox(width: 3),
       Text(
         media.rating.toStringAsFixed(1),
-        style: const TextStyle(
-          color: VyseColors.star,
+        style: TextStyle(
+          color: VyseColors.ratingText,
           fontWeight: FontWeight.w600,
           fontSize: 13,
         ),
@@ -682,7 +705,7 @@ class _Meta extends StatelessWidget {
         child: Text(
           media.kind,
           style: TextStyle(
-            fontSize: 10.5,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             color: VyseColors.textDim,
           ),
@@ -777,6 +800,10 @@ extension on _Actions {
           valueListenable: MyList.saved,
           builder: (context, saved, _) {
             final on = saved.contains(media.key);
+            // (Sunset glass: named, not bare icons, 2026-12-15)
+            if (VyseColors.sunset) {
+              return TvButton.outlined(label: 'My List', icon: on ? Icons.check_rounded : Icons.add_rounded, onTap: () => TrackerHub.myListToggle(media));
+            }
             return TvIconButton(
               icon: on ? Icons.check_rounded : Icons.add_rounded,
               label: on ? 'Remove from My List' : 'Add to My List',
@@ -785,7 +812,10 @@ extension on _Actions {
           },
         ),
         const SizedBox(width: 12),
-        TvIconButton(icon: Icons.info_outline_rounded, label: 'Details', onTap: () => openDetails(context, media)),
+        if (VyseColors.sunset)
+          TvButton.outlined(label: 'Info', icon: Icons.info_outline_rounded, onTap: () => openDetails(context, media))
+        else
+          TvIconButton(icon: Icons.info_outline_rounded, label: 'Details', onTap: () => openDetails(context, media)),
       ]);
 }
 
@@ -929,7 +959,7 @@ class _KeyHints extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-      fontSize: 11,
+      fontSize: 12,
       color: VyseColors.textFaint,
       fontWeight: FontWeight.w500,
     );
@@ -964,7 +994,7 @@ class _Key extends StatelessWidget {
     child: Text(
       glyph,
       style: TextStyle(
-        fontSize: 9.5,
+        fontSize: 12,
         color: VyseColors.textDim,
         height: 1,
       ),

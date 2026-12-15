@@ -157,8 +157,8 @@ class _ServerLibraryPageState extends State<ServerLibraryPage> {
     final top = Layout.topChrome(context) + (phone ? 12 : 34);
     final count = _total;
     final kindWord = widget.library.kind == MediaKind.show ? 'shows' : (widget.library.kind == MediaKind.movie ? 'films' : 'titles');
-    return ColoredBox(
-      color: VyseColors.bg,
+    return PageGround(
+      material: false,
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(

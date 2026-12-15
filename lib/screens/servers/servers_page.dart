@@ -48,8 +48,8 @@ class _ServersPageState extends State<ServersPage> {
   }
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: VyseColors.bg,
+  Widget build(BuildContext context) => PageGround(
+    material: false,
     child: ListenableBuilder(
       listenable: _servers,
       builder: (context, _) {
@@ -204,7 +204,7 @@ class _Pitch extends StatelessWidget {
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [VyseColors.accent.withValues(alpha: .16), VyseColors.violet.withValues(alpha: .12), VyseColors.ink.withValues(alpha: .02)],
+        colors: [VyseColors.accent.withValues(alpha: .16), VyseColors.dusk.withValues(alpha: .12), VyseColors.ink.withValues(alpha: .02)],
       ),
       border: Border.all(color: VyseColors.ink.withValues(alpha: .08)),
     ),
@@ -370,7 +370,7 @@ class _NearbyChip extends StatelessWidget {
         const SizedBox(width: 10),
         Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text(server.name, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-          Text(server.address, style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+          Text(server.address, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
         ]),
         const SizedBox(width: 14),
         Icon(Icons.add_circle_outline_rounded, size: 18, color: hovered ? VyseColors.accent : VyseColors.textDim),
@@ -876,7 +876,7 @@ class _Spotlight extends StatelessWidget {
               children: [
                 Text(
                   resuming ? 'CONTINUE WATCHING' : 'NEW ON ${server.name.toUpperCase()}',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.6, color: VyseColors.accent),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1.6, color: VyseColors.accent),
                 ),
                 const SizedBox(height: 10),
                 ConstrainedBox(
@@ -939,7 +939,7 @@ Future<void> showServerAccounts(BuildContext context) {
       useRootNavigator: true, // over the navbar, not under it
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.panel,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (context) => const SingleChildScrollView(child: body),
     );
@@ -948,7 +948,7 @@ Future<void> showServerAccounts(BuildContext context) {
     context: context,
     barrierColor: Colors.black.withValues(alpha: .65),
     builder: (context) => Dialog(
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.panel,
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: VyseColors.stroke)),
       clipBehavior: Clip.antiAlias,
@@ -1039,7 +1039,7 @@ class _AccountCardState extends State<_AccountCard> {
       context: context,
       barrierColor: Colors.black.withValues(alpha: .6),
       builder: (context) => AlertDialog(
-        backgroundColor: VyseColors.bg,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: VyseColors.stroke)),
         title: Text('Sign out of ${a is PlexAccount ? 'Plex' : (a as JellyfinAccount).conn.serverName}?', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         content: Text('Your progress stays on the server. You can sign in again any time.', style: TextStyle(fontSize: 13.5, color: VyseColors.textDim)),
@@ -1094,7 +1094,7 @@ class _AccountCardState extends State<_AccountCard> {
               return Padding(
                 padding: const EdgeInsets.only(top: 16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text("WHO'S WATCHING", style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 1.4, color: VyseColors.textFaint)),
+                  Text("WHO'S WATCHING", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1.4, color: VyseColors.textFaint)),
                   const SizedBox(height: 10),
                   Wrap(spacing: 14, runSpacing: 12, children: [
                     for (final u in users)
@@ -1120,7 +1120,7 @@ class _AccountCardState extends State<_AccountCard> {
                                   Positioned(
                                     right: -2,
                                     bottom: -2,
-                                    child: CircleAvatar(radius: 9, backgroundColor: VyseColors.bg, child: Icon(Icons.lock_rounded, size: 11, color: VyseColors.textDim)),
+                                    child: CircleAvatar(radius: 9, backgroundColor: VyseColors.panel, child: Icon(Icons.lock_rounded, size: 11, color: VyseColors.textDim)),
                                   ),
                               ]),
                               const SizedBox(height: 6),
@@ -1128,7 +1128,7 @@ class _AccountCardState extends State<_AccountCard> {
                                 u.displayName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: on ? VyseColors.text : VyseColors.textDim),
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: on ? VyseColors.text : VyseColors.textDim),
                               ),
                             ]),
                           );
@@ -1187,7 +1187,7 @@ Future<String?> _askPin(BuildContext context, String name) {
     context: context,
     barrierColor: Colors.black.withValues(alpha: .6),
     builder: (context) => AlertDialog(
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.panel,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: VyseColors.stroke)),
       title: Text("$name's PIN", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
       content: TextField(

@@ -134,8 +134,8 @@ class _AnimeDetailsPageState extends State<AnimeDetailsPage> {
         onPointerDown: (e) {
           if (e.buttons & kBackMouseButton != 0) _back();
         },
-        child: ColoredBox(
-          color: VyseColors.bg,
+        child: PageGround(
+          material: false,
           child: Stack(
             children: [
               Positioned.fill(child: _AnimeBackdrop(anime: widget.anime, extras: _extras, scroll: _scroll)),
@@ -275,12 +275,12 @@ class _AnimeDetailsPageState extends State<AnimeDetailsPage> {
             title: 'Seasons, films and side stories',
             load: () async => related,
             itemWidth: posterW,
-            itemHeight: posterW * 1.5 + 22,
+            itemHeight: posterW * 1.5 + 24,
             spacing: 14,
             itemBuilder: (_, r, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(width: posterW, height: posterW * 1.5, child: AnimeCard(anime: r.anime)),
               const SizedBox(height: 6),
-              Text(r.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+              Text(r.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
             ]),
           ),
         ),
@@ -344,6 +344,16 @@ class _AnimeBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = VyseColors.bg;
+    // (Sunset glass: framed at the top right, as a film's page has it)
+    if (VyseColors.sunset && !Layout.isPhone(context)) {
+      return FutureBuilder<AnimeExtras>(
+        future: extras,
+        builder: (context, x) => _FramedArt(
+          url: x.data?.fanart ?? (x.connectionState == ConnectionState.done ? anime.banner ?? anime.cover : null),
+          scroll: scroll,
+        ),
+      );
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -416,7 +426,7 @@ class _AnimeHeader extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _AnimeTitleBlock(anime: anime),
+            ConstrainedBox(constraints: BoxConstraints(maxWidth: framedTextWidth(context)), child: _AnimeTitleBlock(anime: anime)),
             const SizedBox(height: 18),
             _AnimeBody(anime: anime, loaded: loaded, onPlay: onPlay, playLabel: playLabel, onRandom: onRandom),
           ]),
@@ -554,7 +564,7 @@ class _AnimeMetaLine extends StatelessWidget {
           Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.star_rounded, color: VyseColors.star, size: 15),
             const SizedBox(width: 3),
-            Text((a.score! / 10).toStringAsFixed(1), style: const TextStyle(color: VyseColors.star, fontWeight: FontWeight.w700, fontSize: 13)),
+            Text((a.score! / 10).toStringAsFixed(1), style: TextStyle(color: VyseColors.ratingText, fontWeight: FontWeight.w700, fontSize: 13)),
             if (a.popularity > 0) ...[
               const SizedBox(width: 4),
               Text('(${fmtCompact(a.popularity)})', style: TextStyle(color: VyseColors.textFaint, fontSize: 12)),
@@ -567,7 +577,7 @@ class _AnimeMetaLine extends StatelessWidget {
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), border: Border.all(color: VyseColors.ink.withValues(alpha: .3))),
             child: Text(
               (animeStatuses[a.status] ?? a.status).toUpperCase(),
-              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: VyseColors.textSoft),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: VyseColors.textSoft),
             ),
           ),
       ],
@@ -587,7 +597,7 @@ class _AnimeGenreChip extends StatelessWidget {
       duration: const Duration(milliseconds: 150),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: VyseColors.ink.withValues(alpha: hovered ? .16 : .08)),
-      child: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim)),
+      child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim)),
     ),
   );
 }
@@ -624,7 +634,7 @@ class _AnimeBody extends StatelessWidget {
           delay: const Duration(milliseconds: 170),
           offset: 10,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
+            constraints: BoxConstraints(maxWidth: framedTextWidth(context)),
             child: Text(
               a.description.isNotEmpty ? a.description : (loaded ? 'No overview yet.' : ''),
               textAlign: align,
@@ -767,14 +777,14 @@ class _CharacterTile extends StatelessWidget {
             c.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textSoft),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textSoft),
           ),
           const SizedBox(height: 2),
           Text(
             c.actor ?? c.roleLabel,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 10.5, color: VyseColors.textFaint),
+            style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
           ),
         ],
       ),

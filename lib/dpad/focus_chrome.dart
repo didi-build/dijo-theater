@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import 'focus_theme.dart';
+import '../core/theme.dart' show VyseColors, sunsetInk; // Dijo Theater
 
 /// Wraps a focusable control and draws its focus look. [progress] runs 0 → 1 as focus arrives;
 /// null means the control has never been focused, and then this paints its child and nothing
@@ -480,6 +481,17 @@ void paintFocusRing(Canvas canvas, RRect shape, Color color, double t, {double w
       ..strokeWidth = width
       ..color = color.withValues(alpha: color.a * t),
   );
+  // Dijo Theater: Sunset glass's white ring has a thin ink line round its outside, so it shows
+  // on the pale gold end of the sunset too
+  if (VyseColors.sunset && color.toARGB32() == 0xFFFFFFFF) {
+    canvas.drawRRect(
+      shape.inflate(1),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = sunsetInk.withValues(alpha: .85 * t),
+    );
+  }
 }
 
 /// Marks the part of a control its focus ring goes round, when that is not all of it: the

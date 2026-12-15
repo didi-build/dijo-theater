@@ -13,6 +13,7 @@ import '../core/theme.dart';
 import '../core/tv_theme.dart';
 import '../data/catalog/discover.dart';
 import '../data/catalog/tmdb.dart';
+import '../dpad/focus_theme.dart' show FocusTheme;
 import '../dpad/dpad_reveal.dart';
 import '../dpad/dpad_traversal.dart';
 import 'common.dart';
@@ -167,7 +168,7 @@ class ShelfHeader extends StatelessWidget {
       return Padding(
         padding: EdgeInsets.only(left: Layout.inset(context), right: 40, bottom: 2),
         child: DefaultTextStyle.merge(
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: VyseColors.sunset ? FontWeight.w800 : FontWeight.w600),
           child: titleWidget ?? Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       );
@@ -176,15 +177,19 @@ class ShelfHeader extends StatelessWidget {
       padding: EdgeInsets.only(left: Layout.inset(context), right: phone ? 16 : 40, bottom: 8),
       child: Row(
         children: [
-          Container(
-            width: 3,
-            height: 15,
-            margin: const EdgeInsets.only(right: 9),
-            decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(2)),
-          ),
+          // (Sunset glass: a heavier title in ink, no accent bar)
+          if (!VyseColors.sunset)
+            Container(
+              width: 3,
+              height: 15,
+              margin: const EdgeInsets.only(right: 9),
+              decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(2)),
+            ),
           Expanded(
             child: DefaultTextStyle.merge(
-              style: TextStyle(fontSize: phone ? 15 : 16, fontWeight: FontWeight.w700, letterSpacing: -.2),
+              style: VyseColors.sunset
+                  ? TextStyle(fontSize: phone ? 17 : 19, fontWeight: FontWeight.w800, letterSpacing: -.3)
+                  : TextStyle(fontSize: phone ? 15 : 16, fontWeight: FontWeight.w700, letterSpacing: -.2),
               child: titleWidget ?? Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),
@@ -267,7 +272,7 @@ class OutlineCard extends StatelessWidget {
             // lit (a pointer on it, or focus on a button inside it): a white outline, as in the
             // desktop look; with focus on the card itself TV M3's border covers it
             // (the ring goes round the card, not the name under it)
-            focusInset: below == null ? EdgeInsets.zero : const EdgeInsets.only(bottom: CardName.height),
+            focusInset: below == null ? EdgeInsets.zero : EdgeInsets.only(bottom: CardName.height),
             builder: (context, lit, _) {
               final card = AnimatedContainer(
                 duration: TvTheme.colourChange,
@@ -287,9 +292,9 @@ class OutlineCard extends StatelessWidget {
       : Pressable(
     onTap: onTap ?? () => comingSoon(context, label),
     onLongPress: onLongPress,
-    focusScale: 1.03,
+    focusScale: FocusTheme.fullCardFocusScale,
     // the ring goes round the card, not the name under it
-    focusInset: below == null ? EdgeInsets.zero : const EdgeInsets.only(bottom: CardName.height),
+    focusInset: below == null ? EdgeInsets.zero : EdgeInsets.only(bottom: CardName.height),
     builder: (context, hovered, pressed) {
       final card = AnimatedScale(
         scale: pressed ? .98 : 1,
@@ -443,23 +448,31 @@ class CardName extends StatelessWidget {
   final String? detail;
 
   /// What it adds under the card.
-  static const height = 38.0;
+  static double get height => VyseColors.sunset ? 46.0 : 38.0;
 
   @override
   Widget build(BuildContext context) => SizedBox(
     height: height,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(2, 7, 2, 0),
-      child: Column(
+    child: VyseColors.sunset
+        // Sunset glass: on a plate of glass, so the words read on any part of the sunset
+        ? Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: DecoratedBox(
+              decoration: TvCard.plate,
+              child: Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 0), child: _words()),
+            ),
+          )
+        : Padding(padding: const EdgeInsets.fromLTRB(2, 7, 2, 0), child: _words()),
+  );
+
+  Widget _words() => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w600)),
           if (detail != null && detail!.isNotEmpty)
-            Text(detail!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, height: 1.2, color: VyseColors.textFaint)),
+            Text(detail!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.2, color: VyseColors.sunset ? VyseColors.textDim : VyseColors.textFaint)),
         ],
-      ),
-    ),
-  );
+      );
 }
 
 /// A top 10's place, on the accent colour: a poster's corner in a top 10 row.
@@ -619,7 +632,7 @@ class _LandscapeCardState extends State<LandscapeCard> {
                     const SizedBox(height: 2),
                     Text(
                       [m.year ?? '', m.kind, '★ ${m.rating.toStringAsFixed(1)}'].where((s) => s.isNotEmpty).join('  ·  '),
-                      style: TextStyle(fontSize: 10.5, color: VyseColors.textDim),
+                      style: TextStyle(fontSize: 12, color: VyseColors.textDim),
                     ),
                   ],
                 ),
@@ -695,13 +708,14 @@ class Top10Card extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      // (over the card's dark shade, in a light app too)
                       Text(
                         media.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: VyseDark.text),
                       ),
-                      Text(media.year ?? '', style: TextStyle(fontSize: 10, color: VyseColors.textDim)),
+                      Text(media.year ?? '', style: const TextStyle(fontSize: 12, color: VyseDark.textDim)),
                     ],
                   ),
                 ),
@@ -1018,7 +1032,7 @@ class StudioTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
       ),
-      Text([studio.kind, ?studio.country].join(' · '), maxLines: 1, style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+      Text([studio.kind, ?studio.country].join(' · '), maxLines: 1, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
     ],
   );
 }

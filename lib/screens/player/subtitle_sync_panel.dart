@@ -351,7 +351,7 @@ class _SubtitleSyncPanelState extends State<SubtitleSyncPanel> {
     const SizedBox(height: 16),
     // Offset
     Row(children: [
-      const Text('OFFSET', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.3, color: VyseDark.textFaint)),
+      const Text('OFFSET', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.3, color: VyseDark.textFaint)),
       const SizedBox(width: 10),
       _offsetValue(),
       const Spacer(),
@@ -485,7 +485,7 @@ class _CueRow extends StatelessWidget {
               child: Text(
                 _stamp(cue.start + offset),
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: active ? VyseColors.accent : VyseDark.textFaint,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -512,7 +512,7 @@ class _CueRow extends StatelessWidget {
               Text(
                 _stamp(cue.start + offset),
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: active ? VyseColors.accent : VyseDark.textFaint,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -547,7 +547,7 @@ class _CueRow extends StatelessWidget {
                 child: Text(
                   'Sync  ${_signed(delta)}',
                   style: const TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w800,
                     color: Colors.black,
                     fontFeatures: [FontFeature.tabularFigures()],
@@ -612,7 +612,7 @@ class _Nudge extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 11.5,
+            fontSize: 12,
             fontWeight: FontWeight.w700,
             color: onTap == null ? VyseDark.textFaint : VyseDark.text,
             fontFeatures: const [FontFeature.tabularFigures()],

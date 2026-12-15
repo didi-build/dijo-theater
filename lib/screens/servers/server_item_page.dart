@@ -180,8 +180,8 @@ class _ServerItemPageState extends State<ServerItemPage> {
     final inset = Layout.inset(context);
     final right = pageRight(context);
 
-    return ColoredBox(
-      color: VyseColors.bg,
+    return PageGround(
+      material: false,
       child: Stack(children: [
         // backdrop, fading into the page
         if (title != null && c != null)

@@ -109,8 +109,8 @@ class _MusicPageState extends State<MusicPage> {
   Widget build(BuildContext context) {
     final scope = widget.embedded ? MusicShellScope.of(context) : null;
     if (scope != null) {
-      return ColoredBox(
-        color: VyseColors.bg,
+      return PageGround(
+        material: false,
         child: ValueListenableBuilder<String>(
           valueListenable: scope.query,
           builder: (context, q, _) => PageScrollbar(
@@ -129,8 +129,8 @@ class _MusicPageState extends State<MusicPage> {
     final right = pageRight(context);
     final top = Layout.topChrome(context) + (phone ? 12 : 34);
 
-    return ColoredBox(
-      color: VyseColors.bg,
+    return PageGround(
+      material: false,
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(
@@ -366,7 +366,7 @@ class _MadeForYouState extends State<_MadeForYou> with SingleTickerProviderState
       Padding(
         padding: EdgeInsets.fromLTRB(Layout.inset(context), 0, pageRight(context), 8),
         child: Row(children: [
-          Expanded(child: Text('Made for you', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w800, letterSpacing: -1.1))),
+          Expanded(child: PageTitle('Made for you', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w800, letterSpacing: -1.1))),
           if (!phone && picks.isNotEmpty) ...[
             _Arrow(icon: Icons.chevron_left_rounded, onTap: () => _go(_pos.value - 1)),
             const SizedBox(width: 8),
@@ -520,7 +520,7 @@ class _DeckCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white)),
                 const SizedBox(height: 2),
-                Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: Color(0xCCFFFFFF))),
+                Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0xCCFFFFFF))),
               ]),
             ),
             if (onPlay != null)
@@ -880,7 +880,7 @@ class _TopResult extends StatelessWidget {
                   YtKind.video => 'Video',
                   _ => 'Song',
                 },
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
               ),
             ),
             const SizedBox(width: 8),

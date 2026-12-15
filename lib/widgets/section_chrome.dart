@@ -68,14 +68,16 @@ class SectionHeader extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             FadeSlideIn(
               offset: 10,
-              child: Text(title,
-                  style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
+              child: VyseColors.sunset
+                  // Sunset glass: page titles in Anton
+                  ? Text(title, style: TextStyle(fontFamily: brandDisplayFont, fontSize: phone ? 32 : 40, height: 1))
+                  : Text(title, style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
             ),
             const SizedBox(height: 6),
             FadeSlideIn(
               delay: const Duration(milliseconds: 60),
               offset: 8,
-              child: Text(subtitle, style: TextStyle(color: VyseColors.textDim, fontSize: 13)),
+              child: Text(subtitle, style: TextStyle(color: VyseColors.textDim, fontSize: 13, fontWeight: VyseColors.sunset ? FontWeight.w600 : null)),
             ),
           ]),
         ),
@@ -425,10 +427,10 @@ class GenreLegend extends StatelessWidget {
     Widget item(GenreMode m, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(GenreChip.mark(m), size: 13, color: GenreChip.tone(m)),
           const SizedBox(width: 2),
-          Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: GenreChip.tone(m))),
+          Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: GenreChip.tone(m))),
         ]);
     return Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-      Text(tvLook ? 'OK on a genre:' : 'Tap a genre:', style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+      Text(tvLook ? 'OK on a genre:' : 'Tap a genre:', style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
       item(GenreMode.or, 'Any (OR)'),
       item(GenreMode.and, 'Must have (AND)'),
       item(GenreMode.not, 'Exclude (NOT)'),

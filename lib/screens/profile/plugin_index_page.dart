@@ -160,7 +160,8 @@ class _PluginIndexPageState extends State<PluginIndexPage> {
     final d = _data;
     final shown = d == null ? const <PluginListing>[] : _shown(d);
     return Scaffold(
-      backgroundColor: VyseColors.bg,
+      // (the sunset behind the app shows through)
+      backgroundColor: Colors.transparent,
       body: ValueListenableBuilder<List<Addon>>(
         valueListenable: Addons.list,
         builder: (context, installed, _) {
@@ -257,7 +258,7 @@ class _PluginIndexPageState extends State<PluginIndexPage> {
             _Round(icon: Icons.arrow_back_rounded, tooltip: 'Back', onTap: () => Navigator.of(context).maybePop()),
             const SizedBox(width: 14),
             Expanded(
-              child: Text('Find plugins', style: TextStyle(fontSize: phone ? 24 : 30, fontWeight: FontWeight.w800, letterSpacing: -.6), maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: PageTitle('Find plugins', style: TextStyle(fontSize: phone ? 24 : 30, fontWeight: FontWeight.w800, letterSpacing: -.6), maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
             if (_loading && d != null) const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
           ],
@@ -528,7 +529,7 @@ class _Tag extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: strong ? VyseColors.accent : VyseColors.textDim),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: strong ? VyseColors.accent : VyseColors.textDim),
           ),
         ),
       ],

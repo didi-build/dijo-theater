@@ -547,7 +547,7 @@ class _AppShellState extends State<AppShell> {
       final leave = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: VyseColors.surface,
+          backgroundColor: VyseColors.panel,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: const Text('Leave VyseTV?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           actions: [
@@ -597,13 +597,23 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  bool _sheet(bool phone, int full) => VyseColors.sunset && !phone && full == 0;
+
   Widget _scaffold(BuildContext context, bool phone, Widget page) {
     // read above the Scaffold: inside it, the keyboard's height is already taken out
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     // the navbar's sections: the user's order, without the ones they hid
     final sections = NavLayout.visible;
-    return Scaffold(
-      backgroundColor: VyseColors.bg,
+    // (the sunset, once, behind the shell and every section in it: a page opened over the
+    // shell paints its own, and the shell is not drawn under it)
+    // Sunset glass, "one sheet" (Didi, 2026-12-15): the pages sit on one pane of the rail's
+    // glass that fills the screen beside it, painted with the sunset (on a TV, in the same
+    // picture); the sunset shows round its edge
+    return PageGround(
+     material: false,
+     sheet: VyseColors.sunset && !phone ? _sheetInsets : null,
+     child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: ValueListenableBuilder<int>(
         valueListenable: fullWindow,
         builder: (context, full, _) => Stack(children: [
@@ -612,7 +622,11 @@ class _AppShellState extends State<AppShell> {
           // (the bottom bar only while it is there: a conversation or a room hides it)
           child: ValueListenableBuilder<int>(
             valueListenable: _barHiders,
-            child: DpadRegion(node: _pageRegion, child: page),
+            child: DpadRegion(
+              node: _pageRegion,
+              // (and nothing of the page goes past the sheet's edge as it scrolls)
+              child: _sheet(phone, full) ? ClipRRect(clipper: const _SheetClip(), child: page) : page,
+            ),
             builder: (context, hiders, region) => DpadInsets(
               insets: full > 0
                   ? EdgeInsets.zero
@@ -639,7 +653,20 @@ class _AppShellState extends State<AppShell> {
                 // (the page's colour all the way across the open rail, then fading: it faded from the start,
                 // and a bright poster behind the labels drowned the ring on them, a Samsung
                 // tester, 2026-11-27)
-                child: LayoutBuilder(builder: (context, c) {
+                // (Sunset glass: no veil; the open rail casts a soft shadow to its right over the
+                // page instead, Didi 2026-12-15)
+                child: VyseColors.sunset
+                    // (a gradient strip, not a blurred shadow: the same on a TV, for less)
+                    ? const Stack(children: [
+                        Positioned(
+                          left: Layout.railExpanded - 12,
+                          top: 10,
+                          bottom: 10,
+                          width: 72,
+                          child: GradientBox(gradient: LinearGradient(colors: [Color(0x66501400), Color(0x00501400)])),
+                        ),
+                      ])
+                    : LayoutBuilder(builder: (context, c) {
                   final w = c.maxWidth <= 0 ? 1.0 : c.maxWidth;
                   final rail = (Layout.railExpanded / w).clamp(.1, .6).toDouble();
                   // (on a TV from a strip of itself, core/baked_gradient.dart)
@@ -710,6 +737,20 @@ class _AppShellState extends State<AppShell> {
         ],
       ]),
       ),
+    ),
     );
   }
+}
+
+/// Sunset glass's sheet: where the pages sit, beside the rail (painted by [PageGround];
+/// [_SheetClip] keeps the pages inside it).
+const _sheetInsets = EdgeInsets.fromLTRB(Layout.railCollapsed + 4, 10, 10, 10);
+const _sheetRadius = Radius.circular(28);
+
+class _SheetClip extends CustomClipper<RRect> {
+  const _SheetClip();
+  @override
+  RRect getClip(Size size) => RRect.fromRectAndRadius(_sheetInsets.deflateRect(Offset.zero & size), _sheetRadius);
+  @override
+  bool shouldReclip(_SheetClip old) => false;
 }

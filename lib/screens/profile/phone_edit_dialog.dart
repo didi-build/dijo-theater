@@ -39,7 +39,7 @@ class _PhoneEditDialogState extends State<_PhoneEditDialog> {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     insetPadding: const EdgeInsets.all(24),
     child: ConstrainedBox(

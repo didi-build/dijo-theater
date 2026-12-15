@@ -911,7 +911,7 @@ class _Members extends StatelessWidget {
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .7, color: VyseColors.textDim),
           ),
         ),
         for (final m in list)

@@ -32,7 +32,7 @@ class AccountTab extends StatelessWidget {
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Display name', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(

@@ -134,7 +134,7 @@ class _GuideLines extends StatelessWidget {
   final List<EpgEntry>? guide;
 
   static TextStyle get _title => TextStyle(fontSize: 12.5, color: VyseColors.textDim, height: 1.25);
-  static TextStyle get _time => TextStyle(fontSize: 11, color: VyseColors.textFaint, height: 1.25, fontFeatures: [FontFeature.tabularFigures()]);
+  static TextStyle get _time => TextStyle(fontSize: 12, color: VyseColors.textFaint, height: 1.25, fontFeatures: [FontFeature.tabularFigures()]);
 
   @override
   Widget build(BuildContext context) {

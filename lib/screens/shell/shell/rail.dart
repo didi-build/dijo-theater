@@ -72,7 +72,30 @@ class _SideRailState extends State<SideRail> {
 
   // VyseTV's own look (Settings > Appearance > Style); Material 3's, or the TV look's, in _m3
   @override
-  Widget build(BuildContext context) => classicLook ? _vyse(context) : _m3(context);
+  Widget build(BuildContext context) {
+    final rail = classicLook ? _vyse(context) : _m3(context);
+    if (!VyseColors.sunset) return rail;
+    // Sunset glass: the rail floats on the sunset as a pane of glass, solid enough to read
+    // its labels on once it opens over the page
+    return Stack(children: [
+      Positioned.fill(
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeOutQuart,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              color: _open ? VyseColors.panel : Colors.white.withValues(alpha: .3),
+              border: Border.all(color: Colors.white.withValues(alpha: .7)),
+              boxShadow: _open ? null : const [BoxShadow(color: Color(0x2E781E00), blurRadius: 30, offset: Offset(0, 14))],
+            ),
+          ),
+        ),
+      ),
+      rail,
+    ]);
+  }
 
   Widget _m3(BuildContext context) {
     final top = Layout.topChrome(context);
@@ -207,12 +230,12 @@ class _RailBrand extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
         height: 44,
         child: Row(children: [
-          SizedBox(width: Layout.railCollapsed, child: Center(child: VyseMark(size: _mark))),
+          SizedBox(width: Layout.railCollapsed, child: Center(child: DijoMark(size: _mark))),
           Expanded(
             child: AnimatedOpacity(
               opacity: open ? 1 : 0,
               duration: const Duration(milliseconds: 200),
-              child: const VyseWordmark(fontSize: 24),
+              child: const DijoWordmark(fontSize: 26),
             ),
           ),
         ]),
@@ -261,7 +284,7 @@ class _RailItem extends StatelessWidget {
         focusRadius: 14,
         focusInset: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         builder: (context, hovered, pressed) {
-          final color = active || hovered ? VyseColors.text : const Color(0xFF8B90A3);
+          final color = active || hovered ? VyseColors.text : VyseColors.textDim;
           return SizedBox(
             height: height,
             child: Row(children: [
@@ -529,7 +552,7 @@ class _NavIcon extends StatelessWidget {
                   ),
                   child: Text(n > 99 ? '99+' : '$n',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 10, height: 1.2, fontWeight: FontWeight.w800, color: Colors.white)),
+                      style: const TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w800, color: Colors.white)),
                 ),
               ),
             ]),

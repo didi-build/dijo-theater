@@ -84,7 +84,7 @@ class _Watching extends StatelessWidget {
               children: [
                 const Text(
                   'WATCHING',
-                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: .8, color: Color(0xFF3DDC97)),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .8, color: Color(0xFF3DDC97)),
                 ),
                 const SizedBox(height: 3),
                 Text(
@@ -329,7 +329,7 @@ class PartyProfileCard extends StatelessWidget {
                         else ...[
                           Text(
                             'ABOUT ME',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .8, color: VyseColors.textDim),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .8, color: VyseColors.textDim),
                           ),
                           const SizedBox(height: 6),
                           Text(
@@ -348,7 +348,7 @@ class PartyProfileCard extends StatelessWidget {
                           const SizedBox(height: 12),
                           Text(
                             'MEMBER SINCE',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .8, color: VyseColors.textDim),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .8, color: VyseColors.textDim),
                           ),
                           const SizedBox(height: 4),
                           Text('${_months[p.joined!.month - 1]} ${p.joined!.day}, ${p.joined!.year}', style: const TextStyle(fontSize: 13)),
@@ -383,7 +383,7 @@ class _Badge extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           label,
-          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: VyseColors.textDim),
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: VyseColors.textDim),
         ),
       ],
     ),
@@ -480,7 +480,7 @@ class _ProfileLoaderState extends State<_ProfileLoader> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.bg,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Remove ${p.name}?', style: const TextStyle(fontWeight: FontWeight.w800)),
         content: Text("You'll stop being friends. You can add each other again later.", style: TextStyle(color: VyseColors.textDim, height: 1.4)),
@@ -607,7 +607,7 @@ Future<bool> confirmBlock(BuildContext context, PartyProfile p) async =>
     await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.bg,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Block ${p.name}?', style: const TextStyle(fontWeight: FontWeight.w800)),
         content: Text(
@@ -893,7 +893,7 @@ class _BannerDialogState extends State<_BannerDialog> {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: VyseColors.bg,
+    backgroundColor: VyseColors.panel,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
@@ -965,7 +965,7 @@ Future<String?> showTextEditDialog(
   final out = await showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: VyseColors.surface,
+      backgroundColor: VyseColors.panel,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
       content: SizedBox(
@@ -1074,7 +1074,7 @@ class PartyPersonRow extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text(
                           'you',
-                          style: TextStyle(fontSize: 11.5, color: VyseColors.accent, fontWeight: FontWeight.w800),
+                          style: TextStyle(fontSize: 12, color: VyseColors.accent, fontWeight: FontWeight.w800),
                         ),
                       ],
                       if (p.private) ...[const SizedBox(width: 6), Icon(Icons.lock_outline_rounded, size: 13, color: VyseColors.textFaint)],
@@ -1182,7 +1182,7 @@ class _ReportDialogState extends State<_ReportDialog> {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: VyseColors.bg,
+    backgroundColor: VyseColors.panel,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
@@ -1291,7 +1291,7 @@ Future<void> showPartyRules(BuildContext context) => showDialog<void>(
   context: context,
   barrierColor: Colors.black.withValues(alpha: .6),
   builder: (context) => Dialog(
-    backgroundColor: VyseColors.bg,
+    backgroundColor: VyseColors.panel,
     insetPadding: const EdgeInsets.all(20),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),

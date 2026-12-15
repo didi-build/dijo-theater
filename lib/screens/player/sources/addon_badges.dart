@@ -79,7 +79,7 @@ class _BadgeView extends StatelessWidget {
         child: Text(
           _plain(b.name),
           style: TextStyle(
-            fontSize: 10.5,
+            fontSize: 12,
             fontWeight: FontWeight.w800,
             letterSpacing: .3,
             color: b.text != null && (b.text! >> 24) > 0 ? Color(b.text!) : VyseDark.textDim,

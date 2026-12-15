@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/layout.dart' show Layout;
+import '../core/theme.dart';
 import '../core/tv_theme.dart';
 import '../dpad/dpad_traversal.dart' show DpadRail;
 import '../dpad/focus_chrome.dart' show FocusRingTarget;
@@ -164,11 +165,17 @@ class TvButton extends StatelessWidget {
       height: h,
       scale: TvTheme.maybeOf(context)?.buttonScale,
       padding: EdgeInsets.symmetric(horizontal: wide ? 16 : (icon == null ? 20 : 16)),
-      container: outlined ? _clear : scheme.onSurface.withValues(alpha: wide ? .1 : .8),
-      content: outlined || wide ? scheme.onSurface : scheme.surface,
-      focusedContainer: scheme.onSurface,
-      focusedContent: scheme.onInverseSurface,
-      restingBorder: outlined ? BorderSide(color: scheme.outline.withValues(alpha: .6)) : null,
+      // Sunset glass: the main button is solid ink with white words; the others are glass with ink
+      // words; under focus every one turns white with ink words, as the focus ring is white
+      container: VyseColors.sunset
+          ? (outlined || wide ? Colors.white.withValues(alpha: .35) : scheme.onSurface)
+          : (outlined ? _clear : scheme.onSurface.withValues(alpha: wide ? .1 : .8)),
+      content: outlined || wide ? scheme.onSurface : (VyseColors.sunset ? Colors.white : scheme.surface),
+      focusedContainer: VyseColors.sunset ? Colors.white : scheme.onSurface,
+      focusedContent: VyseColors.sunset ? scheme.onSurface : scheme.onInverseSurface,
+      restingBorder: outlined || (VyseColors.sunset && wide)
+          ? BorderSide(color: VyseColors.sunset ? Colors.white.withValues(alpha: .7) : scheme.outline.withValues(alpha: .6))
+          : null,
       child: ConstrainedBox(
         constraints: BoxConstraints(minWidth: minWidth),
         child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -276,8 +283,32 @@ class TvCard extends StatelessWidget {
     if (aspectRatio != null) frame = AspectRatio(aspectRatio: aspectRatio!, child: frame);
     final words = [
       if (title != null) Text(title!, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-      if (subtitle != null) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+      if (subtitle != null || (VyseColors.sunset && title != null))
+        Text(subtitle ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
     ];
+    // Sunset glass, words under the picture: one card, the picture over a plate of glass with
+    // the words, a hairline between, the ring round all of it; every card two lines tall, so a
+    // row's cards are all one size (2026-12-15)
+    final oneCard = VyseColors.sunset && below && words.isNotEmpty;
+    if (oneCard) {
+      final picture = ColoredBox(color: scheme.surfaceContainerHigh, child: image);
+      frame = FocusRingTarget(
+        child: ClipRRect(
+          borderRadius: radius,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(color: Color(0x8CFFFFFF)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (aspectRatio != null) AspectRatio(aspectRatio: aspectRatio!, child: picture) else Expanded(child: picture),
+              const ColoredBox(color: Color(0xB3FFFFFF), child: SizedBox(height: 1)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: platePad),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: words),
+              ),
+            ]),
+          ),
+        ),
+      );
+    }
     return Semantics(
       label: title == null ? label : null,
       child: Pressable(
@@ -288,7 +319,7 @@ class TvCard extends StatelessWidget {
         focusScale: TvTheme.maybeOf(context)?.cardScale ?? 1.1,
         focusGlow: false,
         focusRadius: 12,
-        builder: (context, focused, pressed) => words.isEmpty
+        builder: (context, focused, pressed) => words.isEmpty || oneCard
             ? frame
             : below
                 ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -312,8 +343,18 @@ class TvCard extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     double line(TextStyle? s) => scaler.scale(s?.fontSize ?? 14) * (s?.height ?? 1.4);
     // (rounded up: a row a hair shorter than its text overflows)
-    return (8 + line(text.titleSmall) + (subtitle ? line(text.bodySmall) : 0)).ceilToDouble();
+    // (Sunset glass: always two lines, and the plate's hairline and padding instead of the gap)
+    final words = line(text.titleSmall) + (subtitle || VyseColors.sunset ? line(text.bodySmall) : 0);
+    return ((VyseColors.sunset ? 1 + platePad * 2 : 8) + words).ceilToDouble();
   }
+
+  /// Sunset glass: the padding of the glass plate the words sit on.
+  static const platePad = 7.0;
+  static final plate = BoxDecoration(
+    color: const Color(0x8CFFFFFF),
+    borderRadius: BorderRadius.circular(10),
+    border: Border.all(color: const Color(0x99FFFFFF)),
+  );
 }
 
 /// TV M3's `ListItem` / `DenseListItem`: leading, headline, supporting text and trailing, on a

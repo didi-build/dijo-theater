@@ -245,7 +245,7 @@ class _DnsAddressDialogState extends State<_DnsAddressDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     title: const Text('DNS over HTTPS address', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
     content: SizedBox(
@@ -302,7 +302,7 @@ class _TorrentSection extends StatelessWidget {
     final text = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Your trackers', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(

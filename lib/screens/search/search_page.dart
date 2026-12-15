@@ -158,8 +158,8 @@ class _SearchPageState extends State<SearchPage> {
 
     // opened over another page (a Stremio link's search): a way back, as on Discover
     final pushed = widget.query != null && Navigator.of(context).canPop();
-    return ColoredBox(
-      color: VyseColors.bg,
+    return PageGround(
+      material: false,
       child: Stack(children: [
         const Positioned(top: -260, left: 0, right: 0, child: Center(child: _Glow())),
         PageScrollbar(
@@ -253,7 +253,7 @@ class _LinkCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(magnet ? 'MAGNET LINK' : 'LINK', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.1, color: VyseColors.accent)),
+        Text(magnet ? 'MAGNET LINK' : 'LINK', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.1, color: VyseColors.accent)),
         const SizedBox(height: 6),
         Text(link.what, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, height: 1.25, fontWeight: FontWeight.w800)),
         const SizedBox(height: 5),

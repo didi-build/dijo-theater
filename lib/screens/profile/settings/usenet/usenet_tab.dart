@@ -77,7 +77,7 @@ class _UsenetNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     title: const Text('Built-in Usenet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
     content: SizedBox(

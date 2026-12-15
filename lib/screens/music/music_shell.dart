@@ -154,8 +154,8 @@ class _MusicShellState extends State<MusicShell> {
       },
       child: DpadBackScope(
        onBack: _back,
-       child: ColoredBox(
-        color: VyseColors.bg,
+       child: PageGround(
+        material: false,
         child: Column(children: [
           Expanded(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -416,7 +416,7 @@ class _SearchPillState extends State<_SearchPill> {
               margin: const EdgeInsets.only(right: 10),
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: VyseColors.ink.withValues(alpha: .08)),
-              child: Text('Ctrl Space', style: TextStyle(fontSize: 11, color: VyseColors.textDim, fontWeight: FontWeight.w600)),
+              child: Text('Ctrl Space', style: TextStyle(fontSize: 12, color: VyseColors.textDim, fontWeight: FontWeight.w600)),
             ),
         ]),
       ),
@@ -811,7 +811,7 @@ class _ProgressState extends State<_Progress> {
         builder: (context, pos, _) {
           final total = dur.inMilliseconds.toDouble();
           final at = _drag ?? (total <= 0 ? 0.0 : ((sentTo ?? pos).inMilliseconds / total).clamp(0.0, 1.0));
-          final time = TextStyle(fontSize: 11.5, color: VyseColors.textFaint, fontFeatures: [FontFeature.tabularFigures()]);
+          final time = TextStyle(fontSize: 12, color: VyseColors.textFaint, fontFeatures: [FontFeature.tabularFigures()]);
           return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             SizedBox(width: 44, child: Text(fmtClock(Duration(milliseconds: (at * total).round())), textAlign: TextAlign.right, style: time)),
             const SizedBox(width: 10),
@@ -908,8 +908,8 @@ class _QueuePanel extends StatelessWidget {
           Widget label(String text, int n) => Padding(
             padding: const EdgeInsets.fromLTRB(10, 14, 10, 6),
             child: Row(children: [
-              Expanded(child: Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.1, color: VyseColors.textDim))),
-              Text('$n', style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
+              Expanded(child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.1, color: VyseColors.textDim))),
+              Text('$n', style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
             ]),
           );
 
@@ -956,7 +956,7 @@ class _QueuePanel extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('NOW PLAYING', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1, color: accentOf(context))),
+                          Text('NOW PLAYING', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1, color: accentOf(context))),
                           Text(now.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
                           Text(now.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: VyseColors.textDim)),
                         ]),

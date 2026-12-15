@@ -102,7 +102,7 @@ class _MemberMenuState extends State<_MemberMenu> {
     final muted = _volume == 0;
     return Container(
       decoration: BoxDecoration(
-        color: VyseColors.surface,
+        color: VyseColors.panel,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: VyseColors.stroke),
       ),

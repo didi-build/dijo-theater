@@ -28,7 +28,7 @@ class AppearanceTab extends StatelessWidget {
   Widget build(BuildContext context) => SettingsParts(
     tab: 'Appearance',
     parts: [
-      SettingsPart('Look', 'Style, light or dark, interface size and the theme', Icons.palette_outlined, (context) => Column(
+      SettingsPart('Look', 'Style, interface size and the theme', Icons.palette_outlined, (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
             SettingsSection(title: 'Look', children: [
@@ -47,21 +47,6 @@ class AppearanceTab extends StatelessWidget {
                   ),
                 ),
               ),
-              // light or dark (a TV is always dark)
-              if (!PlatformDetector.isTV())
-                SettingsRow(
-                  title: 'Light or dark',
-                  subtitle: 'Dark by default. System follows your device',
-                  below: SettingsSegmented<String>(
-                    setting: AppSettings.themeMode,
-                    options: const ['dark', 'light', 'system'],
-                    label: (m) => switch (m) {
-                      'light' => 'Light',
-                      'system' => 'System',
-                      _ => 'Dark',
-                    },
-                  ),
-                ),
               const _ScaleRow(),
             ]),
             Padding(

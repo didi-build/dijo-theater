@@ -16,7 +16,7 @@ Future<void> showAccountSheet(BuildContext context, {bool register = false, bool
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.panel,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (context) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -28,7 +28,7 @@ Future<void> showAccountSheet(BuildContext context, {bool register = false, bool
     context: context,
     barrierColor: Colors.black.withValues(alpha: .65),
     builder: (context) => Dialog(
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.panel,
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),

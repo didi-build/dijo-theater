@@ -210,7 +210,7 @@ class _AvatarPickerState extends State<_AvatarPicker> {
     final phone = Layout.isPhone(context);
     final size = MediaQuery.sizeOf(context);
     return Dialog(
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.panel,
       insetPadding: EdgeInsets.all(phone ? 12 : 40),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
@@ -445,7 +445,7 @@ class _SourceSwitch extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Text(sub, style: TextStyle(fontSize: 10.5, color: VyseColors.textFaint)),
+                    Text(sub, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
                   ],
                 ),
               ),

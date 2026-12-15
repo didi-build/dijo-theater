@@ -46,7 +46,7 @@ class PartyTab extends StatelessWidget {
         children: [
           Text(
             'PREVIEW',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .8, color: VyseColors.textDim),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .8, color: VyseColors.textDim),
           ),
           const SizedBox(height: 10),
           ConstrainedBox(

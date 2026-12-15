@@ -24,7 +24,7 @@ class LivePill extends StatelessWidget {
           const Icon(Icons.circle, size: 6, color: Colors.white),
           const SizedBox(width: 4),
           Text(text.isEmpty ? 'LIVE' : 'LIVE  $text',
-              style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: .4, color: Colors.white)),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .4, color: Colors.white)),
         ]),
       );
 }
@@ -73,7 +73,7 @@ class MatchCard extends StatelessWidget {
             if (m.leagueLogo != null) ...[TeamBadge(url: m.leagueLogo, size: 16), const SizedBox(width: 7)],
             Expanded(
               child: Text(m.league.name,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
             ),
             if (live)
               LivePill(m.status)
@@ -128,7 +128,7 @@ class MatchCard extends StatelessWidget {
                   return Text(channels.isEmpty ? 'Search your portals' : channels,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, color: hovered ? VyseColors.textDim : VyseColors.textFaint));
+                      style: TextStyle(fontSize: 12, color: hovered ? VyseColors.textDim : VyseColors.textFaint));
                 },
               ),
             ),

@@ -92,7 +92,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Where it is', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(width: 380, child: SelectableText(path, style: TextStyle(color: VyseColors.textDim, height: 1.45, fontSize: 13))),
@@ -116,7 +116,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(done ? 'Delete this download?' : 'Stop and remove this download?', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(
@@ -147,8 +147,8 @@ class _DownloadsPageState extends State<DownloadsPage> {
     final top = Layout.windowChrome(context) + (phone ? 12 : 24);
     final desktop = (Platform.isWindows || Platform.isMacOS || Platform.isLinux) && !LinuxTv.isTv; // (an LG or a Samsung TV says it is Linux)
 
-    return ColoredBox(
-      color: VyseColors.bg,
+    return PageGround(
+      material: false,
       child: ListenableBuilder(
         listenable: Downloads.instance,
         builder: (context, _) {
@@ -173,7 +173,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Downloads', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+                                  PageTitle('Downloads', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8)),
                                   const SizedBox(height: 6),
                                   Text(
                                     all.isEmpty
@@ -322,7 +322,7 @@ class _DownloadCard extends StatelessWidget {
               value: d.state == DownloadState.running && d.progress == null ? null : (d.progress ?? 0),
               minHeight: 5,
               backgroundColor: VyseColors.ink.withValues(alpha: .08),
-              color: failed ? const Color(0xFFFF6B6B) : (d.state == DownloadState.paused ? VyseColors.textFaint : VyseColors.accent),
+              color: failed ? VyseColors.danger : (d.state == DownloadState.paused ? VyseColors.textFaint : VyseColors.accent),
             ),
           ),
           const SizedBox(height: 7),
@@ -334,7 +334,7 @@ class _DownloadCard extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             height: 1.35,
-            color: failed ? const Color(0xFFFF9C9C) : VyseColors.textDim,
+            color: failed ? VyseColors.danger : VyseColors.textDim,
             fontWeight: FontWeight.w500,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),

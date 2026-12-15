@@ -302,8 +302,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
     if (_empty) {
       final phone = Layout.isPhone(context);
-      return ColoredBox(
-        color: VyseColors.bg,
+      return PageGround(
+        material: false,
         child: ListView(
           padding: EdgeInsets.fromLTRB(phone ? 16.0 : Layout.inset(context), top, phone ? 16.0 : 40.0, 40),
           children: [
@@ -314,8 +314,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
       );
     }
 
-    return ColoredBox(
-      color: VyseColors.bg,
+    return PageGround(
+      material: false,
       child: Stack(children: [
         // Soft haze in the theme's accent, in the corner so the page isn't a flat slab.
         const Positioned(top: -220, right: -160, child: _Haze()),
@@ -395,7 +395,7 @@ class _Header extends StatelessWidget {
       ],
       FadeSlideIn(
         offset: 10,
-        child: Text(title,
+        child: PageTitle(title,
             style: TextStyle(fontSize: phone ? 28 : 32, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
       ),
       const SizedBox(height: 6),
@@ -735,14 +735,15 @@ class _DiscoverCard extends StatelessWidget {
                 Text(media.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.2)),
+                    // (over the picture's dark shade: light words, whatever the page's look)
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.2, color: VyseDark.text)),
                 const SizedBox(height: 3),
                 Row(children: [
-                  Text(media.year ?? '—', style: TextStyle(fontSize: 10.5, color: VyseColors.textDim)),
+                  Text(media.year ?? '—', style: const TextStyle(fontSize: 12, color: VyseDark.textDim)),
                   const Spacer(),
                   const Icon(Icons.star_rounded, size: 12, color: VyseColors.star),
                   const SizedBox(width: 2),
-                  Text(media.rating.toStringAsFixed(1), style: const TextStyle(fontSize: 10.5, color: VyseColors.star)),
+                  Text(media.rating.toStringAsFixed(1), style: const TextStyle(fontSize: 12, color: VyseColors.star)),
                 ]),
               ]),
             ),
@@ -866,7 +867,7 @@ class _PillRow extends StatelessWidget {
                       ),
                       if (o.note != null) ...[
                         const SizedBox(width: 6),
-                        Text(o.note!, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VyseColors.textFaint)),
+                        Text(o.note!, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VyseColors.textFaint)),
                       ],
                     ]),
                   );
@@ -972,7 +973,7 @@ class _FiltersButton extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                         decoration: BoxDecoration(color: VyseColors.accent, borderRadius: BorderRadius.circular(10)),
                         child: Text('$count',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: VyseColors.onAccent)),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: VyseColors.onAccent)),
                       ),
               ),
             ]),
@@ -1217,7 +1218,7 @@ class _FilterPanel extends StatelessWidget {
         ),
       ),
       Text(q.hasRating ? _ratingLabel(q.minRating, q.maxRating) : 'Any score',
-          style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
+          style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
       const _Label('Number of ratings'),
       Wrap(spacing: 6, runSpacing: 6, children: [
         for (final (label, v) in const [('Auto', null), ('100+', 100), ('1K+', 1000), ('10K+', 10000)])

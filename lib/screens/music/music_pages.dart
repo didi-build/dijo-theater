@@ -517,7 +517,7 @@ class _MyPlaylistPageState extends State<MyPlaylistPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.bg,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Delete ${p.name}?', style: const TextStyle(fontWeight: FontWeight.w800)),
         content: Text("It's removed from every device you're signed in on.", style: TextStyle(color: VyseColors.textDim, height: 1.4)),
@@ -929,7 +929,7 @@ class _ArtTile extends StatelessWidget {
     const SizedBox(height: 8),
     Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
     const SizedBox(height: 2),
-    Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
+    Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
   ]);
 }
 

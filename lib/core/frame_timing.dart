@@ -83,7 +83,7 @@ class _ReadoutState extends State<_Readout> {
             // (the app's own letters: this sits above the pages, where no page's text style reaches)
             style: (Theme.of(context).textTheme.bodySmall ?? const TextStyle()).copyWith(
               color: const Color(0xFFFFFFFF),
-              fontSize: 11,
+              fontSize: 12,
               height: 1.3,
               decoration: TextDecoration.none,
               fontWeight: FontWeight.w500,

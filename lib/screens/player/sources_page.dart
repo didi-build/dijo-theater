@@ -504,8 +504,11 @@ class _SourcesPageState extends State<SourcesPage> {
 
   void _openAddons() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProfilePage(addons: true)));
 
+  // (dark in the light app: it sits over the film's picture, on the way to the player)
   @override
-  Widget build(BuildContext context) => Focus(
+  Widget build(BuildContext context) => StageTheme(child: Builder(builder: _build));
+
+  Widget _build(BuildContext context) => Focus(
     autofocus: true,
     onKeyEvent: (_, e) {
       if (e is KeyDownEvent && (e.logicalKey == LogicalKeyboardKey.escape || e.logicalKey == LogicalKeyboardKey.backspace)) {

@@ -88,7 +88,7 @@ class _HistoryPageState extends State<HistoryPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: VyseColors.bg,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Clear watch history?', style: TextStyle(fontWeight: FontWeight.w800)),
         content: Text(
@@ -143,7 +143,7 @@ class _HistoryPageState extends State<HistoryPage> {
                       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('Watch History', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+                            PageTitle('Watch History', style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8)),
                             const SizedBox(height: 6),
                             Text(
                               all.isEmpty
@@ -424,7 +424,7 @@ class _HistoryRow extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     '$watchedEps episodes watched${e.episodesFinished > 0 ? ' · ${e.episodesFinished} finished' : ''}',
-                    style: TextStyle(fontSize: 11.5, color: VyseColors.textDim, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 12, color: VyseColors.textDim, fontWeight: FontWeight.w600),
                   ),
                 ],
                 SizedBox(height: phone ? 8 : 10),
@@ -506,7 +506,7 @@ class _FinishedBadge extends StatelessWidget {
     child: const Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(Icons.check_circle_rounded, size: 12, color: Color(0xFF3DDC97)),
       SizedBox(width: 4),
-      Text('Finished', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Color(0xFF3DDC97))),
+      Text('Finished', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF3DDC97))),
     ]),
   );
 }

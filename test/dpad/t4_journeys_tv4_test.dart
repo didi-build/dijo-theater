@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vyse_tv/data/anime/anilist.dart';
+import 'package:vyse_tv/core/sunset_ground.dart';
+import 'package:vyse_tv/core/theme.dart' show VyseColors;
 import 'package:vyse_tv/data/app_settings.dart';
 import 'package:vyse_tv/data/playback/watch_progress.dart';
 import 'package:vyse_tv/screens/player/player_page.dart';
@@ -110,8 +112,12 @@ void main() {
     final card = find.byWidgetPredicate((w) => w is Focus && identical(w.focusNode, node));
     final chrome = t.renderObject<RenderFocusChrome>(find.descendant(of: card, matching: find.byType(FocusChrome)).first);
     // (the TV look: TV M3's card, the portrait in a 2:3 frame with the name and role under it)
+    // Sunset glass (2026-12-15): the card is one piece, the portrait over a glass plate with the
+    // name and role, and the ring goes round the whole of it, so the ring is measured against that
     final portrait = t.renderObject<RenderBox>(find.descendant(of: card, matching: find.byType(ClipRRect)).first);
-    expect(portrait.size, const Size(124, 186));
+    if (!VyseColors.sunset) expect(portrait.size, const Size(124, 186));
+    final picture = t.renderObject<RenderBox>(find.descendant(of: card, matching: find.byType(AspectRatio)).first);
+    expect(picture.size, const Size(124, 186));
     final drawn = MatrixUtils.transformRect(portrait.getTransformTo(chrome), Offset.zero & portrait.size);
     final ring = chrome.shape!.inset.deflateRect(Offset.zero & chrome.size);
     debugPrint('card ${chrome.size}, portrait as drawn $drawn, ring $ring');
@@ -346,6 +352,10 @@ void main() {
   // frame for as long as Home was open (the rest of the work, after upstream, is in MainActivity.kt
   // and main.dart, and only a TV can show it).
   testWidgets('on a TV Home at rest draws nothing: the hero picture holds still, and a new slide is a short fade', (t) async {
+    // the sunset's lava drift moves on TV from baked pictures until a real TV is tried
+    // (SunsetGround.driftOnTv); held still here, as in tv_cost_test, to measure the rest
+    SunsetGround.debugMoving = false;
+    addTearDown(() => SunsetGround.debugMoving = null);
     await Bed.pumpShell(t);
     await t.pump(const Duration(seconds: 2));
     expect(find.byType(HeroCarousel), findsOneWidget);

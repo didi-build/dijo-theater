@@ -285,7 +285,7 @@ class _ResumeCardState extends State<_ResumeCard> {
         // holding OK does what a long press does: the menu
         onLongPress: _menu,
         // (the ring goes round the card, not the name under it)
-        focusInset: below == null ? EdgeInsets.zero : const EdgeInsets.only(bottom: CardName.height),
+        focusInset: below == null ? EdgeInsets.zero : EdgeInsets.only(bottom: CardName.height),
         builder: (context, hovered, pressed) => _withBelow(below, AnimatedScale(
           scale: pressed ? .98 : (hovered ? 1.02 : 1),
           duration: const Duration(milliseconds: 160),
@@ -346,9 +346,9 @@ class _ResumeCardState extends State<_ResumeCard> {
                         sub,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11.5, height: 1.2, fontWeight: FontWeight.w600, color: Color(0xFFD5D7E2)),
+                        style: const TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: Color(0xFFD5D7E2)),
                       ),
-                    Text(left, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, height: 1.25, fontWeight: FontWeight.w700, color: VyseColors.accent)),
+                    Text(left, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.25, fontWeight: FontWeight.w700, color: VyseColors.accent)),
                   ]),
                 )
               else
@@ -387,7 +387,7 @@ class _ResumeCardState extends State<_ResumeCard> {
                         sub,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFFD5D7E2)),
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFFD5D7E2)),
                       ),
                     ),
                     Container(
@@ -396,7 +396,7 @@ class _ResumeCardState extends State<_ResumeCard> {
                       margin: const EdgeInsets.symmetric(horizontal: 7),
                       decoration: BoxDecoration(color: VyseColors.textFaint, shape: BoxShape.circle),
                     ),
-                    Text(left, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: VyseColors.accent)),
+                    Text(left, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: VyseColors.accent)),
                   ]),
                 ]),
               ),
@@ -443,16 +443,19 @@ class _ResumeCardState extends State<_ResumeCard> {
                 right: 0,
                 bottom: 0,
                 child: Stack(children: [
-                  Container(height: 3, color: VyseColors.ink.withValues(alpha: .16)),
+                  // (Sunset glass: white on a dark track, thicker; ink on the picture was lost)
+                  Container(height: VyseColors.sunset ? 5 : 3, color: VyseColors.sunset ? Colors.black.withValues(alpha: .5) : VyseColors.ink.withValues(alpha: .16)),
                   if (fraction > 0)
                   FractionallySizedBox(
                     widthFactor: fraction,
                     child: Container(
-                      height: 3,
-                      decoration: BoxDecoration(
-                        color: VyseColors.accent,
-                        boxShadow: [BoxShadow(color: VyseColors.accent.withValues(alpha: .7), blurRadius: 8)],
-                      ),
+                      height: VyseColors.sunset ? 5 : 3,
+                      decoration: VyseColors.sunset
+                          ? const BoxDecoration(color: Colors.white)
+                          : BoxDecoration(
+                              color: VyseColors.accent,
+                              boxShadow: [BoxShadow(color: VyseColors.accent.withValues(alpha: .7), blurRadius: 8)],
+                            ),
                     ),
                   ),
                 ]),
@@ -521,10 +524,14 @@ extension on _ResumeCardState {
             right: 0,
             bottom: 0,
             child: Container(
-              height: 4,
+              // (Sunset glass: white on a dark track, thicker; ink on the picture was lost, 2026-12-15)
+              height: VyseColors.sunset ? 6 : 4,
               color: Colors.black.withValues(alpha: .5),
               alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(widthFactor: fraction.clamp(0.0, 1.0), child: ColoredBox(color: scheme.primary, child: const SizedBox.expand())),
+              child: FractionallySizedBox(
+                widthFactor: fraction.clamp(0.0, 1.0),
+                child: ColoredBox(color: VyseColors.sunset ? Colors.white : scheme.primary, child: const SizedBox.expand()),
+              ),
             ),
           ),
       ]),

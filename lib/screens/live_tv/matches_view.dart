@@ -163,7 +163,7 @@ class _MatchesViewState extends State<MatchesView> {
             Padding(
               padding: EdgeInsets.fromLTRB(inset, 4, right, 0),
               child: Text('Fixtures and US listings from ESPN. International channels added by VyseTV.',
-                  style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+                  style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
             ),
           ],
         ]);
@@ -202,8 +202,8 @@ class _MatchPageState extends State<MatchPage> {
     final tileW = phone ? 230.0 : (MediaQuery.sizeOf(context).width * .2).clamp(250.0, 340.0);
     final when = '${_weekdays[m.start.weekday - 1]} ${m.start.day} ${_months[m.start.month - 1]}  ·  ${hhmm(m.start)}';
 
-    return ColoredBox(
-      color: VyseColors.bg,
+    return PageGround(
+      material: false,
       child: Stack(children: [
         const Positioned(top: -220, right: -160, child: PageGlow()),
         PageScrollbar(
@@ -251,7 +251,7 @@ class _MatchPageState extends State<MatchPage> {
                         ]),
                       )
                     else
-                      Text(m.name, style: TextStyle(fontSize: phone ? 26 : 38, fontWeight: FontWeight.w800, letterSpacing: -1.1, height: 1.05)),
+                      PageTitle(m.name, style: TextStyle(fontSize: phone ? 26 : 38, fontWeight: FontWeight.w800, letterSpacing: -1.1, height: 1.05)),
                     const SizedBox(height: 18),
                     Text([when, ?m.venue].join('  ·  '), style: TextStyle(fontSize: 13, color: VyseColors.textSoft)),
                   ]),
@@ -295,7 +295,7 @@ class _MatchPageState extends State<MatchPage> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                                   decoration: BoxDecoration(color: Colors.black.withValues(alpha: .78), borderRadius: BorderRadius.circular(5)),
-                                  child: Text(l, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                                  child: Text(l, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white)),
                                 ),
                             ]),
                           ),
@@ -331,7 +331,7 @@ class _BigSide extends StatelessWidget {
     return Column(children: [
       TeamBadge(url: team.logo, size: phone ? 64 : 96),
       const SizedBox(height: 12),
-      Text(team.name,
+      PageTitle(team.name,
           maxLines: 2,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,

@@ -21,7 +21,7 @@ class DangerTab extends StatelessWidget {
       await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: VyseColors.surface,
+          backgroundColor: VyseColors.panel,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           content: Text(body, style: TextStyle(color: VyseColors.textDim)),
@@ -29,7 +29,7 @@ class DangerTab extends StatelessWidget {
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text(action, style: const TextStyle(color: settingsDanger, fontWeight: FontWeight.w700)),
+              child: Text(action, style: TextStyle(color: settingsDanger, fontWeight: FontWeight.w700)),
             ),
           ],
         ),
@@ -145,7 +145,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     title: const Text('Delete your account?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
     content: SizedBox(

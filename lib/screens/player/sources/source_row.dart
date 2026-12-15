@@ -42,7 +42,7 @@ class _SourceRow extends StatelessWidget {
 
   static Widget get _now => Text(
     'NOW PLAYING',
-    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseColors.accent),
+    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseColors.accent),
   );
 
   @override

@@ -108,8 +108,8 @@ class _DetailsPageState extends State<DetailsPage> {
         onPointerDown: (e) {
           if (e.buttons & kBackMouseButton != 0) _back();
         },
-        child: ColoredBox(
-          color: VyseColors.bg,
+        child: PageGround(
+          material: false,
           child: Stack(
             children: [
               Positioned.fill(
@@ -401,6 +401,56 @@ class _RenderMeasureSize extends RenderProxyBox {
 
 // ───────────────────────── Backdrop ─────────────────────────
 
+/// Sunset glass: how wide a title page's framed picture is.
+double framedArtWidth(BuildContext context) => (MediaQuery.sizeOf(context).width * .4).clamp(280.0, 720.0);
+
+/// Sunset glass: how wide the title and the overview may run, beside the framed picture (the
+/// buttons under them keep the whole width); 680 otherwise.
+double framedTextWidth(BuildContext context) {
+  if (!VyseColors.sunset || Layout.isPhone(context)) return 680;
+  final room = MediaQuery.sizeOf(context).width - Layout.inset(context) - 40 - framedArtWidth(context) - 32;
+  return room.clamp(240.0, 680.0);
+}
+
+/// Sunset glass: a title's picture in a glass frame at the top right, scrolling with the page,
+/// the words on the sunset beside it.
+class _FramedArt extends StatelessWidget {
+  const _FramedArt({required this.url, required this.scroll});
+  final String? url;
+  final ScrollController scroll;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = framedArtWidth(context);
+    return ListenableBuilder(
+      listenable: scroll,
+      builder: (context, _) {
+        final off = scroll.hasClients ? scroll.offset : 0.0;
+        return Stack(children: [
+          Positioned(
+            right: 40,
+            top: Layout.topChrome(context) + 22 - off,
+            width: w,
+            height: w * 9 / 16,
+            child: GlassFrame(
+              child: url == null
+                  ? ColoredBox(color: VyseColors.surface)
+                  : CachedNetworkImage(
+                      imageUrl: url!,
+                      fit: BoxFit.cover,
+                      memCacheWidth: (w * MediaQuery.devicePixelRatioOf(context)).round(),
+                      filterQuality: FilterQuality.low,
+                      fadeInDuration: Lean.on ? Duration.zero : const Duration(milliseconds: 400),
+                      errorWidget: (_, _, _) => ColoredBox(color: VyseColors.surface),
+                    ),
+            ),
+          ),
+        ]);
+      },
+    );
+  }
+}
+
 class _Backdrop extends StatelessWidget {
   const _Backdrop({required this.media, required this.scroll});
   final Media media;
@@ -410,6 +460,9 @@ class _Backdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = VyseColors.bg;
     final url = media.backdrop(Layout.isPhone(context) ? 'w780' : backdropSize);
+    // Sunset glass: the picture in a glass frame at the top right (_FramedArt), in place of a
+    // dimmed picture under the whole page
+    if (VyseColors.sunset && !Layout.isPhone(context)) return _FramedArt(url: url, scroll: scroll);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -553,7 +606,7 @@ class _InfoColumn extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _TitleBlock(media: media, details: details),
+      ConstrainedBox(constraints: BoxConstraints(maxWidth: framedTextWidth(context)), child: _TitleBlock(media: media, details: details)),
       const SizedBox(height: 18),
       _Body(media: media, details: details),
     ],
@@ -580,8 +633,11 @@ class _TitleBlock extends StatelessWidget {
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
           textAlign: centered ? TextAlign.center : TextAlign.start,
-          // (the TV look: TV M3's display type, and no blurred shadow to draw)
-          style: tvLook
+          // (Sunset glass: Anton, in ink. The TV look: TV M3's display type, and no
+          // blurred shadow to draw)
+          style: VyseColors.sunset
+              ? TextStyle(fontFamily: brandDisplayFont, fontSize: compact ? 34 : (tvLook ? 48 : 56), height: .98, color: VyseColors.text)
+              : tvLook
               ? const TextStyle(fontSize: 36, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -.5)
               : TextStyle(
                   fontSize: compact ? 26 : 34,
@@ -658,7 +714,7 @@ class _MetaLine extends StatelessWidget {
             const SizedBox(width: 3),
             Text(
               media.rating.toStringAsFixed(1),
-              style: const TextStyle(color: VyseColors.star, fontWeight: FontWeight.w700, fontSize: 13),
+              style: TextStyle(color: VyseColors.ratingText, fontWeight: FontWeight.w700, fontSize: 13),
             ),
             if (d != null && d.voteCount > 0) ...[
               const SizedBox(width: 4),
@@ -675,7 +731,7 @@ class _MetaLine extends StatelessWidget {
             ),
             child: Text(
               d!.certification!,
-              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: VyseColors.textDim),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: VyseColors.textDim),
             ),
           ),
       ],
@@ -724,7 +780,7 @@ class _GenreChip extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: VyseColors.ink.withValues(alpha: .16))),
-          child: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
+          child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
         );
       }
       final genre = r.catalog.genres.firstWhere((g) => g.toLowerCase() == label.toLowerCase());
@@ -741,7 +797,7 @@ class _GenreChip extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: VyseColors.ink.withValues(alpha: .08)),
-        child: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
+        child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
       );
       if (r == null) return chip;
       final genre = r.catalog.genres.firstWhere((g) => g.toLowerCase() == label.toLowerCase());
@@ -751,7 +807,7 @@ class _GenreChip extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: VyseColors.ink.withValues(alpha: hovered ? .16 : .08)),
-          child: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim)),
+          child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim)),
         ),
       );
     }
@@ -769,7 +825,7 @@ class _GenreChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim),
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textDim),
       ),
     ),
   );
@@ -804,7 +860,7 @@ class _Body extends StatelessWidget {
           delay: const Duration(milliseconds: 170),
           offset: 10,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
+            constraints: BoxConstraints(maxWidth: framedTextWidth(context)),
             child: Text(
               media.overview.isEmpty ? 'No overview yet.' : media.overview,
               textAlign: align,
@@ -1303,7 +1359,7 @@ class _FranchiseCard extends StatelessWidget {
           ? Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(color: Colors.black.withValues(alpha: .72), borderRadius: BorderRadius.circular(4)),
-              child: const Text('Viewing', style: TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w800, color: Colors.white)),
+              child: const Text('Viewing', style: TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w800, color: Colors.white)),
             )
           : ValueListenableBuilder<List<WatchEntry>>(
               valueListenable: WatchProgress.entries,
@@ -1391,7 +1447,7 @@ class _CastTile extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.left,
-          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textSoft),
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: hovered ? VyseColors.text : VyseColors.textSoft),
         ),
         const SizedBox(height: 2),
         Text(
@@ -1399,7 +1455,7 @@ class _CastTile extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.left,
-          style: TextStyle(fontSize: 10.5, color: VyseColors.textFaint),
+          style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
         ),
       ],
     ),
@@ -1492,7 +1548,7 @@ class _VideoCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
                   ),
-                  Text(video.type, style: TextStyle(fontSize: 10.5, color: VyseColors.textDim)),
+                  Text(video.type, style: TextStyle(fontSize: 12, color: VyseColors.textDim)),
                 ],
               ),
             ),

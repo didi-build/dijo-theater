@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app icon's and TV banner's ground: Golden Hour (lib/core/theme.dart, goldenHourScheme.surface) -->
+    <color name="ic_launcher_background">#0D0A0A</color>
+    <!-- The launch window before Flutter draws: the sunset's orange, behind the splash (sunsetGradient) -->
+    <color name="launch_background">#F2601E</color>
+</resources>

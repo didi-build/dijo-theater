@@ -49,8 +49,7 @@ class _MusicPageFrameState extends State<MusicPageFrame> {
     // inside the music frame its top bar has the back button
     final framed = LayoutFrame.of(context) != null;
     final top = framed ? 6.0 : Layout.topChrome(context) + (phone ? 12 : 30);
-    return Material(
-      color: VyseColors.bg,
+    return PageGround(
       child: Stack(children: [
         Positioned.fill(child: MusicBackdrop(url: widget.art, scroll: _scroll)),
         PageScrollbar(
@@ -187,7 +186,7 @@ class MusicHero extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: phone ? CrossAxisAlignment.center : CrossAxisAlignment.start,
                 children: [
-                  Text(kind.toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: accentOf(context))),
+                  Text(kind.toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: accentOf(context))),
                   const SizedBox(height: 8),
                   Text(
                     title,
@@ -437,7 +436,7 @@ class _PlaylistPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final lists = MusicLibrary.playlists;
     return Dialog(
-      backgroundColor: VyseColors.bg,
+      backgroundColor: VyseColors.panel,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: VyseColors.stroke)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420, maxHeight: 560),
@@ -578,7 +577,7 @@ class _PlaylistEditorState extends State<_PlaylistEditor> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: VyseColors.bg,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: VyseColors.stroke)),
     title: Text(widget.existing == null ? 'New playlist' : 'Edit playlist', style: const TextStyle(fontWeight: FontWeight.w800)),
     content: SizedBox(
@@ -744,7 +743,7 @@ class YtArtistCard extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 10.5, color: VyseColors.textFaint),
+        style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
       ),
     ]),
   );

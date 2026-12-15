@@ -348,7 +348,7 @@ class _RoomPageState extends State<RoomPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Edit room', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: SizedBox(
@@ -387,7 +387,7 @@ class _RoomPageState extends State<RoomPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.bg,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Remove ${m.name}?', style: const TextStyle(fontWeight: FontWeight.w800)),
         content: Text("They can't come back for 10 minutes.", style: TextStyle(color: VyseColors.textDim)),
@@ -413,8 +413,7 @@ class _RoomPageState extends State<RoomPage> {
     final phone = Layout.isPhone(context);
     final side = phone ? 12.0 : Layout.inset(context);
     if (room == null) {
-      return Material(
-        color: VyseColors.bg,
+      return PageGround(
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -515,8 +514,7 @@ class _RoomPageState extends State<RoomPage> {
       },
       onCancelReply: () => setState(() => _replying = null),
     );
-    return Material(
-      color: VyseColors.bg,
+    return PageGround(
       // The page is laid out for the room it really has: the window's, less the keyboard.
       child: LayoutBuilder(
         builder: (context, page) {
@@ -1011,7 +1009,7 @@ class _VoiceBar extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          backgroundColor: VyseColors.surface,
+          backgroundColor: VyseColors.panel,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: const Text('Voice settings', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           content: SizedBox(
@@ -1267,7 +1265,7 @@ class _Tile extends StatelessWidget {
                     if (away && !phone)
                       Padding(
                         padding: EdgeInsets.only(top: 2),
-                        child: Text('connecting…', style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+                        child: Text('connecting…', style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
                       ),
                   ],
                 ),
@@ -1425,7 +1423,7 @@ class _WatchTile extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                     decoration: BoxDecoration(color: const Color(0xFFE5484D), borderRadius: BorderRadius.circular(5)),
-                    child: const Text('LIVE', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: .6)),
+                    child: const Text('LIVE', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .6)),
                   ),
                   const SizedBox(width: 9),
                   Expanded(
@@ -1463,7 +1461,7 @@ String keyName(LogicalKeyboardKey k) => k.keyLabel.trim().isNotEmpty ? k.keyLabe
 Future<LogicalKeyboardKey?> _askKey(BuildContext context) => showDialog<LogicalKeyboardKey>(
   context: context,
   builder: (ctx) => AlertDialog(
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     title: const Text('Press a key', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
     content: Focus(

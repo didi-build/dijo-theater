@@ -25,8 +25,7 @@ class PartyPage extends StatelessWidget {
   const PartyPage({super.key});
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: VyseColors.bg,
+  Widget build(BuildContext context) => PageGround(
     child: ValueListenableBuilder<AccountUser?>(
       valueListenable: Account.user,
       builder: (context, u, _) => AnimatedSwitcher(
@@ -104,8 +103,8 @@ class _Art extends StatelessWidget {
     height: 84,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(26),
-      gradient: LinearGradient(colors: [VyseColors.accent, VyseColors.violet], begin: Alignment.topLeft, end: Alignment.bottomRight),
-      boxShadow: [BoxShadow(color: VyseColors.violet.withValues(alpha: .4), blurRadius: 40, offset: const Offset(0, 12))],
+      gradient: LinearGradient(colors: [VyseColors.accent, VyseColors.dusk], begin: Alignment.topLeft, end: Alignment.bottomRight),
+      boxShadow: [BoxShadow(color: VyseColors.dusk.withValues(alpha: .4), blurRadius: 40, offset: const Offset(0, 12))],
     ),
     child: Icon(icon, size: 40, color: Colors.white),
   );
@@ -372,7 +371,7 @@ class _HomeState extends State<_Home> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    PageTitle(
                       'Party',
                       style: TextStyle(fontSize: phone ? 26 : 34, fontWeight: FontWeight.w900, letterSpacing: -.8),
                     ),

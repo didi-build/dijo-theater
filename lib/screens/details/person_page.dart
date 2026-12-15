@@ -66,8 +66,8 @@ class _PersonPageState extends State<PersonPage> {
         onPointerDown: (e) {
           if (e.buttons & kBackMouseButton != 0) _back();
         },
-        child: ColoredBox(
-          color: VyseColors.bg,
+        child: PageGround(
+          material: false,
           child: FutureBuilder<PersonDetails>(
             future: _details,
             builder: (context, snap) {
@@ -162,6 +162,8 @@ class _Backdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // (Sunset glass: no dimmed film behind a person's page; their photo is the picture)
+    if (VyseColors.sunset) return const SizedBox.shrink();
     final bg = VyseColors.bg;
     return Stack(fit: StackFit.expand, children: [
       ScrollVeil(
@@ -380,7 +382,7 @@ class _Stat extends StatelessWidget {
             child: Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
           ),
         ]),
       );
@@ -955,7 +957,7 @@ class _CreditRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: VyseColors.ink.withValues(alpha: .18)),
                 ),
-                child: Text(m.kind, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
+                child: Text(m.kind, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VyseColors.textDim)),
               ),
             ],
             const SizedBox(width: 12),

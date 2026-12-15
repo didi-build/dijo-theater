@@ -132,7 +132,7 @@ class MiniChatBubble extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: const Color(0xFFF23F43), borderRadius: BorderRadius.circular(10), border: Border.all(color: VyseColors.bg, width: 2)),
-                  child: Text(unread > 9 ? '9+' : '$unread', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1)),
+                  child: Text(unread > 9 ? '9+' : '$unread', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white, height: 1)),
                 ),
               ),
             Positioned(
@@ -357,8 +357,8 @@ class _DmPageState extends State<DmPage> {
                       ValueListenableBuilder<Map<String, DateTime>>(
                         valueListenable: Dms.typing,
                         builder: (context, t, _) => t.containsKey(p.id)
-                            ? const Text('typing…', style: TextStyle(fontSize: 11.5, color: Color(0xFF3DDC97), fontWeight: FontWeight.w600))
-                            : Text('@${p.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: VyseColors.textDim)),
+                            ? const Text('typing…', style: TextStyle(fontSize: 12, color: Color(0xFF3DDC97), fontWeight: FontWeight.w600))
+                            : Text('@${p.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: VyseColors.textDim)),
                       ),
                     ],
                   ),
@@ -392,8 +392,7 @@ class _DmPageState extends State<DmPage> {
     // a real keyboard: Enter sends and Shift+Enter is a new line; a phone's has its own Send key
     final softKeys = hasSoftKeyboard || (!floating && phone);
     final p = widget.partner;
-    return Material(
-      color: VyseColors.bg,
+    return PageGround(
       child: LayoutBuilder(
         builder: (context, page) => Column(
         children: [
@@ -644,7 +643,7 @@ class _TimeDivider extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(
               '${today ? 'Today' : 'Yesterday'} ${_clock(time)}',
-              style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 12, color: VyseColors.textFaint, fontWeight: FontWeight.w600),
             ),
           ),
           Expanded(child: Divider(color: VyseColors.stroke)),
@@ -727,7 +726,7 @@ class _Bubble extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4, right: 4),
               child: Text(
                 status!,
-                style: TextStyle(fontSize: 11, color: VyseColors.textFaint, fontWeight: FontWeight.w600),
+                style: TextStyle(fontSize: 12, color: VyseColors.textFaint, fontWeight: FontWeight.w600),
               ),
             ),
         ],

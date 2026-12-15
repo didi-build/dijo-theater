@@ -423,7 +423,7 @@ class _FontDialogState extends State<_FontDialog> {
   Widget build(BuildContext context) {
     final current = SubtitleStyle.family;
     return Dialog(
-      backgroundColor: VyseColors.surfaceHi,
+      backgroundColor: VyseColors.panel,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: VyseColors.stroke)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460, maxHeight: 560),

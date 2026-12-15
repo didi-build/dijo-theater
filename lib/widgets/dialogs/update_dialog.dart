@@ -221,7 +221,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
           // while it's fetching or installing there's nothing behind the box to go back to
           canPop: !up.busy || stage == UpdateStage.checking,
           child: Dialog(
-            backgroundColor: VyseColors.surface,
+            backgroundColor: VyseColors.panel,
             insetPadding: EdgeInsets.symmetric(horizontal: size.width < 520 ? 16 : 24, vertical: 24),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: VyseColors.stroke)),
             child: Focus(

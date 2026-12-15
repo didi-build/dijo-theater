@@ -196,7 +196,7 @@ class TrackRow extends StatelessWidget {
                                 decoration: BoxDecoration(color: VyseColors.textFaint, borderRadius: BorderRadius.circular(3)),
                                 child: const Text(
                                   'E',
-                                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.black),
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.black),
                                 ),
                               ),
                               const SizedBox(width: 6),
@@ -389,7 +389,7 @@ class TrackCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: current ? accentOf(context) : VyseColors.text)),
           const SizedBox(height: 2),
-          Text(track.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint)),
+          Text(track.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
         ]);
       },
     );
@@ -453,7 +453,7 @@ class CoverTile extends StatelessWidget {
         subtitle,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 11.5, color: VyseColors.textFaint),
+        style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
       ),
     ],
   );
@@ -531,7 +531,7 @@ class ArtistTile extends StatelessWidget {
           Text(
             '${fmtCompact(artist.fanCount)} fans',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 10.5, color: VyseColors.textFaint),
+            style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
           ),
       ],
     ),
@@ -596,7 +596,7 @@ class MiniPlayer extends StatelessWidget {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize: 11.5,
+                                          fontSize: 12,
                                           color: p.error != null ? accentHotOf(context) : VyseColors.textDim,
                                         ),
                                       ),

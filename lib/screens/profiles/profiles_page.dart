@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/layout.dart';
 import '../../core/theme.dart';
@@ -165,8 +164,7 @@ class _WhoIsWatchingPageState extends State<WhoIsWatchingPage> {
       }),
       // (a Material, not a plain colour: it opens over the whole app, where nothing above it
       // gives the text its style)
-      child: Material(
-        color: VyseColors.bg,
+      child: PageGround(
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -193,7 +191,7 @@ class _WhoIsWatchingPageState extends State<WhoIsWatchingPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          SvgPicture.asset('assets/brand/vyse_helm.svg', width: phone ? 36 : (tv ? 42 : 46), height: phone ? 36 : (tv ? 42 : 46)),
+                          DijoMark(size: phone ? 36 : (tv ? 42 : 46)),
                           SizedBox(height: phone ? 18 : (tv ? 14 : 26)),
                           Text(
                             _manage ? 'Manage profiles' : "Who's watching?",
@@ -540,7 +538,7 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: VyseColors.surface,
+    backgroundColor: VyseColors.panel,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     title: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
     content: SizedBox(width: 440, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: body)),

@@ -464,10 +464,10 @@ class _SeasonNumber extends StatelessWidget {
             children: [
               Text(
                 season.number == 0 ? 'Specials' : '${season.episodes} episodes',
-                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
               ),
               if (season.year != null)
-                Text(season.year!, style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+                Text(season.year!, style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
             ],
           ),
         );
@@ -580,7 +580,7 @@ class _Preview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(code, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 1.6, color: VyseColors.accent)),
+        Text(code, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.6, color: VyseColors.accent)),
         const SizedBox(height: 8),
         Text(
           e.name,
@@ -609,7 +609,7 @@ class _Preview extends StatelessWidget {
                   const SizedBox(width: 3),
                   Text(
                     e.rating.toStringAsFixed(1),
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: VyseColors.star),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: VyseColors.ratingText),
                   ),
                 ],
               ),
@@ -961,10 +961,10 @@ class _RangeBar extends StatelessWidget {
         children: [
           Text(
             'EPISODES ${start + 1}–${start + size}',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: VyseColors.accent),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: VyseColors.accent),
           ),
           const SizedBox(width: 8),
-          Text('of $total', style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
+          Text('of $total', style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
           const Spacer(),
           _JumpBox(controller: goto, total: total, onJump: onJump),
           const SizedBox(width: 6),
@@ -1150,7 +1150,7 @@ class _Stop extends StatelessWidget {
           child: Text(
             '$number',
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: picked ? FontWeight.w800 : FontWeight.w600,
               color: picked ? VyseColors.text : VyseColors.textFaint,
               fontFeatures: const [FontFeature.tabularFigures()],
@@ -1193,7 +1193,7 @@ class _HoverCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Episode ${episode.number}', style: TextStyle(fontSize: 10, color: VyseColors.textFaint)),
+              Text('Episode ${episode.number}', style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
               Text(
                 episode.name,
                 maxLines: 1,

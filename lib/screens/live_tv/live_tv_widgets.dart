@@ -43,7 +43,7 @@ class _HoverCaption extends StatelessWidget {
                 Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.2)),
                 if (meta != null && meta!.isNotEmpty) ...[
                   const SizedBox(height: 3),
-                  Text(meta!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: VyseColors.textDim)),
+                  Text(meta!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: VyseColors.textDim)),
                 ],
               ]),
             ),
@@ -245,7 +245,7 @@ class InfoTile extends StatelessWidget {
                   Text(l,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11.5, color: i == 0 ? VyseColors.textFaint : VyseColors.textDim)),
+                      style: TextStyle(fontSize: 12, color: i == 0 ? VyseColors.textFaint : VyseColors.textDim)),
                 ],
               ]),
             ),

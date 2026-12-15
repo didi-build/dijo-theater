@@ -104,8 +104,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final right = pageRight(context);
     final top = Layout.topChrome(context) + (phone ? 12 : 30);
 
-    return Material(
-      color: VyseColors.bg,
+    return PageGround(
       child: Stack(
         children: [
           const Positioned(top: -220, right: -160, child: PageGlow()),

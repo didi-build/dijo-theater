@@ -39,7 +39,7 @@ class _SeekBarState extends State<SeekBar> {
             final max = total.inMilliseconds.toDouble().clamp(1.0, double.infinity);
             final value = (_drag ?? sentTo?.inMilliseconds.toDouble() ?? pos.inMilliseconds.toDouble()).clamp(0.0, max);
             final left = Duration(milliseconds: (max - value).round());
-            final style = TextStyle(fontSize: 11.5, color: VyseColors.textDim, fontFeatures: [FontFeature.tabularFigures()]);
+            final style = TextStyle(fontSize: 12, color: VyseColors.textDim, fontFeatures: [FontFeature.tabularFigures()]);
             return Column(children: [
               SliderTheme(
                 data: SliderThemeData(

@@ -271,8 +271,9 @@ class _HomePageState extends State<HomePage> {
     final heroH = phone
         ? (size.height * .74).clamp(460.0, 700.0)
         : tv
-            ? size.height * .8
-            : (size.height * .9).clamp(500.0, 1200.0);
+            // (Sunset glass: short enough that the whole first row shows under it, 2026-12-15)
+            ? size.height * (VyseColors.sunset ? .54 : .8)
+            : (size.height * (VyseColors.sunset ? .72 : .9)).clamp(500.0, 1200.0);
 
     // Settings > Appearance > Home (out of the box: classic, at the standard size)
     final cards = HomeLook.cards;
@@ -589,9 +590,9 @@ class _Footer extends StatelessWidget {
         const SizedBox(height: 22),
         const Row(
           children: [
-            VyseMark(size: 24),
+            DijoMark(size: 24),
             SizedBox(width: 8),
-            VyseWordmark(fontSize: 15),
+            DijoWordmark(fontSize: 17),
           ],
         ),
         const SizedBox(height: 10),
@@ -611,7 +612,7 @@ class _Footer extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           'This product uses the TMDB API but is not endorsed or certified by TMDB.',
-          style: TextStyle(fontSize: 11, color: VyseColors.textFaint),
+          style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
         ),
       ],
     ),
@@ -758,7 +759,7 @@ class _MenuLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-    child: Text(text, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseColors.textFaint)),
+    child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseColors.textFaint)),
   );
 }
 
@@ -807,7 +808,7 @@ class _SeedItem extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               [media.kind, media.year ?? ''].where((s) => s.isNotEmpty).join('  ·  '),
-              style: TextStyle(fontSize: 11, color: VyseColors.textFaint),
+              style: TextStyle(fontSize: 12, color: VyseColors.textFaint),
             ),
           ]),
         ),

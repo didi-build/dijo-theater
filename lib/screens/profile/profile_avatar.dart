@@ -16,7 +16,7 @@ class ProfileAvatar extends StatelessWidget {
       final fallback = Container(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: LinearGradient(colors: [VyseColors.violet, VyseColors.accentHot]),
+          gradient: LinearGradient(colors: [VyseColors.dusk, VyseColors.accentHot]),
         ),
         child: Icon(Icons.person_rounded, size: size * .6, color: Colors.white),
       );

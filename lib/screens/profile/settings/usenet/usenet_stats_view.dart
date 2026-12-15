@@ -35,7 +35,7 @@ class _UsenetStatisticsSectionState extends State<UsenetStatisticsSection> {
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VyseColors.surface,
+        backgroundColor: VyseColors.panel,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Reset statistics', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         content: Text('Clear all provider and indexer statistics? This cannot be undone.', style: TextStyle(color: VyseColors.textDim)),
@@ -205,7 +205,7 @@ class _Header extends StatelessWidget {
       maxLines: 1,
       softWrap: false,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseColors.accent),
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseColors.accent),
     ),
   );
 }
