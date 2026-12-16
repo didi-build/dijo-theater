@@ -552,6 +552,7 @@ class _FilmKeeps extends StatelessWidget {
                 icon: on ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                 label: on ? 'In favorites' : 'Add to favorites',
                 on: on,
+              tag: true,
                 onTap: () => Favorites.toggle(media),
               );
             },
@@ -565,6 +566,7 @@ class _FilmKeeps extends StatelessWidget {
                 icon: on ? Icons.watch_later_rounded : Icons.schedule_rounded,
                 label: on ? 'In watch later' : 'Add to watch later',
                 on: on,
+              tag: true,
                 onTap: () => TrackerHub.myListToggle(media),
               );
             },
@@ -578,6 +580,7 @@ class _FilmKeeps extends StatelessWidget {
                 icon: on ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded,
                 label: on ? 'Watched' : 'Mark watched',
                 on: on,
+              tag: true,
                 onTap: () => setFilmWatched(context, media, watched: !on, runtime: runtime),
               );
             },
@@ -592,11 +595,15 @@ class _FilmKeeps extends StatelessWidget {
 /// white glass with white words, solid white with an ember icon when [on]. Focused: the soft
 /// warm glow, the glass a little brighter.
 class _PagePill extends StatelessWidget {
-  const _PagePill({required this.icon, required this.label, required this.onTap, this.primary = false, this.on = false, this.autofocus = false});
+  const _PagePill({required this.icon, required this.label, required this.onTap, this.primary = false, this.on = false, this.autofocus = false, this.tag = false});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final bool primary, on, autofocus;
+
+  /// Drawn like the "Watched · date" badge (Didi): squarer, the subtle see-through white with
+  /// its thin white edge, white words; [on] shows only in the icon (filled) and the words.
+  final bool tag;
 
   @override
   Widget build(BuildContext context) {
@@ -605,7 +612,7 @@ class _PagePill extends StatelessWidget {
       onTap: onTap,
       autofocus: autofocus,
       builder: (context, focused, pressed) {
-        final ink = on ? sunsetInk : Colors.white;
+        final ink = on && !tag ? sunsetInk : Colors.white;
         return AnimatedScale(
           scale: pressed ? .96 : 1,
           duration: const Duration(milliseconds: 120),
@@ -614,19 +621,32 @@ class _PagePill extends StatelessWidget {
             curve: Curves.easeOutCubic,
             padding: primary
                 ? EdgeInsets.symmetric(horizontal: 30 * u, vertical: 13 * u)
-                : EdgeInsets.fromLTRB(18 * u, 12 * u, 22 * u, 12 * u),
-            decoration: BoxDecoration(
+                : (tag ? EdgeInsets.fromLTRB(14 * u, 10 * u, 18 * u, 10 * u) : EdgeInsets.fromLTRB(18 * u, 12 * u, 22 * u, 12 * u)),
+            decoration: tag
+                ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(10 * u),
+                    color: Colors.white.withValues(alpha: focused ? .34 : .2),
+                    border: Border.all(color: Colors.white.withValues(alpha: focused ? .7 : .38), width: u),
+                    boxShadow: focused ? _glowAt(u) : const [],
+                  )
+                : BoxDecoration(
               borderRadius: BorderRadius.circular(99),
               gradient: primary ? const LinearGradient(colors: emberGradientColors, stops: emberGradientStops) : null,
               color: primary ? null : (on ? Colors.white.withValues(alpha: .92) : Colors.white.withValues(alpha: focused ? .32 : .18)),
               boxShadow: focused ? _glowAt(u) : const [],
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: (primary ? 24 : 20) * u, color: on ? const Color(0xFFD8361A) : ink),
+              Icon(icon, size: (primary ? 24 : (tag ? 19 : 20)) * u, color: on && !tag ? const Color(0xFFD8361A) : ink),
               SizedBox(width: (primary ? 8 : 9) * u),
               Text(
                 label,
-                style: TextStyle(fontFamily: brandTitleFont, fontWeight: primary || on ? FontWeight.w800 : FontWeight.w700, fontSize: (primary ? 18 : 16) * u, height: 1.2, color: ink),
+                style: TextStyle(
+                  fontFamily: brandTitleFont,
+                  fontWeight: primary || on || tag ? FontWeight.w800 : FontWeight.w700,
+                  fontSize: (primary ? 18 : (tag ? 15 : 16)) * u,
+                  height: 1.2,
+                  color: ink,
+                ),
               ),
             ]),
           ),
