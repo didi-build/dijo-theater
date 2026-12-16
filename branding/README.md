@@ -124,7 +124,8 @@ one full-screen sheet of frosted glass (warm white at 42%, `PageGround(cover:)`)
 of **DIJO** over **THEATER** in Plus Jakarta Sans (800 / 700, tracked 0.42em), the mark and DIJO
 in the ember gradient `#E3481C` → `#FF7A1F` (55%) → `#FFA21F`. The lockup breathes (scale 1 →
 1.07 → 1, 2.4 s, ease in and out; no shadow, no shimmer) while a thin ember bar fills under it,
-then it fades into Home after one breath (`lib/screens/shell/intro_screen.dart`). A tap, OK,
+and it keeps breathing until Home's first rows have loaded (at least one breath, at most 10 s),
+then fades into Home at the end of a breath (`lib/screens/shell/intro_screen.dart`). A tap, OK,
 Space or Back skips it. The Android launch window before it is the sunset's orange, so nothing
 flashes.
 

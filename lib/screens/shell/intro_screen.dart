@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -13,13 +14,21 @@ import '../profiles/profiles_page.dart' show WhoIsWatchingPage;
 /// The splash (Didi's locked design, 2026-12-16, canvas "Locked designs" > Splash): on the
 /// sunset under one full-screen sheet of frosted glass, the mark left of DIJO over THEATER, the
 /// mark and DIJO in the ember gradient, the whole breathing (scale 1 to 1.07 and back, 2.4 s,
-/// ease in and out; no shadow, no shimmer) while a thin bar fills under it. It leaves for Home
-/// after one breath; a tap, OK, Space or Back skips it.
+/// ease in and out; no shadow, no shimmer) while a thin bar fills under it. It keeps breathing
+/// until Home's first rows have loaded (Didi, 2026-12-16), at least one breath and at most
+/// [longest], and leaves at the end of a breath, at rest; a tap, OK, Space or Back skips it.
 class IntroScreen extends StatefulWidget {
-  const IntroScreen({super.key});
+  const IntroScreen({super.key, this.load});
 
-  /// One breath, and how long the splash stays.
+  /// What the splash waits for: Home's first rows ([HomeFeed.warmUp]) when null.
+  final Future<void> Function()? load;
+
+  /// One breath: the shortest the splash stays.
   static const breath = Duration(milliseconds: 2400);
+
+  /// The longest it waits for Home to load (a slow or missing network): Home then shows its
+  /// rows as they come, as it always has.
+  static const longest = Duration(seconds: 10);
 
   /// The glass over the sunset: warm white at 42%.
   static const glass = Color.fromRGBO(255, 246, 236, .42);
@@ -31,27 +40,33 @@ class IntroScreen extends StatefulWidget {
 class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin {
   // (the splash plays in full everywhere: it is shown once, over nothing else)
   late final _breath = AnimationController(vsync: this, duration: IntroScreen.breath, animationBehavior: AnimationBehavior.preserve);
-  late final _stay = AnimationController(vsync: this, duration: IntroScreen.breath, animationBehavior: AnimationBehavior.preserve);
-  bool _leaving = false;
+  // (the bar creeps towards 90% while Home loads, then fills)
+  late final _bar = AnimationController(vsync: this, animationBehavior: AnimationBehavior.preserve);
+  Timer? _giveUp;
+  bool _ready = false, _leaving = false;
 
   @override
   void initState() {
     super.initState();
-    HomeFeed.instance.warmUp();
-    _stay.forward().whenComplete(_goHome);
+    _bar.animateTo(.9, duration: const Duration(seconds: 6), curve: Curves.easeOutCubic);
+    (widget.load ?? HomeFeed.instance.warmUp)().whenComplete(_loaded);
+    _giveUp = Timer(IntroScreen.longest, _loaded);
+    _breathe();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // (the breath loops, so it can keep going if the splash ever waits on loading; held still
-    // when the system asks for less motion)
-    final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (calm) {
-      _breath.stop();
-    } else if (!_breath.isAnimating) {
-      _breath.repeat();
-    }
+  /// One breath; at its end, Home if it has loaded, else another.
+  void _breathe() {
+    _breath.forward(from: 0).whenComplete(() {
+      if (!mounted || _leaving) return;
+      _ready ? _goHome() : _breathe();
+    });
+  }
+
+  void _loaded() {
+    if (_ready || !mounted) return;
+    _ready = true;
+    _giveUp?.cancel();
+    _bar.animateTo(1, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
   }
 
   void _goHome() {
@@ -73,8 +88,9 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
 
   @override
   void dispose() {
+    _giveUp?.cancel();
     _breath.dispose();
-    _stay.dispose();
+    _bar.dispose();
     super.dispose();
   }
 
@@ -82,6 +98,8 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
   Widget build(BuildContext context) {
     // (drawn on a 1280 x 720 board: every size scales with the screen's short side)
     final u = MediaQuery.sizeOf(context).shortestSide / 720;
+    // (held still when the system asks for less motion; the breaths still keep the time)
+    final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return PageGround(
      material: false,
      cover: IntroScreen.glass,
@@ -113,15 +131,15 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
            Center(
              child: AnimatedBuilder(
                animation: _breath,
-               builder: (context, child) => Transform.scale(scale: breathScale(_breath.value), child: child),
+               builder: (context, child) => Transform.scale(scale: calm ? 1 : breathScale(_breath.value), child: child),
                child: SplashLockup(scale: u),
              ),
            ),
            Positioned(
              bottom: 92 * u,
              child: AnimatedBuilder(
-               animation: _stay,
-               builder: (context, _) => _Bar(progress: Curves.easeOut.transform(_stay.value), scale: u),
+               animation: _bar,
+               builder: (context, _) => _Bar(progress: _bar.value, scale: u),
              ),
            ),
          ]),

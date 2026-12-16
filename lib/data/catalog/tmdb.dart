@@ -382,13 +382,14 @@ class HomeFeed {
         'sort_by': 'popularity.desc',
       })).then(Unreleased.browsing);
 
-  void warmUp() {
+  /// Asks for what Home shows first; done once every answer is in (an error counts as in: errors
+  /// surface later in the rows themselves). The splash waits on it.
+  Future<void> warmUp() {
     // (TMDB turned off in Settings > Addons: Home is made from your addons)
-    if (!Addons.tmdbOn) return;
-    // Errors surface later in the rows themselves.
-    for (final f in [hero(), topMoviesToday(), providers(), popularTv()]) {
-      f.ignore();
-    }
+    if (!Addons.tmdbOn) return Future.value();
+    return Future.wait([
+      for (final f in <Future<Object?>>[hero(), topMoviesToday(), providers(), popularTv()]) f.then((_) {}, onError: (Object _) {}),
+    ]);
   }
 }
 
