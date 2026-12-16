@@ -23,13 +23,17 @@ import 'platform/platform_detector.dart' show PlatformDetector;
 /// them: Didi wants them seen moving on a real TV before deciding ([driftOnTv] turns that off).
 /// Held still on a TV, the whole ground is one picture and a page at rest draws nothing.
 class SunsetGround extends StatefulWidget {
-  const SunsetGround({super.key, required this.gradient, required this.child, this.sheet});
+  const SunsetGround({super.key, required this.gradient, required this.child, this.sheet, this.cover});
   final Gradient gradient;
   final Widget child;
 
   /// Where a sheet of the rail's glass lies over the ground, inset from its edges (the shell's
   /// pages sit on it); painted with the ground, so on a TV it is part of the same picture.
   final EdgeInsets? sheet;
+
+  /// A sheet of frosted glass over the whole screen, edge to edge, in this colour (the splash);
+  /// painted with the ground like [sheet], so it costs nothing extra on a TV.
+  final Color? cover;
 
   /// Whether the glows drift on a TV, where the interface is lean by default. On until the
   /// drift has been tried on a real TV (2026-12-15).
@@ -73,6 +77,7 @@ class _SunsetGroundState extends State<SunsetGround> with SingleTickerProviderSt
       baked: BakedGradient.on,
       textDirection: Directionality.maybeOf(context),
       sheet: widget.sheet,
+      cover: widget.cover,
     );
     return Stack(
       fit: StackFit.passthrough,
@@ -147,13 +152,14 @@ final _glowPaints = [for (final g in _glows) Paint()..shader = _soft(g.color).cr
 final _veilPaint = Paint()..shader = _soft(_veil.color).createShader(_unit);
 
 class _LavaPainter extends CustomPainter {
-  _LavaPainter({required this.gradient, required this.seconds, required this.moving, required this.baked, this.textDirection, this.sheet})
+  _LavaPainter({required this.gradient, required this.seconds, required this.moving, required this.baked, this.textDirection, this.sheet, this.cover})
     : super(repaint: moving ? seconds : null);
   final Gradient gradient;
   final ValueNotifier<double> seconds;
   final bool moving, baked;
   final TextDirection? textDirection;
   final EdgeInsets? sheet;
+  final Color? cover;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -187,6 +193,7 @@ class _LavaPainter extends CustomPainter {
   /// The sheet of glass ([SunsetGround.sheet]): the rail's own, closed (white at 30%, a white
   /// edge at 70%).
   void _paintSheet(Canvas canvas, Size size) {
+    if (cover != null) canvas.drawRect(Offset.zero & size, Paint()..color = cover!);
     final inset = sheet;
     if (inset == null) return;
     final r = RRect.fromRectAndRadius(inset.deflateRect(Offset.zero & size), const Radius.circular(28));
@@ -243,13 +250,13 @@ class _LavaPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LavaPainter old) => old.gradient != gradient || old.sheet != sheet || old.moving != moving || old.baked != baked || old.textDirection != textDirection;
+  bool shouldRepaint(_LavaPainter old) => old.gradient != gradient || old.sheet != sheet || old.cover != cover || old.moving != moving || old.baked != baked || old.textDirection != textDirection;
 }
 
 /// The still ground as one picture (a TV's), of at most 512 pixels on its longer side, stretched
 /// with smoothing: it is all soft light, and it loses nothing by it. The last few sizes are kept.
 abstract final class _Bake {
-  static final _cache = <(Gradient, int, int, TextDirection?, bool, EdgeInsets?), ui.Image>{};
+  static final _cache = <(Gradient, int, int, TextDirection?, bool, EdgeInsets?, Color?), ui.Image>{};
   static const _side = 512;
   static List<ui.Image>? _glows;
 
@@ -286,7 +293,7 @@ abstract final class _Bake {
   static ui.Image? of(_LavaPainter p, Size box, {required bool glows}) {
     final scale = box.longestSide > _side ? _side / box.longestSide : 1.0;
     final w = math.max(1, (box.width * scale).round()), h = math.max(1, (box.height * scale).round());
-    final key = (p.gradient, w, h, p.textDirection, glows, p.sheet);
+    final key = (p.gradient, w, h, p.textDirection, glows, p.sheet, p.cover);
     var image = _cache.remove(key);
     if (image == null) {
       try {

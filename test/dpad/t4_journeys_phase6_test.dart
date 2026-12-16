@@ -1,5 +1,6 @@
 // T4 for phase 6: journeys through Anime, Live TV, Downloads and Servers with arrows, OK and
 // Back only. (The Live TV player and the portal browser's player are in t4_journeys_live_test.)
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -210,5 +211,31 @@ void main() {
     expect(InputModeTracker.currentMode, InputMode.pointer, reason: 'Enter on a keyboard is not a D-pad: no ring yet');
     expect(t.takeException(), isNull);
     expect(find.byType(DetailsPage), findsNothing);
+  }, variant: screen);
+
+  testWidgets('the splash breathes until Home has loaded, then leaves at the end of a breath', (t) async {
+    final loading = Completer<void>();
+    await t.pumpWidget(Bed.app(IntroScreen(load: () => loading.future)));
+    // two breaths and more: still loading, still there
+    await t.pump(IntroScreen.breath * 2 + const Duration(milliseconds: 600));
+    expect(find.byType(IntroScreen), findsOneWidget);
+    loading.complete();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.byType(IntroScreen), findsOneWidget, reason: 'it finishes the breath it is in');
+    await t.pump(IntroScreen.breath);
+    await Bed.settle(t, rounds: 6);
+    expect(find.byType(IntroScreen), findsNothing);
+    expect(find.byType(AppShell), findsOneWidget);
+    expect(t.takeException(), isNull);
+  }, variant: screen);
+
+  testWidgets('the splash stops waiting on a load that never ends', (t) async {
+    await t.pumpWidget(Bed.app(IntroScreen(load: () => Completer<void>().future)));
+    await t.pump(IntroScreen.longest - const Duration(milliseconds: 100));
+    expect(find.byType(IntroScreen), findsOneWidget);
+    await t.pump(IntroScreen.breath + const Duration(milliseconds: 200));
+    await Bed.settle(t, rounds: 6);
+    expect(find.byType(IntroScreen), findsNothing);
+    expect(find.byType(AppShell), findsOneWidget);
   }, variant: screen);
 }

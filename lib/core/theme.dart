@@ -187,6 +187,15 @@ ColorScheme glowScheme(Color accent, Brightness brightness) {
 /// wordmark. Everything read or acted on stays in the body font.
 const brandDisplayFont = 'Anton';
 
+/// Dijo Theater's title face (bundled, assets/fonts, SIL Open Font License 1.1): Plus Jakarta Sans,
+/// at 800 for titles and the wordmark (the 2026-12 redesign; it takes over from Anton screen by
+/// screen as each locked design is built).
+const brandTitleFont = 'Plus Jakarta Sans';
+
+/// The ember gradient (Didi's locked colours, 2026-12-16): the splash's mark and DIJO.
+const emberGradientColors = [Color(0xFFE3481C), Color(0xFFFF7A1F), Color(0xFFFFA21F)];
+const emberGradientStops = [0.0, .55, 1.0];
+
 /// Golden Hour's orange: the dark scheme's accent (the logo's middle tone).
 const goldenHourOrange = Color(0xFFFF7A45);
 
@@ -545,18 +554,21 @@ class StageTheme extends StatelessWidget {
 /// see-through Material, so its text and ink have one (where the page had a Material in the
 /// page's colour).
 class PageGround extends StatelessWidget {
-  const PageGround({super.key, required this.child, this.material = true, this.sheet});
+  const PageGround({super.key, required this.child, this.material = true, this.sheet, this.cover});
   final Widget child;
   final bool material;
 
   /// Sunset glass: a sheet of glass over the sunset, inset this far ([SunsetGround.sheet]).
   final EdgeInsets? sheet;
 
+  /// Sunset glass: frosted glass over the whole screen, in this colour ([SunsetGround.cover]).
+  final Color? cover;
+
   @override
   Widget build(BuildContext context) {
     final inner = material ? Material(type: MaterialType.transparency, child: child) : child;
     if (context.dependOnInheritedWidgetOfExactType<_OnGround>() != null) return inner;
-    final ground = VyseColors.sunset ? SunsetGround(gradient: sunsetGradient, sheet: sheet, child: inner) : ColoredBox(color: VyseColors.bg, child: inner);
+    final ground = VyseColors.sunset ? SunsetGround(gradient: sunsetGradient, sheet: sheet, cover: cover, child: inner) : ColoredBox(color: VyseColors.bg, child: inner);
     return _OnGround(child: ground);
   }
 }
