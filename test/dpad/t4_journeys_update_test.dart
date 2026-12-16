@@ -20,7 +20,7 @@ import 'package:vyse_tv/dpad/dpad_root.dart';
 import 'package:vyse_tv/core/platform/platform_detector.dart';
 import 'package:vyse_tv/core/platform/tizen_tv.dart';
 import 'package:vyse_tv/screens/home/home_page.dart';
-import 'package:vyse_tv/screens/shell/shell.dart' show AppShell, SideRail;
+import 'package:vyse_tv/screens/shell/shell.dart' show AppShell, SideRail, SlimBar, slimBarLook;
 import 'package:vyse_tv/widgets/dialogs/update_dialog.dart';
 
 import 'harness.dart';
@@ -221,7 +221,7 @@ void main() {
     await _start(t);
     await Bed.left(t);
     final entry = _focus!;
-    expect(find.ancestor(of: find.byWidgetPredicate((w) => w is Focus && identical(w.focusNode, entry)), matching: find.byType(SideRail)), findsOneWidget,
+    expect(find.ancestor(of: find.byWidgetPredicate((w) => w is Focus && identical(w.focusNode, entry)), matching: find.byType(slimBarLook ? SlimBar : SideRail)), findsOneWidget,
         reason: '(focus is on the navbar)');
     await _offer(t);
     expect(_label(), 'Update');

@@ -48,6 +48,13 @@ class AppearanceTab extends StatelessWidget {
                 ),
               ),
               const _ScaleRow(),
+              // (a TV in Sunset glass: the slim bar is that look's frame)
+              if (tvLook && VyseColors.sunset)
+                SettingsRow(
+                  title: 'Slim side bar',
+                  subtitle: 'Hub, Search and your profile at the left; everything else behind your profile. Off: the full menu',
+                  trailing: SettingsToggle(AppSettings.slimBar),
+                ),
             ]),
             Padding(
               padding: const EdgeInsets.only(bottom: 34),

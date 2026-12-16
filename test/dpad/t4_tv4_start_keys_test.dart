@@ -38,7 +38,7 @@ void main() {
     expect(Bed.focused(), isNot(contains('Explore genres')));
     // Left: out of the page, onto the navbar
     await Bed.left(t);
-    expect(Bed.focused(), contains('SideRail'), reason: 'Left leaves a page that is still loading');
+    expect(Bed.focused(), contains(slimBarLook ? 'SlimBar' : 'SideRail'), reason: 'Left leaves a page that is still loading');
     expect(Bed.focusInView(), isTrue);
     expect(_homeOffset(t), lessThan(1));
     // let everything Home asked for come back, then put it all away

@@ -87,6 +87,8 @@ const passedOver = [
 
 /// `autofocus: true` in the files of finished phases.
 const autofocus = <Reviewed>[
+  Reviewed('lib/screens/shell/shell/slim_bar.dart', "_SlimTile(key: const ValueKey('slim-more:profile'), icon: Icons.settings_rounded, label: 'Profile & settings', onTap: onProfile, autofocus: true),", 1,
+      'The slim bar\'s list behind the face: opened with OK, it starts on its first tile.'),
   Reviewed('lib/screens/details/details_page.dart', 'autofocus: true,', 1,
       'The page-wide key handler (Escape and Backspace leave the page) holding focus while a mouse is in charge. It is not a focus stop: in D-pad mode focus goes to Play.'),
   Reviewed('lib/screens/details/anime_details_page.dart', 'autofocus: true,', 1, 'The same handler on an anime\'s page.'),

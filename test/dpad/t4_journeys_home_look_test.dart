@@ -22,6 +22,8 @@ import 'package:vyse_tv/widgets/media_rows.dart';
 import 'bed/fake_addons.dart';
 import 'bed/phase6_pages.dart' show pressOn;
 import 'bed/phase8_pages.dart' show openSettings;
+import 'package:vyse_tv/screens/shell/shell.dart' show slimBarLook;
+
 import 'harness.dart';
 
 /// Settings > Appearance > Home, as [look] says (no argument: out of the box).
@@ -297,6 +299,8 @@ void main() {
     expect(problems, isEmpty);
     await Bed.back(t);
     await Bed.back(t);
+    // (with the slim bar, Settings was opened from the face's list: Back leaves that too)
+    if (slimBarLook) await Bed.back(t);
     await Bed.settle(t);
     expect(onHome(find.byType(HeroCarousel)), findsNothing);
     // (the TV look writes the name under every card itself)
