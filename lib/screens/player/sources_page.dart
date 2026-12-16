@@ -54,8 +54,8 @@ part 'sources/addon_badges.dart';
 /// [notice]: a line said over it as it opens (why it opened instead of the player).
 /// [again]: the source it was last played from (picking it up from Continue watching), played
 /// again as soon as its addon answers with it; when it doesn't, the page says so.
-Future<void> openSources(BuildContext context, Media media, {PlayerEpisode? episode, int? runtime, AnimeTarget? anime, String? notice, LastSource? again}) =>
-    Navigator.of(context, rootNavigator: true).push(_fade(SourcesPage(media: media, episode: episode, runtime: runtime, anime: anime, notice: notice, again: again), name: SourcesPage.route));
+Future<void> openSources(BuildContext context, Media media, {PlayerEpisode? episode, int? runtime, AnimeTarget? anime, String? notice, LastSource? again, bool fromStart = false}) =>
+    Navigator.of(context, rootNavigator: true).push(_fade(SourcesPage(media: media, episode: episode, runtime: runtime, anime: anime, notice: notice, again: again, fromStart: fromStart), name: SourcesPage.route));
 
 PageRouteBuilder<void> _fade(Widget page, {String? name}) => PageRouteBuilder(
   settings: RouteSettings(name: name),
@@ -93,8 +93,11 @@ class _Info {
 }
 
 class SourcesPage extends StatefulWidget {
-  const SourcesPage({super.key, required this.media, this.episode, this.runtime, this.anime, this.overlay = false, this.playing, this.onPick, this.onClose, this.notice, this.again});
+  const SourcesPage({super.key, required this.media, this.episode, this.runtime, this.anime, this.overlay = false, this.playing, this.onPick, this.onClose, this.notice, this.again, this.fromStart = false});
   final Media media;
+
+  /// The film plays from the beginning ([openPlayer]'s fromStart).
+  final bool fromStart;
 
   /// The source it was last played from: played again when its addon has it (see [openSources]).
   final LastSource? again;
@@ -435,7 +438,7 @@ class _SourcesPageState extends State<SourcesPage> {
       if (mounted) openRoom(Navigator.of(context), theater: true);
       return;
     }
-    Navigator.of(context).push(_fade(PlayerPage(media: _m, episode: _ep, runtime: widget.runtime, anime: widget.anime, pick: AddonPick(s, t))));
+    Navigator.of(context).push(_fade(PlayerPage(media: _m, episode: _ep, runtime: widget.runtime, anime: widget.anime, pick: AddonPick(s, t), fromStart: widget.fromStart)));
   }
 
   /// A source that is a link: a Stremio link opens its page in VyseTV, anything else (a web page,
@@ -499,7 +502,7 @@ class _SourcesPageState extends State<SourcesPage> {
       }
       m = twin;
     }
-    unawaited(Navigator.of(context).pushReplacement(_fade(PlayerPage(media: m, episode: _ep, runtime: widget.runtime, anime: widget.anime))));
+    unawaited(Navigator.of(context).pushReplacement(_fade(PlayerPage(media: m, episode: _ep, runtime: widget.runtime, anime: widget.anime, fromStart: widget.fromStart))));
   }
 
   void _openAddons() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProfilePage(addons: true)));

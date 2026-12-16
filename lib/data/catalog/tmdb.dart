@@ -382,6 +382,15 @@ class HomeFeed {
         'sort_by': 'popularity.desc',
       })).then(Unreleased.browsing);
 
+  /// The films of TMDB collection [id] (a film's `belongs_to_collection`), in release order;
+  /// ones with no date last.
+  Future<List<Media>> collection(int id) => _memo('collection$id', () async {
+        final j = await Tmdb.get('/collection/$id');
+        final films = [for (final p in ((j['parts'] as List?) ?? const []).cast<Map<String, dynamic>>()) Media.fromJson(p, tv: false)];
+        String order(Media m) => m.date.isEmpty ? '9999' : m.date;
+        return films..sort((a, b) => order(a).compareTo(order(b)));
+      }).then(Unreleased.browsing);
+
   /// Asks for what Home shows first; done once every answer is in (an error counts as in: errors
   /// surface later in the rows themselves). The splash waits on it.
   Future<void> warmUp() {
@@ -641,7 +650,10 @@ class MyList {
     await initialize();
   }
 
-  static Map<String, dynamic> _toJson(SavedTitle s) => {
+  static Map<String, dynamic> _toJson(SavedTitle s) => encode(s);
+
+  /// A saved title as it is kept (My List's and [Favorites]' shape).
+  static Map<String, dynamic> encode(SavedTitle s) => {
     'm': {
       'id': s.media.id,
       'title': s.media.title,
@@ -660,7 +672,10 @@ class MyList {
     'a': s.added.millisecondsSinceEpoch,
   };
 
-  static SavedTitle? _fromJson(Map<String, dynamic> j) {
+  static SavedTitle? _fromJson(Map<String, dynamic> j) => decode(j);
+
+  /// A saved title read back ([encode]'s shape); null when it can't be.
+  static SavedTitle? decode(Map<String, dynamic> j) {
     try {
       final m = Map<String, dynamic>.from(j['m'] as Map);
       final tv = m['tv'] as bool;
@@ -714,6 +729,40 @@ class MyList {
     saved.value = {for (final s in list) s.media.key};
     if (!persist) return;
     _prefs?.setString(_key, json.encode([for (final s in list) _toJson(s)]));
+  }
+}
+
+/// Favorites (the heart on a film's page), kept on this device, newest first. My List is the
+/// film page's "Watch later" (it is what the trackers' watchlists sync with).
+abstract final class Favorites {
+  static final saved = ValueNotifier<Set<String>>(const {});
+  static final items = ValueNotifier<List<SavedTitle>>(const []);
+  static const key = 'favorites.items';
+  static SharedPreferences? _prefs;
+
+  static Future<void> initialize() async {
+    final p = _prefs = await SharedPreferences.getInstance();
+    try {
+      final raw = p.getString(key);
+      if (raw == null) return;
+      _set([for (final j in (json.decode(raw) as List).cast<Map<String, dynamic>>()) ?MyList.decode(j)], persist: false);
+    } catch (_) {}
+  }
+
+  /// Reads it again (another profile's is in place).
+  static Future<void> reload() async {
+    _set(const [], persist: false);
+    await initialize();
+  }
+
+  static bool has(Media m) => saved.value.contains(m.key);
+
+  static void toggle(Media m) => _set(has(m) ? items.value.where((s) => s.media.key != m.key).toList() : [SavedTitle(m, DateTime.now()), ...items.value]);
+
+  static void _set(List<SavedTitle> list, {bool persist = true}) {
+    items.value = list;
+    saved.value = {for (final s in list) s.media.key};
+    if (persist) _prefs?.setString(key, json.encode([for (final s in list) MyList.encode(s)]));
   }
 }
 

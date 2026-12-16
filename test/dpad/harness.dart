@@ -172,6 +172,7 @@ abstract final class Bed {
     await AppSettings.initialize();
     await WatchProgress.initialize();
     await MyList.initialize();
+    await Favorites.initialize();
 
     // The updater starts timers the first time the shell asks for it. Started here, outside any
     // test, they belong to no test (a test may not end with a timer still running), and with

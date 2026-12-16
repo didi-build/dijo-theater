@@ -123,7 +123,9 @@ class PlayerEpisode {
 ///
 /// [again]: picked up from Continue watching. With Streaming mode off, the source it was last
 /// played from plays again when its addon still has it (LastSource).
-Future<void> openPlayer(BuildContext context, Media media, {PlayerEpisode? episode, int? runtime, bool party = false, bool again = false}) async {
+///
+/// [fromStart]: from the beginning, whatever was watched of it before (a film page's Start over).
+Future<void> openPlayer(BuildContext context, Media media, {PlayerEpisode? episode, int? runtime, bool party = false, bool again = false, bool fromStart = false}) async {
   if (media.anime) {
     // from My List, Continue watching or History: the anime player, with AniList's details
     final Anime a;
@@ -170,11 +172,11 @@ Future<void> openPlayer(BuildContext context, Media media, {PlayerEpisode? episo
   }
   // Streaming mode off: you pick a source from your addons first, always. "Autoplay the best
   // source" only chooses for the next episode (see _loadPicked).
-  if (!AppSettings.streamingMode.value && !party) return openSources(context, media, episode: episode, runtime: runtime, again: again ? LastSource.of(media) : null);
+  if (!AppSettings.streamingMode.value && !party) return openSources(context, media, episode: episode, runtime: runtime, again: again ? LastSource.of(media) : null, fromStart: fromStart);
   await Navigator.of(context, rootNavigator: true).push(PageRouteBuilder(
     transitionDuration: const Duration(milliseconds: 360),
     reverseTransitionDuration: const Duration(milliseconds: 260),
-    pageBuilder: (_, _, _) => PlayerPage(media: media, episode: episode, runtime: runtime, party: party),
+    pageBuilder: (_, _, _) => PlayerPage(media: media, episode: episode, runtime: runtime, party: party, fromStart: fromStart),
     transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
   ));
 }
@@ -266,6 +268,7 @@ class PlayerPage extends StatefulWidget {
     this.onMinimize,
     this.onRestore,
     this.onClose,
+    this.fromStart = false,
   }) : _session = null;
 
   /// The page a minimized player comes back to: the same player, carried over.
@@ -284,7 +287,11 @@ class PlayerPage extends StatefulWidget {
       onMinimize = null,
       onRestore = null,
       onClose = null,
+      fromStart = false, // (already playing: it carries on)
       _session = session;
+
+  /// From the beginning, whatever was watched of it before ([openPlayer]'s fromStart).
+  final bool fromStart;
 
   final Media media;
   final MiniSession? _session;
@@ -431,7 +438,8 @@ class _PlayerView extends StatefulWidget {
       onExpand = p.onExpand,
       anime = p.anime,
       pick = p.pick,
-      server = p.server;
+      server = p.server,
+      fromStart = p.fromStart;
 
   final Media media;
   final PlayerEpisode? episode;
@@ -443,6 +451,7 @@ class _PlayerView extends StatefulWidget {
   final AnimeTarget? anime;
   final AddonPick? pick;
   final OutsidePlayback? server;
+  final bool fromStart;
   final bool mini;
   final VoidCallback? onMinimize;
   final VoidCallback? onRestore;
@@ -643,7 +652,8 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   bool _sourcesOverlay = false; // the sources list over the video ("Choose another source")
   final _buffered = ValueNotifier(Duration.zero); // how far ahead the player has it
   List<PlayerChapter> _chapters = const []; // the file's chapters, for the rail
-  Duration? _resumeOverride; // switching source mid-video: carry on from here
+  // switching source mid-video: carry on from here (Start over: from the beginning)
+  late Duration? _resumeOverride = widget.fromStart ? Duration.zero : null;
   List<sub.SubtitleTrack> _addonSubs = const []; // your subtitle addons' files for this video
   List<sub.SubtitleTrack> _siteSubs = const []; // anime: the subtitle sites', by the episode's place on TMDB
   int? _siteSubsFor; // the load they were asked for (once each)

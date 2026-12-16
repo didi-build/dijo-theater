@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vyse_tv/data/app_settings.dart';
 import 'package:vyse_tv/core/platform/platform_detector.dart';
 import 'package:vyse_tv/data/playback/watch_progress.dart';
 import 'package:vyse_tv/dpad/dpad_root.dart';
@@ -76,6 +77,9 @@ void main() {
   Future<void> done(WidgetTester t) => t.pump(const Duration(seconds: 4));
 
   testWidgets('a film: Mark watched is beside Save; OK marks it (finished, off Continue watching), OK again takes it back', (t) async {
+    // (a film's own TV page is the locked design in Sunset glass; this is the page every other look keeps)
+    AppSettings.themeStyle.value = 'solid';
+    addTearDown(() => AppSettings.themeStyle.value = 'glow');
     await start(t);
     await Bed.pumpShell(t);
     final film = Bed.freshTitle();

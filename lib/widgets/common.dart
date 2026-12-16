@@ -45,6 +45,7 @@ class Pressable extends StatefulWidget {
     this.focusColor,
     this.focusBorderWidth,
     this.onFocusChange,
+    this.reveal = true,
   });
 
   final Widget Function(BuildContext context, bool hovered, bool pressed) builder;
@@ -96,6 +97,10 @@ class Pressable extends StatefulWidget {
   /// Told when focus arrives or leaves (whether or not a D-pad is in charge).
   final ValueChanged<bool>? onFocusChange;
 
+  /// False for a control whose page brings it into view itself (a page that steps a row at a
+  /// time): the app-wide reveal, which centres what is focused, leaves it alone.
+  final bool reveal;
+
   @override
   State<Pressable> createState() => _PressableState();
 }
@@ -136,6 +141,7 @@ class _PressableState extends State<Pressable> {
       onSelect: widget.onTap == null ? null : _select,
       onLongPress: widget.onLongPress,
       enableLongPress: widget.onLongPress != null,
+      autoScroll: widget.reveal,
       onFocusChange: (focused) {
         setState(() => _focused = focused);
         widget.onFocusChange?.call(focused);

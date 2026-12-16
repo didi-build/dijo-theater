@@ -19,7 +19,7 @@ import 'data/party/voice.dart' show Voice;
 import 'data/party/watch_party.dart' show WatchParty;
 import 'data/app_settings.dart';
 import 'data/net.dart' show EncryptedDns;
-import 'data/catalog/tmdb.dart' show MyList;
+import 'data/catalog/tmdb.dart' show Favorites, MyList;
 import 'data/catalog/tmdb_key.dart' show TmdbKey;
 import 'data/downloads/downloads.dart';
 import 'data/usenet/usenet.dart';
@@ -172,6 +172,7 @@ Future<void> _prepare() async {
     WatchProgress.initialize(),
     UpNext.initialize(), // Continue watching's next episodes, as last found
     MyList.initialize(),
+    Favorites.initialize(),
     MusicLibrary.initialize(),
     Debrid.initialize(),
     // the source accounts' tokens, from the keychain (FebBox): a source with one is asked

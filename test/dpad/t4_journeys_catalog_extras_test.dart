@@ -52,6 +52,9 @@ void main() {
   final tv = OnScreens([Screens.tv]);
 
   testWidgets('a film in a series: Down to the tabs, Right to Franchise, Down into its films in release order, this one marked Viewing; OK opens another and Back comes back to it', (t) async {
+    // (a film's own TV page is the locked design in Sunset glass; this is the page every other look keeps)
+    AppSettings.themeStyle.value = 'solid';
+    addTearDown(() => AppSettings.themeStyle.value = 'glow');
     await Bed.pumpShell(t);
     await Bed.push(t, DetailsPage(media: _film(1302)));
     await Bed.dpadMode(t);
@@ -92,6 +95,9 @@ void main() {
   }, variant: tv);
 
   testWidgets('Complete franchise off in Settings: no Franchise tab', (t) async {
+    // (a film's own TV page is the locked design in Sunset glass; this is the page every other look keeps)
+    AppSettings.themeStyle.value = 'solid';
+    addTearDown(() => AppSettings.themeStyle.value = 'glow');
     AppSettings.franchise.value = false;
     addTearDown(() => AppSettings.franchise.value = true);
     await Bed.pumpShell(t);

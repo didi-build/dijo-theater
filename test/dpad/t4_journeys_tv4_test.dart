@@ -100,6 +100,9 @@ void main() {
   // isn't lined up perfectly?" The ring went round the cast card's whole slot: wider than the
   // portrait, and down well below the name and the role.
   testWidgets('a cast card’s ring goes round its portrait, as the portrait is drawn (grown a little under focus)', (t) async {
+    // (a film's own TV page is the locked design in Sunset glass; this is the page every other look keeps)
+    AppSettings.themeStyle.value = 'solid';
+    addTearDown(() => AppSettings.themeStyle.value = 'glow');
     await Bed.pumpShell(t);
     await Bed.push(t, DetailsPage(media: Bed.catalogue[0]));
     for (var i = 0; i < 8 && !Bed.focused().contains('_CastTile'); i++) {

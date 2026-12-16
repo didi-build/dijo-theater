@@ -30,8 +30,8 @@ class IntroScreen extends StatefulWidget {
   /// rows as they come, as it always has.
   static const longest = Duration(seconds: 10);
 
-  /// The glass over the sunset: warm white at 42%.
-  static const glass = Color.fromRGBO(255, 246, 236, .42);
+  /// The glass over the sunset ([sunsetGlass]).
+  static const glass = sunsetGlass;
 
   @override
   State<IntroScreen> createState() => _IntroScreenState();
