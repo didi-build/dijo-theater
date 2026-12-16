@@ -107,6 +107,35 @@ void main() {
     await done(t);
   }, variant: screen);
 
+  testWidgets('a film\'s TV page (Sunset glass): Mark watched is the round button after Watch later; OK marks it, OK again takes it back', (t) async {
+    await start(t);
+    await Bed.pumpShell(t);
+    final film = Bed.freshTitle();
+    if (!lockedFilmPage(film)) return await done(t); // (the locked page is the TV's; a phone keeps the old one, tested above)
+    await Bed.push(t, DetailsPage(media: film));
+    expect(Bed.focused(), contains("'Play'"));
+    // (Right along the buttons; where they wrap onto a second line, Down reaches it)
+    for (var i = 0; i < 8 && !Bed.focused().contains('Mark watched'); i++) {
+      final was = Bed.focused();
+      await Bed.right(t);
+      if (Bed.focused() == was) await Bed.down(t);
+    }
+    expect(Bed.focused(), contains('Mark watched'));
+    expect(find.text('Mark watched'), findsOneWidget, reason: 'its tag shows while it has focus');
+
+    await Bed.ok(t);
+    expect(WatchProgress.isSeen(film), isTrue);
+    expect(WatchProgress.continueWatching.where((e) => e.media.key == film.key), isEmpty);
+    expect(Bed.focused(), contains('Watched'), reason: 'the ring stays on it, and it says so');
+
+    await Bed.ok(t);
+    expect(WatchProgress.isSeen(film), isFalse);
+    expect(Bed.focused(), contains('Mark watched'));
+    await Bed.back(t);
+    expect(find.byType(DetailsPage), findsNothing);
+    await done(t);
+  }, variant: screen);
+
   testWidgets('a series: Down from Play E1 to its mark; Left and Right still change the episode; under the timeline, the whole season', (t) async {
     await start(t);
     await Bed.pumpShell(t);

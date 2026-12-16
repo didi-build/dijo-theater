@@ -499,6 +499,20 @@ class _FilmButtons extends StatelessWidget {
             );
           },
         ),
+        // (not on the board: Didi asked for it back. Trakt and Simkl are told, as from the old page)
+        ValueListenableBuilder<List<WatchEntry>>(
+          valueListenable: WatchProgress.entries,
+          builder: (context, _, _) {
+            final on = WatchProgress.isSeen(media);
+            return _PagePill(
+              icon: on ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded,
+              label: on ? 'Watched' : 'Mark watched',
+              on: on,
+              round: true,
+              onTap: () => setFilmWatched(context, media, watched: !on, runtime: runtime),
+            );
+          },
+        ),
       ]),
     );
   }
@@ -508,11 +522,15 @@ class _FilmButtons extends StatelessWidget {
 /// white glass with white words, solid white with an ember icon when [on]. Focused: the soft
 /// warm glow, the glass a little brighter.
 class _PagePill extends StatelessWidget {
-  const _PagePill({required this.icon, required this.label, required this.onTap, this.primary = false, this.on = false, this.autofocus = false});
+  const _PagePill({required this.icon, required this.label, required this.onTap, this.primary = false, this.on = false, this.autofocus = false, this.round = false});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final bool primary, on, autofocus;
+
+  /// Just the icon in a circle, its [label] in a small tag above it while focused (so one more
+  /// button still fits the row, and nothing moves when it's reached).
+  final bool round;
 
   @override
   Widget build(BuildContext context) {
@@ -522,13 +540,15 @@ class _PagePill extends StatelessWidget {
       autofocus: autofocus,
       builder: (context, focused, pressed) {
         final ink = on ? sunsetInk : Colors.white;
-        return AnimatedScale(
+        final pill = AnimatedScale(
           scale: pressed ? .96 : 1,
           duration: const Duration(milliseconds: 120),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
-            padding: primary ? EdgeInsets.symmetric(horizontal: 30 * u, vertical: 13 * u) : EdgeInsets.fromLTRB(18 * u, 12 * u, 22 * u, 12 * u),
+            padding: primary
+                ? EdgeInsets.symmetric(horizontal: 30 * u, vertical: 13 * u)
+                : (round ? EdgeInsets.all(12 * u) : EdgeInsets.fromLTRB(18 * u, 12 * u, 22 * u, 12 * u)),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(99),
               gradient: primary ? const LinearGradient(colors: emberGradientColors, stops: emberGradientStops) : null,
@@ -536,15 +556,35 @@ class _PagePill extends StatelessWidget {
               boxShadow: focused ? _glowAt(u) : const [],
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: (primary ? 24 : 20) * u, color: on ? const Color(0xFFD8361A) : ink),
-              SizedBox(width: (primary ? 8 : 9) * u),
-              Text(
-                label,
-                style: TextStyle(fontFamily: brandTitleFont, fontWeight: primary || on ? FontWeight.w800 : FontWeight.w700, fontSize: (primary ? 18 : 16) * u, height: 1.2, color: ink),
-              ),
+              Icon(icon, size: (primary ? 24 : 20) * u, color: on ? const Color(0xFFD8361A) : ink, semanticLabel: round ? label : null),
+              if (!round) ...[
+                SizedBox(width: (primary ? 8 : 9) * u),
+                Text(
+                  label,
+                  style: TextStyle(fontFamily: brandTitleFont, fontWeight: primary || on ? FontWeight.w800 : FontWeight.w700, fontSize: (primary ? 18 : 16) * u, height: 1.2, color: ink),
+                ),
+              ],
             ]),
           ),
         );
+        if (!round) return pill;
+        // the tag floats over the picture, outside the button's own size: the row never moves
+        return Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+          pill,
+          if (focused)
+            Positioned(
+              left: -200 * u,
+              right: -200 * u,
+              bottom: 44 * u + 10 * u,
+              child: Center(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12 * u, vertical: 6 * u),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .92), borderRadius: BorderRadius.circular(99)),
+                  child: Text(label, style: TextStyle(fontFamily: brandTitleFont, fontWeight: FontWeight.w800, fontSize: 14 * u, height: 1.2, color: sunsetInk)),
+                ),
+              ),
+            ),
+        ]);
       },
     );
   }
