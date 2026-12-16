@@ -30,6 +30,10 @@ class IntroScreen extends StatefulWidget {
   /// rows as they come, as it always has.
   static const longest = Duration(seconds: 10);
 
+  /// The lockup as a window cut out of the glass, the sunset showing through it (Didi's idea,
+  /// 2026-12-16), rather than drawn in the ember gradient on top.
+  static bool cutOut = false;
+
   /// The glass over the sunset: warm white at 42%.
   static const glass = Color.fromRGBO(255, 246, 236, .42);
 
@@ -102,7 +106,7 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
     final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return PageGround(
      material: false,
-     cover: IntroScreen.glass,
+     cover: IntroScreen.cutOut ? null : IntroScreen.glass,
      child: Scaffold(
       backgroundColor: Colors.transparent,
       // A tap skips the splash; so does OK, Space or Back on a keyboard, a remote or a controller.
@@ -128,6 +132,9 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
          behavior: HitTestBehavior.opaque,
          onTap: _goHome,
          child: Stack(fit: StackFit.expand, alignment: Alignment.center, children: [
+           if (IntroScreen.cutOut)
+             CustomPaint(painter: _CutGlassPainter(breath: _breath, calm: calm, scale: u))
+           else
            Center(
              child: AnimatedBuilder(
                animation: _breath,
@@ -149,6 +156,61 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
      ),
     );
   }
+}
+
+/// The glass over the whole screen with the lockup cut out of it, so the sunset (and its moving
+/// glows) shows through the mark and the words at full strength. Laid out as [SplashLockup].
+class _CutGlassPainter extends CustomPainter {
+  _CutGlassPainter({required this.breath, required this.calm, required this.scale}) : super(repaint: breath);
+  final Animation<double> breath;
+  final bool calm;
+  final double scale;
+
+  static final _hole = Paint()..blendMode = BlendMode.dstOut;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = scale;
+    final full = Offset.zero & size;
+    TextPainter word(String text, FontWeight weight, double px, double spacing) => TextPainter(
+          text: TextSpan(text: text, style: TextStyle(fontFamily: brandTitleFont, fontWeight: weight, fontSize: px, height: 1, letterSpacing: spacing, foreground: _hole)),
+          textDirection: TextDirection.ltr,
+        )..layout();
+    final dijo = word('DIJO', FontWeight.w800, 84 * u, -.03 * 84 * u);
+    final theater = word('THEATER', FontWeight.w700, 21 * u, .42 * 21 * u);
+    final markH = 132 * u, markW = markH * 56 / 68, gap = 28 * u;
+    final colW = math.max(dijo.width, theater.width), colH = dijo.height + 10 * u + theater.height;
+    final c = full.center;
+    final left = c.dx - (markW + gap + colW) / 2;
+
+    canvas.saveLayer(full, Paint());
+    canvas.drawRect(full, Paint()..color = IntroScreen.glass);
+    final k = calm ? 1.0 : breathScale(breath.value);
+    canvas
+      ..translate(c.dx, c.dy)
+      ..scale(k)
+      ..translate(-c.dx, -c.dy);
+    // the mark, in its own units
+    canvas
+      ..save()
+      ..translate(left, c.dy - markH / 2)
+      ..scale(markH / 68)
+      ..translate(-28, -20)
+      ..clipPath(_EmberPainter._d);
+    for (final r in _EmberPainter._parts) {
+      canvas.drawRect(r, _hole);
+    }
+    canvas.restore();
+    final top = c.dy - colH / 2, x = left + markW + gap;
+    dijo.paint(canvas, Offset(x, top));
+    theater.paint(canvas, Offset(x, top + dijo.height + 10 * u));
+    canvas.restore();
+    dijo.dispose();
+    theater.dispose();
+  }
+
+  @override
+  bool shouldRepaint(_CutGlassPainter old) => old.breath != breath || old.calm != calm || old.scale != scale;
 }
 
 /// The breath at [t] (0..1 through one breath): 1 at rest, 1.07 halfway, eased in and out.
