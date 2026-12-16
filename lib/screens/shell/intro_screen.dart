@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -9,38 +10,48 @@ import 'shell.dart';
 import '../../data/profiles/profiles.dart';
 import '../profiles/profiles_page.dart' show WhoIsWatchingPage;
 
-/// Boot animation, Dijo Theater's mark coming to life (branding/README.md): on the cream ground a
-/// sun rises over a thin horizon, three bands of ground sweep across it and make it the D, then
-/// DIJO slides in beside it with THEATER under it, and the whole fades into Home. About two
-/// seconds; a tap, OK, Space or Back skips it.
+/// The splash (Didi's locked design, 2026-12-16, canvas "Locked designs" > Splash): on the
+/// sunset under one full-screen sheet of frosted glass, the mark left of DIJO over THEATER, the
+/// mark and DIJO in the ember gradient, the whole breathing (scale 1 to 1.07 and back, 2.4 s,
+/// ease in and out; no shadow, no shimmer) while a thin bar fills under it. It leaves for Home
+/// after one breath; a tap, OK, Space or Back skips it.
 class IntroScreen extends StatefulWidget {
   const IntroScreen({super.key});
+
+  /// One breath, and how long the splash stays.
+  static const breath = Duration(milliseconds: 2400);
+
+  /// The glass over the sunset: warm white at 42%.
+  static const glass = Color.fromRGBO(255, 246, 236, .42);
 
   @override
   State<IntroScreen> createState() => _IntroScreenState();
 }
 
-class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStateMixin {
-  // (the boot animation plays in full everywhere: it is shown once, over nothing else)
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2000), animationBehavior: AnimationBehavior.preserve);
+class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin {
+  // (the splash plays in full everywhere: it is shown once, over nothing else)
+  late final _breath = AnimationController(vsync: this, duration: IntroScreen.breath, animationBehavior: AnimationBehavior.preserve);
+  late final _stay = AnimationController(vsync: this, duration: IntroScreen.breath, animationBehavior: AnimationBehavior.preserve);
   bool _leaving = false;
-
-  Animation<double> _seg(double a, double b, [Curve curve = Curves.easeOutCubic]) =>
-      CurvedAnimation(parent: _c, curve: Interval(a, b, curve: curve));
-
-  late final _horizon = _seg(0, .16);
-  late final _horizonOut = _seg(.38, .52, Curves.easeIn);
-  late final _rise = _seg(.04, .36);
-  late final _bands = [_seg(.30, .46, Curves.easeInOutCubic), _seg(.36, .52, Curves.easeInOutCubic), _seg(.42, .58, Curves.easeInOutCubic)];
-  late final _word = _seg(.52, .74);
-  late final _theater = _seg(.62, .82);
-  late final _exit = _seg(.92, 1, Curves.easeInCubic);
 
   @override
   void initState() {
     super.initState();
     HomeFeed.instance.warmUp();
-    _c.forward().whenComplete(_goHome);
+    _stay.forward().whenComplete(_goHome);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // (the breath loops, so it can keep going if the splash ever waits on loading; held still
+    // when the system asks for less motion)
+    final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (calm) {
+      _breath.stop();
+    } else if (!_breath.isAnimating) {
+      _breath.repeat();
+    }
   }
 
   void _goHome() {
@@ -62,23 +73,21 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
 
   @override
   void dispose() {
-    _c.dispose();
+    _breath.dispose();
+    _stay.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final shortest = MediaQuery.sizeOf(context).shortestSide;
-    final markSize = (shortest * .3).clamp(110.0, 220.0);
-    final wordSize = markSize * .74;
-
-    // (Sunset glass: the sunset behind it, a white sun and words in ink)
-    final sunset = VyseColors.sunset;
+    // (drawn on a 1280 x 720 board: every size scales with the screen's short side)
+    final u = MediaQuery.sizeOf(context).shortestSide / 720;
     return PageGround(
      material: false,
+     cover: IntroScreen.glass,
      child: Scaffold(
       backgroundColor: Colors.transparent,
-      // A tap skips the intro; so does OK, Space or Back on a keyboard, a remote or a controller.
+      // A tap skips the splash; so does OK, Space or Back on a keyboard, a remote or a controller.
       body: CallbackShortcuts(
        bindings: {
          for (final key in [
@@ -98,102 +107,104 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
         autofocus: true,
         skipTraversal: true, // it only listens for those keys: nothing to put a ring on
         child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _goHome,
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) {
-            final exit = _exit.value;
-            final word = _word.value;
-            return Opacity(
-              opacity: 1 - exit,
-              child: Transform.scale(
-                scale: 1 + exit * .04,
-                child: Center(
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    _SunMark(
-                      height: markSize,
-                      fill: sunset ? Colors.white : null,
-                      rise: _rise.value,
-                      bands: [for (final b in _bands) b.value],
-                      horizon: _horizon.value * (1 - _horizonOut.value),
-                    ),
-                    // DIJO slides out from behind the mark; THEATER follows under it
-                    ClipRect(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: word,
-                        child: Padding(
-                          padding: EdgeInsets.only(left: markSize * .22),
-                          child: Opacity(
-                            opacity: word,
-                            child: Transform.translate(
-                              offset: Offset(-24 * (1 - word), 0),
-                              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text('DIJO', style: TextStyle(fontFamily: brandDisplayFont, fontSize: wordSize, height: 1, color: VyseColors.text)),
-                                SizedBox(height: markSize * .06),
-                                Opacity(
-                                  opacity: _theater.value,
-                                  child: Text(
-                                    'THEATER',
-                                    style: TextStyle(fontSize: wordSize * .17, fontWeight: FontWeight.w700, letterSpacing: wordSize * .17 * .45, color: sunset ? VyseColors.text : VyseColors.accent),
-                                  ),
-                                ),
-                              ]),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ]),
-                ),
-              ),
-            );
-          },
+         behavior: HitTestBehavior.opaque,
+         onTap: _goHome,
+         child: Stack(fit: StackFit.expand, alignment: Alignment.center, children: [
+           Center(
+             child: AnimatedBuilder(
+               animation: _breath,
+               builder: (context, child) => Transform.scale(scale: breathScale(_breath.value), child: child),
+               child: SplashLockup(scale: u),
+             ),
+           ),
+           Positioned(
+             bottom: 92 * u,
+             child: AnimatedBuilder(
+               animation: _stay,
+               builder: (context, _) => _Bar(progress: Curves.easeOut.transform(_stay.value), scale: u),
+             ),
+           ),
+         ]),
         ),
-      ),
        ),
       ),
-    ),
+     ),
     );
   }
 }
 
-/// The Horizon D, drawn as it animates: [rise] 0..1 lifts the sun over its horizon (a thin line
-/// in the accent, [horizon] its strength), and each of [bands] sweeps a band of ground across it
-/// from the left. At 1, 1 and three 1s it is assets/brand/dijo_mark.svg.
-class _SunMark extends StatelessWidget {
-  const _SunMark({required this.height, required this.rise, required this.bands, required this.horizon, this.fill});
-  final double height, rise, horizon;
+/// The breath at [t] (0..1 through one breath): 1 at rest, 1.07 halfway, eased in and out.
+@visibleForTesting
+double breathScale(double t) => 1 + .07 * (1 - math.cos(2 * math.pi * t)) / 2;
 
-  /// The sun's one colour; null for its own gradient (gold, orange, pink).
-  final Color? fill;
-  final List<double> bands;
+/// The mark left of DIJO over THEATER, at the locked board's sizes times [scale] (mark 132 tall,
+/// DIJO 84, THEATER 21 tracked .42em, 28 between mark and words).
+class SplashLockup extends StatelessWidget {
+  const SplashLockup({super.key, this.scale = 1});
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final u = scale;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      EmberMark(height: 132 * u),
+      SizedBox(width: 28 * u),
+      Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // (the gradient spans the word itself, so all three colours show)
+        ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (r) => const LinearGradient(
+            begin: Alignment(-1, -.18),
+            end: Alignment(1, .18),
+            colors: emberGradientColors,
+            stops: emberGradientStops,
+          ).createShader(r),
+          child: Text(
+            'DIJO',
+            style: TextStyle(fontFamily: brandTitleFont, fontWeight: FontWeight.w800, fontSize: 84 * u, height: 1, letterSpacing: -.03 * 84 * u, color: Colors.white),
+          ),
+        ),
+        SizedBox(height: 10 * u),
+        Text(
+          'THEATER',
+          style: TextStyle(
+            fontFamily: brandTitleFont,
+            fontWeight: FontWeight.w700,
+            fontSize: 21 * u,
+            height: 1,
+            letterSpacing: .42 * 21 * u,
+            color: const Color.fromRGBO(232, 80, 28, .9),
+          ),
+        ),
+      ]),
+    ]);
+  }
+}
+
+/// The Horizon D in the ember gradient (left to right), its three bands cut out so the glass
+/// shows through them: assets/brand/dijo_mark.svg's shape.
+class EmberMark extends StatelessWidget {
+  const EmberMark({super.key, required this.height});
+  final double height;
 
   @override
   Widget build(BuildContext context) => SizedBox(
         width: height * 56 / 68,
         height: height,
-        child: CustomPaint(painter: _SunPainter(rise: rise, bands: bands, horizon: horizon, fill: fill, line: fill ?? VyseColors.accent)),
+        child: CustomPaint(painter: _EmberPainter()),
       );
 }
 
-class _SunPainter extends CustomPainter {
-  _SunPainter({required this.rise, required this.bands, required this.horizon, required this.fill, required this.line});
-  final double rise, horizon;
-  final List<double> bands;
-  final Color? fill;
-  final Color line;
+class _EmberPainter extends CustomPainter {
+  // the mark's own units (its 56 x 68 box starts at 28, 20): the sun above the bands, then the
+  // three bands of ground under it
+  static const _parts = [Rect.fromLTWH(28, 22, 58, 38), Rect.fromLTWH(28, 63, 58, 5), Rect.fromLTWH(28, 72.5, 58, 4.5), Rect.fromLTWH(28, 83, 58, 3)];
 
-  // the mark's own units (its 56 x 68 box starts at 28, 20): the D, and its three bands
-  static const _cuts = [(60.0, 3.0), (68.0, 4.5), (77.0, 6.0)];
-  static const _sun = [Color(0xFFFFC24B), Color(0xFFFF7A45), Color(0xFFF0457A)];
-
-  Path _d(double dy) => Path()
-    ..moveTo(30, 22 + dy)
-    ..lineTo(50, 22 + dy)
-    ..arcToPoint(Offset(50, 86 + dy), radius: const Radius.circular(32))
-    ..lineTo(30, 86 + dy)
+  static final _d = Path()
+    ..moveTo(30, 22)
+    ..lineTo(50, 22)
+    ..arcToPoint(const Offset(50, 86), radius: const Radius.circular(32))
+    ..lineTo(30, 86)
     ..close();
 
   @override
@@ -202,43 +213,37 @@ class _SunPainter extends CustomPainter {
     canvas
       ..save()
       ..scale(k)
-      ..translate(-28, -20);
-    if (horizon > 0) {
-      final p = Paint()
-        ..shader = ui.Gradient.linear(const Offset(10, 86), const Offset(102, 86), [line.withValues(alpha: 0), line.withValues(alpha: horizon), line.withValues(alpha: 0)], const [0, .5, 1])
-        ..strokeWidth = .8;
-      canvas.drawLine(const Offset(10, 86.4), const Offset(102, 86.4), p);
+      ..translate(-28, -20)
+      ..clipPath(_d);
+    final paint = Paint()..shader = ui.Gradient.linear(const Offset(28, 0), const Offset(84, 0), emberGradientColors, emberGradientStops);
+    for (final r in _parts) {
+      canvas.drawRect(r, paint);
     }
-    canvas.clipRect(const Rect.fromLTRB(0, 0, 120, 86));
-    final dy = (1 - rise) * 64;
-    final d = _d(dy);
-    // (the bands are cut out of the sun, so whatever ground is behind shows through them)
-    canvas.saveLayer(const Rect.fromLTRB(0, 0, 120, 86), Paint());
-    final sun = Paint();
-    if (fill != null) {
-      sun.color = fill!;
-    } else {
-      sun.shader = ui.Gradient.linear(Offset(0, 22 + dy), Offset(0, 86 + dy), _sun, const [0, .55, 1]);
-    }
-    canvas.drawPath(d, sun);
-    final cut = Paint()..blendMode = BlendMode.clear;
-    for (var i = 0; i < _cuts.length; i++) {
-      final (y, h) = _cuts[i];
-      if (bands[i] > 0) canvas.drawRect(Rect.fromLTWH(28, y + dy, 58 * bands[i], h), cut);
-    }
-    canvas
-      ..restore()
-      ..restore();
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_SunPainter old) =>
-      old.rise != rise || old.horizon != horizon || old.fill != fill || old.line != line || !_same(old.bands, bands);
+  bool shouldRepaint(_EmberPainter old) => false;
+}
 
-  static bool _same(List<double> a, List<double> b) {
-    for (var i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) return false;
-    }
-    return true;
+/// The thin bar under the lockup: 220 wide, 4 tall, ember on a faint red track.
+class _Bar extends StatelessWidget {
+  const _Bar({required this.progress, required this.scale});
+  final double progress, scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(4 * scale);
+    return Container(
+      width: 220 * scale,
+      height: 4 * scale,
+      alignment: Alignment.centerLeft,
+      decoration: BoxDecoration(borderRadius: radius, color: const Color.fromRGBO(216, 54, 26, .15)),
+      child: FractionallySizedBox(
+        widthFactor: progress,
+        heightFactor: 1,
+        child: DecoratedBox(decoration: BoxDecoration(borderRadius: radius, color: const Color(0xFFFF7A1F))),
+      ),
+    );
   }
 }
