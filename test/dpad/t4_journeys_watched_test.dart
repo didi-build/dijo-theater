@@ -107,21 +107,26 @@ void main() {
     await done(t);
   }, variant: screen);
 
-  testWidgets('a film\'s TV page (Sunset glass): Mark watched is the round button after Watch later; OK marks it, OK again takes it back', (t) async {
+  testWidgets('a film\'s TV page (Sunset glass): Mark watched is under Favorites and Watch later at the bottom right; OK marks it, OK again takes it back', (t) async {
     await start(t);
     await Bed.pumpShell(t);
     final film = Bed.freshTitle();
     if (!lockedFilmPage(film)) return await done(t); // (the locked page is the TV's; a phone keeps the old one, tested above)
     await Bed.push(t, DetailsPage(media: film));
     expect(Bed.focused(), contains("'Play'"));
-    // (Right along the buttons; where they wrap onto a second line, Down reaches it)
+    // (Right along the buttons into the stack at the bottom right, Down to the bottom of it)
     for (var i = 0; i < 8 && !Bed.focused().contains('Mark watched'); i++) {
       final was = Bed.focused();
       await Bed.right(t);
       if (Bed.focused() == was) await Bed.down(t);
     }
     expect(Bed.focused(), contains('Mark watched'));
-    expect(find.text('Mark watched'), findsOneWidget, reason: 'its tag shows while it has focus');
+    await Bed.up(t);
+    expect(Bed.focused(), contains('watch later'), reason: 'Up the stack');
+    await Bed.left(t);
+    expect(Bed.focused(), contains("'Trailer'"), reason: 'Left off the stack comes back to the row');
+    await Bed.right(t);
+    expect(Bed.focused(), contains('Mark watched'), reason: 'Right off the row reaches the stack, at its bottom, level with the row');
 
     await Bed.ok(t);
     expect(WatchProgress.isSeen(film), isTrue);
