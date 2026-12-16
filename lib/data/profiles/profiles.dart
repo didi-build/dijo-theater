@@ -77,6 +77,7 @@ abstract final class Profiles {
         k == 'watch.progress' ||
         k == 'watch.upNext' ||
         k == 'mylist.items' ||
+        k == 'favorites.items' ||
         k.startsWith('music.') ||
         k.startsWith('live_tv_favorite_') ||
         k == 'iptv.vod.places' ||

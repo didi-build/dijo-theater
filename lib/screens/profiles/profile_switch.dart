@@ -11,7 +11,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import '../../data/account/account.dart';
 import '../../data/account/account_sync.dart';
 import '../../data/app_settings.dart';
-import '../../data/catalog/tmdb.dart' show MyList;
+import '../../data/catalog/tmdb.dart' show Favorites, MyList;
 import '../../data/live_tv/live_favorites.dart';
 import '../../data/music/music_library.dart';
 import '../../data/music/music_player.dart';
@@ -48,6 +48,7 @@ Future<void> switchProfile(String id) async {
       WatchProgress.reload(),
       UpNext.reload(),
       MyList.reload(),
+      Favorites.reload(),
       MusicLibrary.reload(),
       LiveFavorites.reload(),
       TrackerHub.reload(),

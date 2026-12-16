@@ -196,6 +196,18 @@ const brandTitleFont = 'Plus Jakarta Sans';
 const emberGradientColors = [Color(0xFFE3481C), Color(0xFFFF7A1F), Color(0xFFFFA21F)];
 const emberGradientStops = [0.0, .55, 1.0];
 
+/// The redesign's row headings: ink deepening to ember (#2A0A02 > #8E1A06 > #D8361A).
+const emberInkGradientColors = [sunsetInk, Color(0xFF8E1A06), Color(0xFFD8361A)];
+
+/// The redesign's soft warm glow (Didi's locked focus look, no ring): a focused card or button.
+const emberGlow = [
+  BoxShadow(color: Color.fromRGBO(216, 54, 26, .30), offset: Offset(0, 14), blurRadius: 40),
+  BoxShadow(color: Color.fromRGBO(255, 170, 60, .26), blurRadius: 46),
+];
+
+/// The redesign's full-screen glass over the sunset ([PageGround.cover]): warm white at 42%.
+const sunsetGlass = Color.fromRGBO(255, 246, 236, .42);
+
 /// Golden Hour's orange: the dark scheme's accent (the logo's middle tone).
 const goldenHourOrange = Color(0xFFFF7A45);
 

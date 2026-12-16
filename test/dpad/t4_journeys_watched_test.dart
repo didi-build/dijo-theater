@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vyse_tv/data/app_settings.dart';
 import 'package:vyse_tv/core/platform/platform_detector.dart';
 import 'package:vyse_tv/data/playback/watch_progress.dart';
 import 'package:vyse_tv/dpad/dpad_root.dart';
@@ -76,6 +77,9 @@ void main() {
   Future<void> done(WidgetTester t) => t.pump(const Duration(seconds: 4));
 
   testWidgets('a film: Mark watched is beside Save; OK marks it (finished, off Continue watching), OK again takes it back', (t) async {
+    // (a film's own TV page is the locked design in Sunset glass; this is the page every other look keeps)
+    AppSettings.themeStyle.value = 'solid';
+    addTearDown(() => AppSettings.themeStyle.value = 'glow');
     await start(t);
     await Bed.pumpShell(t);
     final film = Bed.freshTitle();
@@ -97,6 +101,40 @@ void main() {
     await Bed.ok(t);
     expect(WatchProgress.isSeen(film), isFalse);
     expect(WatchProgress.find(film)!.blank, isTrue, reason: 'nothing watched: not in History');
+    expect(Bed.focused(), contains('Mark watched'));
+    await Bed.back(t);
+    expect(find.byType(DetailsPage), findsNothing);
+    await done(t);
+  }, variant: screen);
+
+  testWidgets('a film\'s TV page (Sunset glass): Mark watched is under Favorites and Watch later at the bottom right; OK marks it, OK again takes it back', (t) async {
+    await start(t);
+    await Bed.pumpShell(t);
+    final film = Bed.freshTitle();
+    if (!lockedFilmPage(film)) return await done(t); // (the locked page is the TV's; a phone keeps the old one, tested above)
+    await Bed.push(t, DetailsPage(media: film));
+    expect(Bed.focused(), contains("'Play'"));
+    // (Right along the buttons into the stack at the bottom right, Down to the bottom of it)
+    for (var i = 0; i < 8 && !Bed.focused().contains('Mark watched'); i++) {
+      final was = Bed.focused();
+      await Bed.right(t);
+      if (Bed.focused() == was) await Bed.down(t);
+    }
+    expect(Bed.focused(), contains('Mark watched'));
+    await Bed.up(t);
+    expect(Bed.focused(), contains('watch later'), reason: 'Up the stack');
+    await Bed.left(t);
+    expect(Bed.focused(), contains("'Trailer'"), reason: 'Left off the stack comes back to the row');
+    await Bed.right(t);
+    expect(Bed.focused(), contains('Mark watched'), reason: 'Right off the row reaches the stack, at its bottom, level with the row');
+
+    await Bed.ok(t);
+    expect(WatchProgress.isSeen(film), isTrue);
+    expect(WatchProgress.continueWatching.where((e) => e.media.key == film.key), isEmpty);
+    expect(Bed.focused(), contains('Watched'), reason: 'the ring stays on it, and it says so');
+
+    await Bed.ok(t);
+    expect(WatchProgress.isSeen(film), isFalse);
     expect(Bed.focused(), contains('Mark watched'));
     await Bed.back(t);
     expect(find.byType(DetailsPage), findsNothing);
