@@ -63,7 +63,7 @@ class _MoviesScreenTvState extends State<MoviesScreenTv> {
   final _scroll = ScrollController();
   final _content = GlobalKey();
   final _top10 = HomeFeed.instance.topMoviesToday();
-  final _changes = Listenable.merge([WatchProgress.entries, MyList.items, Favorites.items]);
+  static final _changes = LockedChanges([WatchProgress.entries, MyList.items, Favorites.items]);
 
   @override
   void dispose() {
@@ -815,7 +815,7 @@ class _MenuButton extends StatelessWidget {
           child: Row(children: [
             Icon(icon, size: 17 * u, color: ink),
             SizedBox(width: 8 * u),
-            Text(label, style: TextStyle(fontFamily: brandTitleFont, fontWeight: FontWeight.w700, fontSize: 14 * u, height: 1.25, color: ink)),
+            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: brandTitleFont, fontWeight: FontWeight.w700, fontSize: 14 * u, height: 1.25, color: ink))),
           ]),
         );
       },

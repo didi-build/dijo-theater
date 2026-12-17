@@ -36,6 +36,8 @@ String? _materialFocus() {
 }
 
 void main() {
+  // (the Home page from before the locked Movies screen: t4_journeys_movies_test.dart has that)
+  setUp(Bed.oldHome);
   setUpAll(() => Bed.boot(as: TargetPlatform.android));
   final screen = OnScreens(Screens.android);
 

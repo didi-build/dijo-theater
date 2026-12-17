@@ -5,6 +5,7 @@
 // only when a film has none.
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../core/lean.dart';
 import '../core/theme.dart';
@@ -223,7 +224,7 @@ class TitleMarks extends StatelessWidget {
   final Media media;
   final double strength;
 
-  static final _changes = Listenable.merge([WatchProgress.entries, MyList.saved, Favorites.saved]);
+  static final _changes = LockedChanges([WatchProgress.entries, MyList.saved, Favorites.saved]);
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -264,4 +265,28 @@ class TitleMarks extends StatelessWidget {
           );
         },
       );
+}
+
+/// [sources] as one [Listenable] that is safe to build from: a change made while a frame is
+/// being put together (the player saving where you were as it is taken off the screen, say) is
+/// passed on once that frame is done, when what listens may rebuild. Kept for the app's life.
+class LockedChanges extends ChangeNotifier {
+  LockedChanges(List<Listenable> sources) {
+    for (final s in sources) {
+      s.addListener(_changed);
+    }
+  }
+
+  bool _waiting = false;
+
+  void _changed() {
+    final binding = SchedulerBinding.instance;
+    if (binding.schedulerPhase != SchedulerPhase.persistentCallbacks) return notifyListeners();
+    if (_waiting) return;
+    _waiting = true;
+    binding.addPostFrameCallback((_) {
+      _waiting = false;
+      notifyListeners();
+    });
+  }
 }
