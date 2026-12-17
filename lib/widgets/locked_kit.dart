@@ -136,12 +136,25 @@ class LockedHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final u = lockedU(context);
-    final style = TextStyle(fontFamily: brandTitleFont, fontWeight: FontWeight.w800, fontSize: 24 * u, height: 1.25, letterSpacing: 24 * u * -.02);
-    // (the gradient spans the words themselves, painted with them: no mask, no layer of its own)
-    final size = (TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr, maxLines: 1)..layout()).size;
+    return LockedGradientText(text, style: TextStyle(fontFamily: brandTitleFont, fontWeight: FontWeight.w800, fontSize: 24 * u, height: 1.25, letterSpacing: 24 * u * -.02));
+  }
+}
+
+/// One line of words in the ink-to-ember gradient, the gradient spanning the words themselves,
+/// painted with them (no mask). A [Text]'s shader is laid in its layer's space, so the words get
+/// a layer of their own (a repaint boundary, nothing blended) that starts where they do: else a
+/// heading away from the screen's left edge shows only the gradient's far end.
+class LockedGradientText extends StatelessWidget {
+  const LockedGradientText(this.text, {super.key, required this.style});
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final box = (TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr, maxLines: 1)..layout()).size;
     final shader = const LinearGradient(colors: emberInkGradientColors, stops: emberGradientStops, begin: Alignment(-1, -.18), end: Alignment(1, .18))
-        .createShader(Offset.zero & size);
-    return Text(text, maxLines: 1, style: style.copyWith(foreground: Paint()..shader = shader));
+        .createShader(Offset.zero & box);
+    return RepaintBoundary(child: Text(text, maxLines: 1, style: style.copyWith(foreground: Paint()..shader = shader)));
   }
 }
 

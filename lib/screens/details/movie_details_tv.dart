@@ -198,8 +198,9 @@ class _FilmPictureState extends State<_FilmPicture> {
             ),
           ),
           // keeping it: one above another in the bottom right corner (Didi), so every button
-          // keeps its words and the row on the left stays one line
-          if (!failed)
+          // keeps its words and the row on the left stays one line (none for Guest: nothing is
+          // kept for a visitor)
+          if (!failed && !Profiles.isGuest)
             Positioned(
               right: 40 * u,
               bottom: 40 * u,

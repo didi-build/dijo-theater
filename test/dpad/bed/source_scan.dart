@@ -41,6 +41,7 @@ const _phases = <(String, int)>[
   ('lib/widgets/service_logos.dart', 2),
   ('lib/widgets/voice_search.dart', 2),
   ('lib/widgets/locked_kit.dart', 2), // (the locked TV screens' shared pieces)
+  ('lib/widgets/doodle_face.dart', 2), // (no controls: the profiles' doodle faces)
   ('lib/widgets/watched_marks.dart', 4),
   ('lib/screens/shell/shell.dart', 3),
   ('lib/screens/shell/shell/', 3),

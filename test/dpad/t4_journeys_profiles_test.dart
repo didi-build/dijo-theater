@@ -67,6 +67,8 @@ void main() {
   final tv = OnScreens([Screens.tv]);
   late Directory dir;
   setUp(() async {
+    // (the old Who's watching?: the locked one has its own journeys, t4_journeys_picker_test)
+    Bed.oldHome();
     dir = await Directory.systemTemp.createTemp('vyse_profiles');
     Profiles.debugDir = dir;
     Profiles.list.value = const [];

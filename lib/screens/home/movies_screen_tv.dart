@@ -26,6 +26,7 @@ import '../../core/tv_theme.dart';
 import '../../data/app_settings.dart';
 import '../../data/catalog/tmdb.dart';
 import '../../data/playback/watch_progress.dart';
+import '../../data/profiles/profiles.dart';
 import '../../dpad/dpad_traversal.dart';
 import '../../widgets/common.dart';
 import '../../widgets/locked_kit.dart';
@@ -106,7 +107,7 @@ class _MoviesScreenTvState extends State<MoviesScreenTv> {
           if (later.isNotEmpty) (_rowHeight, (onFocus, first) => _PosterRow(title: 'Watch later', films: later, onFocus: onFocus, first: first)),
           (_rowHeight, (onFocus, first) => _Recommended(seed: going.firstOrNull?.media ?? finished.firstOrNull, top10: _top10, onFocus: onFocus, first: first)),
           if (favorites.isNotEmpty) (_rowHeight, (onFocus, first) => _PosterRow(title: 'Favorites', films: favorites, onFocus: onFocus, first: first)),
-          if (finished.isNotEmpty) (_rowHeight, (onFocus, first) => _PosterRow(title: 'Finished watching', films: finished.take(20).toList(), onFocus: onFocus, first: first)),
+          if (finished.isNotEmpty && !Profiles.isGuest) (_rowHeight, (onFocus, first) => _PosterRow(title: 'Finished watching', films: finished.take(20).toList(), onFocus: onFocus, first: first)),
         ];
         return SingleChildScrollView(
           controller: _scroll,

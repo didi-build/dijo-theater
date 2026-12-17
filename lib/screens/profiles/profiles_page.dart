@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/layout.dart';
+import '../../core/lean.dart';
 import '../../core/theme.dart';
 import '../../core/tv_theme.dart';
 import '../../data/app_settings.dart';
@@ -9,9 +12,13 @@ import '../../dpad/dpad_root.dart' show backBindings;
 import '../../dpad/dpad_traversal.dart';
 import '../../dpad/input_mode_tracker.dart' show InputMode, InputModeTracker;
 import '../../widgets/common.dart';
+import '../../widgets/doodle_face.dart';
+import '../../widgets/locked_kit.dart';
 import '../shell/floating.dart' show FloatingLayer;
 import '../shell/shell.dart' show AppShell;
 import 'profile_switch.dart';
+
+part 'picker_tv.dart';
 
 /// "Who's watching?": the profiles, up to five, as a row of pictures. OK on one watches as it:
 /// another profile than the one in use is put in place while the app runs, and Home opens for
@@ -28,6 +35,10 @@ class WhoIsWatchingPage extends StatefulWidget {
 }
 
 class _WhoIsWatchingPageState extends State<WhoIsWatchingPage> {
+  /// In the locked look, the locked screen (picker_tv.dart).
+  factory _WhoIsWatchingPageState() => lockedPickerLook ? _LockedPickerState() : _WhoIsWatchingPageState._();
+  _WhoIsWatchingPageState._();
+
   bool _manage = false;
 
   /// The profile being put in place, while it is.
@@ -106,7 +117,7 @@ class _WhoIsWatchingPageState extends State<WhoIsWatchingPage> {
     setState(() => _switching = p.name);
     final shown = DateTime.now();
     try {
-      await switchProfile(p.id);
+      await switchProfile(p.id, youName: _youName);
     } finally {
       // (long enough to read whose it is now; the swap itself takes a moment)
       final left = const Duration(milliseconds: 650) - DateTime.now().difference(shown);

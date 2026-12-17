@@ -23,8 +23,9 @@ import '../home/up_next.dart';
 import '../player/player_page.dart' show MiniPlayer;
 
 /// Puts profile [id]'s data in place while the app runs. Nothing of one profile reaches the
-/// other's account or lists on the way.
-Future<void> switchProfile(String id) async {
+/// other's account or lists on the way. [Profiles.guestId] puts an empty profile for a visitor in
+/// place; before any profile is made, what is here now first becomes "you" ([youName]).
+Future<void> switchProfile(String id, {String youName = 'You'}) async {
   if (id == Profiles.active.value) return;
   // what plays stops, and the room you're in is left (it is your account's)
   MiniPlayer.close();
@@ -35,7 +36,7 @@ Future<void> switchProfile(String id) async {
   // no syncing while the data changes hands
   AccountSync.pause();
   try {
-    await Profiles.swapTo(id);
+    await Profiles.swapTo(id, youName: youName);
     // the account first: a setting read in below that goes to the account (the name, the
     // avatar) goes to this profile's own
     try {

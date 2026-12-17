@@ -40,6 +40,7 @@ import '../../widgets/watched_marks.dart';
 import '../../widgets/m3.dart';
 import '../../widgets/tv.dart';
 import '../../data/trackers/tracker_hub.dart';
+import '../../data/profiles/profiles.dart';
 
 part 'anime_details_page.dart';
 part 'movie_details_tv.dart';

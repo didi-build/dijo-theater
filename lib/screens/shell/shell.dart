@@ -37,6 +37,7 @@ import '../../core/platform/platform_detector.dart' show PlatformDetector;
 import '../../core/platform/tizen_tv.dart' show LinuxTv;
 import '../../widgets/dialogs/update_dialog.dart';
 import '../../widgets/common.dart';
+import '../../widgets/doodle_face.dart' show ActiveProfileFace;
 import '../home/movies_screen_tv.dart' show HomeRoot;
 import '../../widgets/tv.dart';
 import '../../widgets/dialogs/p2p_consent.dart';
