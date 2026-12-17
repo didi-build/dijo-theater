@@ -8,8 +8,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme.dart';
 import '../../data/catalog/tmdb.dart';
 import 'shell.dart';
-import '../../data/profiles/profiles.dart';
-import '../profiles/profiles_page.dart' show WhoIsWatchingPage;
+import '../profiles/profiles_page.dart' show WhoIsWatchingPage, askAtStart;
 
 /// The splash (Didi's locked design, 2026-12-16, canvas "Locked designs" > Splash): on the
 /// sunset under one full-screen sheet of frosted glass, the mark left of DIJO over THEATER, the
@@ -74,8 +73,8 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
     _leaving = true;
     Navigator.of(context).pushReplacement(PageRouteBuilder(
       transitionDuration: const Duration(milliseconds: 650),
-      // Who's watching? first, with two profiles or more (and asking on)
-      pageBuilder: (_, _, _) => Profiles.askNow ? WhoIsWatchingPage(atStart: true, then: () => const AppShell()) : const AppShell(),
+      // Who's watching? first: always in the locked look (unless skipped); else with two profiles or more
+      pageBuilder: (_, _, _) => askAtStart ? WhoIsWatchingPage(atStart: true, then: () => const AppShell()) : const AppShell(),
       transitionsBuilder: (_, a, _, child) {
         final t = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
         return FadeTransition(

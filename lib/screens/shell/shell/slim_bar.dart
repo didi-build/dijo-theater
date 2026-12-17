@@ -71,7 +71,7 @@ class SlimBar extends StatelessWidget {
               lit: lit == 'profile',
               focusNode: focusNodeFor?.call('profile'),
               onTap: onMore,
-              icon: (_) => const ProfileAvatar(size: 32),
+              icon: (_) => const ActiveProfileFace(size: 32),
             ),
           ),
         ]),
@@ -171,7 +171,7 @@ class _SlimMorePageState extends State<_SlimMorePage> {
           ValueListenableBuilder<String>(
             valueListenable: AppSettings.displayName,
             builder: (context, name, _) => Row(children: [
-              const ProfileAvatar(size: 56),
+              const ActiveProfileFace(size: 56),
               const SizedBox(width: 18),
               Text(name, style: const TextStyle(fontFamily: brandTitleFont, fontWeight: FontWeight.w800, fontSize: 32, height: 1.2, letterSpacing: -.6, color: sunsetInk)),
             ]),

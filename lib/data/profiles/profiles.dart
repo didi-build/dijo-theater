@@ -26,20 +26,29 @@ import '../trackers/token_store.dart';
 import '../trackers/tracker.dart';
 
 class Profile {
-  const Profile({required this.id, required this.name, this.color = 0});
+  const Profile({required this.id, required this.name, this.color = 0, this.face});
   final String id;
   final String name;
 
-  /// Which of [Profiles.colors] its picture is.
+  /// Which of [Profiles.colors] its picture is (in the doodle look, which of the doodle
+  /// gradients: [doodleColor]).
   final int color;
 
-  Map<String, Object?> toJson() => {'id': id, 'name': name, 'color': color};
+  /// Which doodle face is its picture (widgets/doodle_face.dart), when one was chosen; else one
+  /// of its own from its id ([doodleFace]).
+  final int? face;
+
+  /// Its doodle face and round, out of six of each.
+  int get doodleFace => face ?? (id.codeUnits.fold<int>(7, (h, c) => (h * 31 + c) & 0xffffff) % 6);
+  int get doodleColor => color % 6;
+
+  Map<String, Object?> toJson() => {'id': id, 'name': name, 'color': color, 'face': ?face};
   static Profile? fromJson(Object? j) {
     if (j is! Map || j['id'] is! String) return null;
-    return Profile(id: j['id'] as String, name: '${j['name'] ?? 'Profile'}', color: (j['color'] as num?)?.toInt() ?? 0);
+    return Profile(id: j['id'] as String, name: '${j['name'] ?? 'Profile'}', color: (j['color'] as num?)?.toInt() ?? 0, face: (j['face'] as num?)?.toInt());
   }
 
-  Profile copyWith({String? name, int? color}) => Profile(id: id, name: name ?? this.name, color: color ?? this.color);
+  Profile copyWith({String? name, int? color, int? face}) => Profile(id: id, name: name ?? this.name, color: color ?? this.color, face: face ?? this.face);
 }
 
 abstract final class Profiles {
@@ -54,6 +63,20 @@ abstract final class Profiles {
   static const _nextKey = 'vyse.profiles.next'; // (1.0.8 switched on the next start)
   static const _askKey = 'vyse.profiles.ask';
   static const _pickedKey = 'vyse.profiles.picked';
+  static const _skipOfferedKey = 'vyse.profiles.skipOffered';
+
+  /// The profile for visitors (Guest on Who's watching?): not one of [list]. Its data starts
+  /// fresh each time it is put in place, but for its Continue watching ([guestKeeps]).
+  static const guestId = 'guest';
+  static const guest = Profile(id: guestId, name: 'Guest', color: 0, face: 0);
+
+  /// Whether a visitor is watching (Guest): nothing is kept for them but Continue watching, so
+  /// the pages offer no Watch later, Mark watched or Favorites (Didi 2026-12-17).
+  static bool get isGuest => active.value == guestId;
+
+  /// Whether the one-profile question ("Skip this screen next time?") was asked already: it is
+  /// asked once.
+  static final skipOffered = ValueNotifier<bool>(false);
 
   /// Every profile, in order. Empty until a second one is made: until then there is only "you".
   static final list = ValueNotifier<List<Profile>>(const []);
@@ -64,7 +87,7 @@ abstract final class Profiles {
   /// Ask "Who's watching?" each time VyseTV opens (with two profiles or more).
   static final ask = ValueNotifier<bool>(true);
 
-  static Profile? get current => list.value.where((p) => p.id == active.value).firstOrNull;
+  static Profile? get current => active.value == guestId ? guest : list.value.where((p) => p.id == active.value).firstOrNull;
 
   /// Whether "Who's watching?" opens as the app starts.
   static bool get askNow => list.value.length > 1 && ask.value;
@@ -115,8 +138,9 @@ abstract final class Profiles {
       list.value = const [];
     }
     final a = prefs.getString(_activeKey);
-    active.value = list.value.any((p) => p.id == a) ? a : list.value.firstOrNull?.id;
+    active.value = a == guestId || list.value.any((p) => p.id == a) ? a : list.value.firstOrNull?.id;
     ask.value = prefs.getBool(_askKey) ?? true;
+    skipOffered.value = prefs.getBool(_skipOfferedKey) ?? false;
   }
 
   static Future<void> _save() async {
@@ -124,6 +148,14 @@ abstract final class Profiles {
     await prefs.setString(_listKey, json.encode([for (final p in list.value) p.toJson()]));
     if (active.value != null) await prefs.setString(_activeKey, active.value!);
     await prefs.setBool(_askKey, ask.value);
+    await prefs.setBool(_skipOfferedKey, skipOffered.value);
+  }
+
+  /// The one-profile question was asked; [skip]: and the answer was to skip Who's watching?.
+  static Future<void> answerSkip({required bool skip}) async {
+    skipOffered.value = true;
+    if (skip) ask.value = false;
+    await _save();
   }
 
   static Future<void> setAsk(bool on) async {
@@ -143,16 +175,12 @@ abstract final class Profiles {
   /// A new profile named [name]. With [copySettings], it starts with the settings and addons of
   /// the profile in use (none of its history, lists or sign-ins). The first one made also makes
   /// a profile of what is here now, named [youName].
-  static Future<Profile?> add(String name, {int color = 1, bool copySettings = true, Set<String> settingKeys = const {}, String youName = 'You'}) async {
+  static Future<Profile?> add(String name, {int color = 1, int? face, bool copySettings = true, Set<String> settingKeys = const {}, String youName = 'You'}) async {
     if (list.value.length >= most) return null;
     final prefs = await SharedPreferences.getInstance();
     var l = [...list.value];
-    if (l.isEmpty) {
-      final me = Profile(id: _newId(), name: youName, color: 0);
-      l = [me];
-      active.value = me.id;
-    }
-    final p = Profile(id: _newId(), name: name.trim().isEmpty ? 'Profile ${l.length + 1}' : name.trim(), color: color);
+    if (l.isEmpty) l = _withYou(youName);
+    final p = Profile(id: _newId(), name: name.trim().isEmpty ? 'Profile ${l.length + 1}' : name.trim(), color: color, face: face);
     // its data to start with
     final prefsOut = <String, Object?>{};
     if (copySettings) {
@@ -167,8 +195,19 @@ abstract final class Profiles {
     return p;
   }
 
-  static Future<void> rename(String id, {String? name, int? color}) async {
-    list.value = [for (final p in list.value) p.id == id ? p.copyWith(name: name, color: color) : p];
+  /// Before a second profile is made there is only "you", which is no profile yet: it becomes
+  /// one, named [youName], in place now. It keeps [you]'s face and colour.
+  static List<Profile> _withYou(String youName) {
+    final me = Profile(id: _newId(), name: youName, color: you.color, face: you.face);
+    active.value = me.id;
+    return [me];
+  }
+
+  /// "You", before any profile is made: the face it shows (Laugh, on the first round).
+  static const you = Profile(id: '', name: 'You', color: 0, face: 1);
+
+  static Future<void> rename(String id, {String? name, int? color, int? face}) async {
+    list.value = [for (final p in list.value) p.id == id ? p.copyWith(name: name, color: color, face: face) : p];
     await _save();
   }
 
@@ -190,10 +229,18 @@ abstract final class Profiles {
   /// Sets the data of the profile in use aside and puts [id]'s in its place, while the app
   /// runs. The caller has every part of the app read its data again
   /// (screens/profiles/profile_switch.dart).
-  static Future<void> swapTo(String id) async {
+  ///
+  /// [guestId] is put in place fresh each time, keeping only its Continue watching ([guestKeeps]). Before any
+  /// profile is made, what is here now becomes "you" ([youName]) first.
+  static Future<void> swapTo(String id, {String youName = 'You'}) async {
+    if (id == guestId && list.value.isEmpty) {
+      list.value = _withYou(youName);
+      await _save();
+    }
     final from = active.value;
-    if (from == null || id == from || !list.value.any((p) => p.id == id)) return;
+    if (from == null || id == from || (id != guestId && !list.value.any((p) => p.id == id))) return;
     final prefs = await SharedPreferences.getInstance();
+    if (id == guestId) await _freshGuest();
     await _swap(prefs, from: from, to: id);
     active.value = id;
     await _save();
@@ -211,6 +258,28 @@ abstract final class Profiles {
     final dir = Directory('${(await _support()).path}${Platform.pathSeparator}profiles');
     await dir.create(recursive: true);
     return File('${dir.path}${Platform.pathSeparator}$id.json');
+  }
+
+  /// What Guest keeps from one visit to the next: only Continue watching (Didi 2026-12-17: a
+  /// visitor's film survives a crash, a trip out of the app or a hangout over several days).
+  static const guestKeeps = {'watch.progress', 'watch.upNext'};
+
+  /// Guest's data made fresh, but for [guestKeeps].
+  static Future<void> _freshGuest() async {
+    final kept = <String, Object?>{};
+    try {
+      final f = await _file(guestId);
+      if (await f.exists()) {
+        final old = json.decode(await f.readAsString());
+        final prefs = old is Map ? old['prefs'] : null;
+        if (prefs is Map) {
+          for (final k in guestKeeps) {
+            if (prefs[k] != null) kept[k] = prefs[k];
+          }
+        }
+      }
+    } catch (_) {}
+    await _write(guestId, {'prefs': kept, 'tokens': const {}, 'outbox': null});
   }
 
   static Future<void> _write(String id, Map<String, Object?> data) async {
