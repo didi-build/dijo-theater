@@ -106,7 +106,7 @@ class _MoviesScreenTvState extends State<MoviesScreenTv> {
           if (later.isNotEmpty) (_rowHeight, (onFocus, first) => _PosterRow(title: 'Watch later', films: later, onFocus: onFocus, first: first)),
           (_rowHeight, (onFocus, first) => _Recommended(seed: going.firstOrNull?.media ?? finished.firstOrNull, top10: _top10, onFocus: onFocus, first: first)),
           if (favorites.isNotEmpty) (_rowHeight, (onFocus, first) => _PosterRow(title: 'Favorites', films: favorites, onFocus: onFocus, first: first)),
-          if (finished.isNotEmpty) (_rowHeight, (onFocus, first) => _PosterRow(title: 'Finished watching', films: finished.take(20).toList(), finished: true, onFocus: onFocus, first: first)),
+          if (finished.isNotEmpty) (_rowHeight, (onFocus, first) => _PosterRow(title: 'Finished watching', films: finished.take(20).toList(), onFocus: onFocus, first: first)),
         ];
         return SingleChildScrollView(
           controller: _scroll,
@@ -321,6 +321,7 @@ class _ContinueCard extends StatelessWidget {
                   Scrim.bottom(color: lockedNight, alphas: [.55 * a, 0], stops: const [0, .55]),
                   Positioned(left: 14 * u, bottom: 22 * u, child: TitleArt(media: m, strength: a, maxWidth: 170, maxHeight: 44, fontSize: 20)),
                   Positioned(left: 14 * u, right: 14 * u, bottom: 9 * u, child: _Bar(fraction: entry.fraction, strength: a)),
+                  Positioned(right: 8 * u, top: 8 * u, child: TitleMarks(media: m, strength: a)),
                   if (focused) const Align(alignment: Alignment(0, -.12), child: _PlayDisc()),
                 ]),
               ),
@@ -375,7 +376,7 @@ class _PlayDisc extends StatelessWidget {
   }
 }
 
-/// "Top 10 in Canada today": the ten most watched films today, each with its rank beside it.
+/// "Top 10 worldwide today": the ten most watched films today, each with its rank beside it.
 class _TopRow extends StatelessWidget {
   const _TopRow({required this.films, required this.onFocus, required this.first});
   final Future<List<Media>> films;
@@ -389,7 +390,7 @@ class _TopRow extends StatelessWidget {
           final list = (snap.data ?? const <Media>[]).take(10).toList();
           if (list.isEmpty) return const SizedBox();
           return _Line(
-            title: 'Top 10 in Canada today',
+            title: 'Top 10 worldwide today',
             count: list.length,
             // (the focused card, 315 tall, sits 40 under the heading's top: 30 of heading, 10 of gap)
             lineHeight: 315,
@@ -500,13 +501,13 @@ class _Recommended extends StatelessWidget {
 }
 
 /// A row of posters that keep their size: Watch later, Recommended for you, Favorites,
-/// Finished watching (with a check on each).
+/// Finished watching.
 class _PosterRow extends StatelessWidget {
-  const _PosterRow({required this.title, required this.films, required this.onFocus, required this.first, this.finished = false});
+  const _PosterRow({required this.title, required this.films, required this.onFocus, required this.first});
   final String title;
   final List<Media> films;
   final VoidCallback onFocus;
-  final bool first, finished;
+  final bool first;
 
   @override
   Widget build(BuildContext context) => _Line(
@@ -516,7 +517,7 @@ class _PosterRow extends StatelessWidget {
         onFocus: onFocus,
         item: (context, i) => _Autofocus(
           on: first && i == 0,
-          builder: (node) => _PosterCard(media: films[i], focusNode: node, finished: finished),
+          builder: (node) => _PosterCard(media: films[i], focusNode: node),
         ),
       );
 }
@@ -562,10 +563,10 @@ class _AutofocusState extends State<_Autofocus> {
 /// art. OK opens the card's menu (Play, Details); OK on Play plays. [grows]: a Top 10
 /// card, which grows as it is focused, with [leading] (its number) on its left.
 class _PosterCard extends StatefulWidget {
-  const _PosterCard({required this.media, this.focusNode, this.grows = false, this.finished = false, this.leading});
+  const _PosterCard({required this.media, this.focusNode, this.grows = false, this.leading});
   final Media media;
   final FocusNode? focusNode;
-  final bool grows, finished;
+  final bool grows;
   final Widget Function(bool focused, double grown, double cardHeight)? leading;
 
   @override
@@ -658,7 +659,7 @@ class _PosterCardState extends State<_PosterCard> {
                   ]),
                 ),
               ],
-              if (widget.finished && !open) Positioned(right: 8 * u, top: 8 * u, child: _Check(strength: strength)),
+              if (!open) Positioned(right: 8 * u, top: 8 * u, child: TitleMarks(media: widget.media, strength: strength)),
             ]),
           ),
         );
@@ -739,23 +740,6 @@ class _Facts extends StatelessWidget {
           style: TextStyle(fontFamily: brandTitleFont, fontWeight: FontWeight.w600, fontSize: size * u, height: 1.3, color: Colors.white.withValues(alpha: .9)),
         );
       },
-    );
-  }
-}
-
-/// Finished watching's check, at a card's top right.
-class _Check extends StatelessWidget {
-  const _Check({required this.strength});
-  final double strength;
-
-  @override
-  Widget build(BuildContext context) {
-    final u = lockedU(context);
-    return Container(
-      width: 26 * u,
-      height: 26 * u,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .92 * strength)),
-      child: Icon(Icons.check_rounded, size: 17 * u, color: sunsetInk.withValues(alpha: strength)),
     );
   }
 }

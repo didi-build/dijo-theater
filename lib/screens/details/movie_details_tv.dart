@@ -650,6 +650,7 @@ class _FilmCard extends StatelessWidget {
                   ),
                 Scrim.bottom(color: lockedNight, alphas: [.6 * a, 0], stops: const [0, .62]),
                 if (here) Positioned(right: 12 * u, top: 12 * u, child: _Badge(text: 'You’re here', strength: a)),
+                if (!here) Positioned(right: 10 * u, top: 10 * u, child: TitleMarks(media: media, strength: a)),
                 Positioned(left: 16 * u, bottom: 14 * u, child: TitleArt(media: media, small: true, strength: a)),
               ]),
             ),

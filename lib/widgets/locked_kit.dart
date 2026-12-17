@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../core/lean.dart';
 import '../core/theme.dart';
 import '../data/catalog/tmdb.dart';
+import '../data/playback/watch_progress.dart';
 import 'common.dart';
 
 /// The board's sizes on this screen.
@@ -211,4 +212,40 @@ class TitleArt extends StatelessWidget {
       },
     );
   }
+}
+
+/// What a card shows of where its title stands with you, at its top right (Didi, 2026-12-17:
+/// on every card of a title, wherever it appears): a check once watched, a clock while on
+/// Watch later (My List), a heart in Favorites. Small white rounds, [strength] strong.
+class TitleMarks extends StatelessWidget {
+  const TitleMarks({super.key, required this.media, this.strength = 1});
+  final Media media;
+  final double strength;
+
+  static final _changes = Listenable.merge([WatchProgress.entries, MyList.saved, Favorites.saved]);
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: _changes,
+        builder: (context, _) {
+          final marks = [
+            if (Favorites.has(media)) (Icons.favorite_rounded, const Color(0xFFD8361A)),
+            if (MyList.has(media)) (Icons.schedule_rounded, sunsetInk),
+            if (WatchProgress.isSeen(media)) (Icons.check_rounded, sunsetInk),
+          ];
+          if (marks.isEmpty) return const SizedBox();
+          final u = lockedU(context);
+          return Row(mainAxisSize: MainAxisSize.min, children: [
+            for (final (i, (icon, colour)) in marks.indexed) ...[
+              if (i > 0) SizedBox(width: 6 * u),
+              Container(
+                width: 26 * u,
+                height: 26 * u,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .92 * strength)),
+                child: Icon(icon, size: 16 * u, color: colour.withValues(alpha: strength)),
+              ),
+            ],
+          ]);
+        },
+      );
 }
