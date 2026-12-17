@@ -216,7 +216,8 @@ class TitleArt extends StatelessWidget {
 
 /// What a card shows of where its title stands with you, at its top right (Didi, 2026-12-17:
 /// on every card of a title, wherever it appears): a check once watched, a clock while on
-/// Watch later (My List), a heart in Favorites. Small white rounds, [strength] strong.
+/// Watch later (My List), a heart in Favorites. Small white rounds stacked in that order,
+/// [strength] strong.
 class TitleMarks extends StatelessWidget {
   const TitleMarks({super.key, required this.media, this.strength = 1});
   final Media media;
@@ -229,15 +230,16 @@ class TitleMarks extends StatelessWidget {
         listenable: _changes,
         builder: (context, _) {
           final marks = [
-            if (Favorites.has(media)) (Icons.favorite_rounded, const Color(0xFFD8361A)),
-            if (MyList.has(media)) (Icons.schedule_rounded, sunsetInk),
             if (WatchProgress.isSeen(media)) (Icons.check_rounded, sunsetInk),
+            if (MyList.has(media)) (Icons.schedule_rounded, sunsetInk),
+            if (Favorites.has(media)) (Icons.favorite_rounded, const Color(0xFFD8361A)),
           ];
           if (marks.isEmpty) return const SizedBox();
           final u = lockedU(context);
-          return Row(mainAxisSize: MainAxisSize.min, children: [
+          // (one above another, Didi 2026-12-17)
+          return Column(mainAxisSize: MainAxisSize.min, children: [
             for (final (i, (icon, colour)) in marks.indexed) ...[
-              if (i > 0) SizedBox(width: 6 * u),
+              if (i > 0) SizedBox(height: 6 * u),
               Container(
                 width: 26 * u,
                 height: 26 * u,
