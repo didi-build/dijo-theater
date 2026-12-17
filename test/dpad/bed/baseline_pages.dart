@@ -26,7 +26,7 @@ Future<void> _openProfile(WidgetTester t) async {
     if (bar.evaluate().isNotEmpty) await t.scrollUntilVisible(item, 200, scrollable: bar);
     await t.tap(item);
   } else {
-    await t.tap(find.descendant(of: find.byType(SideRail), matching: find.byType(Avatar)));
+    await Bed.tapProfile(t);
   }
   await Bed.settle(t);
 }

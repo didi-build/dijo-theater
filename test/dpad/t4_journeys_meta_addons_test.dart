@@ -24,7 +24,7 @@ import 'package:vyse_tv/screens/player/sources_page.dart';
 import 'package:vyse_tv/screens/profile/profile_page.dart';
 import 'package:vyse_tv/screens/search/search_page.dart';
 import 'package:vyse_tv/core/nav.dart' show openStremioLink, rootNavigatorKey;
-import 'package:vyse_tv/screens/shell/shell.dart' show BottomBar, SideRail;
+import 'package:vyse_tv/screens/shell/shell.dart' show BottomBar, SideRail, SlimBar, slimBarLook;
 import 'package:vyse_tv/dpad/dpad_reveal.dart' show DpadRevealBlock;
 import 'package:vyse_tv/widgets/common.dart';
 import 'package:vyse_tv/widgets/media_rows.dart';
@@ -557,7 +557,7 @@ void main() {
       final page = find.byType(DetailsPage).last;
       expect(t.widget<DetailsPage>(page).media.key, 'meta/col.1');
       expect(Navigator.of(t.element(page)), isNot(same(rootNavigatorKey.currentState)), reason: "in the tab's own navigator, not over the shell");
-      expect(find.byType(OnScreens.current == Screens.phone ? BottomBar : SideRail), findsOneWidget, reason: 'with the navbar');
+      expect(find.byType(OnScreens.current == Screens.phone ? BottomBar : (slimBarLook ? SlimBar : SideRail)), findsOneWidget, reason: 'with the navbar');
       await Bed.back(t);
       expect(t.widget<DetailsPage>(find.byType(DetailsPage).last).media.key, film.key, reason: "Back: the film's page it came from");
       // and its sources again

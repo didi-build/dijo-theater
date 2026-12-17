@@ -71,6 +71,10 @@ class AppSettings {
   static final themeStyle = Setting<String>('look.style', 'glow');
   static bool get solidStyle => themeStyle.value == 'solid';
 
+  /// On a TV in Sunset glass: the slim side bar (Hub, Search, your face) in place of the icon
+  /// rail. Off brings the rail back.
+  static final slimBar = Setting<bool>('look.slimBar', true);
+
   /// A phone's navbar: 'slide' (every section in a bar that slides sideways) or 'more' (the
   /// first few, and the rest behind More).
   static final phoneNav = Setting<String>('look.phoneNav', 'slide');
@@ -327,7 +331,7 @@ class AppSettings {
   static final gamepad = Setting<bool>('device.gamepad', true);
 
   static List<Setting<Object?>> get _all => [
-        displayName, avatarUrl, avatarLabel, themeId, themeMode, themeStyle, phoneNav, uiScale, navOrder, navOff,
+        displayName, avatarUrl, avatarLabel, themeId, themeMode, themeStyle, slimBar, phoneNav, uiScale, navOrder, navOff,
         homeCards, homeCardSize, homeHero, homeCategories, homeLogos, homeNames, franchise, unreleased,
         addons, streamingMode, autoNext, autoplayBest, autoplayOrder, autoplayRest, autoSubtitles, seekSeconds, skipButtonsOff, p2pStreaming, sourceOrder, sourcesOff, trackAniList, trackRewatches, simklScrobble, simklList, simklHistory,
         traktScrobble, traktList, traktHistory,

@@ -64,6 +64,7 @@ import '../servers/servers_page.dart';
 
 // The app's frame: [AppShell] here (sections, focus regions, Back), and its pieces in shell/:
 //   rail.dart        desktop / tablet icon rail ([SideRail], [Avatar])
+//   slim_bar.dart    TV in Sunset glass: the slim side bar in the rail's place ([SlimBar])
 //   bottom_bar.dart  phone bottom bar ([BottomBar]); its arithmetic is in bar_fit.dart
 //   window_bar.dart  desktop window chrome ([WindowBar])
 //   pieces.dart      voice-call faces, ambient glow, a section's navigator, the placeholder page
@@ -71,6 +72,7 @@ part 'shell/pieces.dart';
 part 'shell/rail.dart';
 part 'shell/bottom_bar.dart';
 part 'shell/window_bar.dart';
+part 'shell/slim_bar.dart';
 
 /// The update box is on its way up by itself (or has been) this run of the app: once per start.
 bool _updateOffered = false;
@@ -266,7 +268,7 @@ class _AppShellState extends State<AppShell> {
   bool _leaveWindow(TraversalDirection d) => (d == TraversalDirection.down || d == TraversalDirection.left) && _focusNav();
 
   /// Focus onto the navbar: the entry of the section on screen, when the bar shows it.
-  bool _focusNav() => Dpad.enter(_navRegion, prefer: _navNodes[_current]);
+  bool _focusNav() => Dpad.enter(_navRegion, prefer: _navNodes[slimBarLook ? _slimLit(_current) : _current]);
 
   // A page that wants the whole screen on a phone (a conversation, a room) says so from its
   // initState and takes it back in its dispose: in the middle of a frame, when nothing
@@ -300,6 +302,7 @@ class _AppShellState extends State<AppShell> {
     });
     Friends.lists.addListener(_friendsChanged);
     NavLayout.changes.addListener(_layoutChanged);
+    AppSettings.slimBar.addListener(_layoutChanged);
     hideBottomBar.addListener(_barAsked);
     // (to the navbar entry it was entered from, which the navbar remembers)
     FloatingLayer.onLeave = () => Dpad.enter(_navRegion);
@@ -381,6 +384,7 @@ class _AppShellState extends State<AppShell> {
     WatchParty.state.removeListener(_watchChanged);
     Friends.lists.removeListener(_friendsChanged);
     NavLayout.changes.removeListener(_layoutChanged);
+    AppSettings.slimBar.removeListener(_layoutChanged);
     hideBottomBar.removeListener(_barAsked);
     Updater.instance.removeListener(_updateChanged);
     if (AppleTv.isTv) {
@@ -486,6 +490,32 @@ class _AppShellState extends State<AppShell> {
       return true;
     });
     if (!open) nav.push(ShellRoute(settings: const RouteSettings(name: ProfilePage.route), child: const ProfilePage()));
+    if (_dpad) _focusPage();
+  }
+
+  /// The slim bar's face: everything the bar has no room for ([_SlimMorePage]), inside the
+  /// current tab like Profile & settings, so Back returns to where you were.
+  void _openMore() {
+    final nav = _nav(_current).currentState;
+    if (nav == null) return;
+    var open = false;
+    nav.popUntil((r) {
+      open = r.settings.name == _SlimMorePage.route;
+      return true;
+    });
+    if (!open) {
+      nav.push(ShellRoute(
+        settings: const RouteSettings(name: _SlimMorePage.route),
+        child: _SlimMorePage(
+          onProfile: _openProfile,
+          onSection: (id) {
+            // (the list leaves with the choice: going back to that tab later shows its own page)
+            _nav(_current).currentState?.popUntil((r) => r.settings.name != _SlimMorePage.route);
+            _select(id);
+          },
+        ),
+      ));
+    }
     if (_dpad) _focusPage();
   }
 
@@ -597,7 +627,7 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  bool _sheet(bool phone, int full) => VyseColors.sunset && !phone && full == 0;
+  bool _sheet(bool phone, int full) => VyseColors.sunset && !phone && full == 0 && !slimBarLook;
 
   Widget _scaffold(BuildContext context, bool phone, Widget page) {
     // read above the Scaffold: inside it, the keyboard's height is already taken out
@@ -611,7 +641,9 @@ class _AppShellState extends State<AppShell> {
     // picture); the sunset shows round its edge
     return PageGround(
      material: false,
-     sheet: VyseColors.sunset && !phone ? _sheetInsets : null,
+     // (with the slim bar: the glass fills the screen, and the bar floats on it, as on the board)
+     sheet: VyseColors.sunset && !phone && !slimBarLook ? _sheetInsets : null,
+     cover: slimBarLook ? sunsetGlass : null,
      child: Scaffold(
       backgroundColor: Colors.transparent,
       body: ValueListenableBuilder<int>(
@@ -642,7 +674,17 @@ class _AppShellState extends State<AppShell> {
         if (full == 0) ...[
         // its own layer: the page scrolling underneath doesn't repaint it
         const Positioned.fill(child: RepaintBoundary(child: _AmbientGlow())),
-        if (!phone) ...[
+        if (!phone && slimBarLook)
+          Positioned(
+            left: 14,
+            top: 0,
+            bottom: 0,
+            child: DpadRegion(
+              node: _navRegion,
+              child: SlimBar(selected: _current, onSelect: _select, onMore: _openMore, focusNodeFor: _navNode),
+            ),
+          )
+        else if (!phone) ...[
           // Darkens the page behind the labels while the rail is open.
           Positioned.fill(
             child: IgnorePointer(

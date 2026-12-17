@@ -598,6 +598,16 @@ abstract final class Bed {
       } else {
         item = inBar;
       }
+    } else if (find.byType(SlimBar).evaluate().isNotEmpty) {
+      // the slim bar (a TV in Sunset glass): Hub and Search on it, the rest behind the face
+      final onBar = find.byKey(ValueKey('slim:$id'));
+      if (onBar.evaluate().isEmpty) {
+        await t.tap(find.byKey(const ValueKey('slim:profile')));
+        await settle(t);
+        item = find.byKey(ValueKey('slim-more:$id'));
+      } else {
+        item = onBar;
+      }
     } else {
       item = find.descendant(of: find.byType(SideRail), matching: find.byKey(ValueKey(id)));
     }
@@ -608,6 +618,18 @@ abstract final class Bed {
     await t.tap(item);
     await settle(t);
     if (id == 'servers') await realIo(t, until: () => lookedForServers);
+  }
+
+  /// Profile & settings from a TV's or a desktop's navbar: the avatar at the foot of the rail,
+  /// or with the slim bar, the face and then its first tile.
+  static Future<void> tapProfile(WidgetTester t) async {
+    if (find.byType(SlimBar).evaluate().isNotEmpty) {
+      await t.tap(find.byKey(const ValueKey('slim:profile')));
+      await settle(t);
+      await t.tap(find.byKey(const ValueKey('slim-more:profile')));
+    } else {
+      await t.tap(find.descendant(of: find.byType(SideRail), matching: find.byType(Avatar)));
+    }
   }
 
   /// The navigator of the section on screen (pages inside the shell are pushed on it).
