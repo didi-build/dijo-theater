@@ -37,13 +37,13 @@ import '../../core/platform/platform_detector.dart' show PlatformDetector;
 import '../../core/platform/tizen_tv.dart' show LinuxTv;
 import '../../widgets/dialogs/update_dialog.dart';
 import '../../widgets/common.dart';
+import '../home/movies_screen_tv.dart' show HomeRoot;
 import '../../widgets/tv.dart';
 import '../../widgets/dialogs/p2p_consent.dart';
 import '../../widgets/music_widgets.dart' show MiniPlayer;
 import '../anime/anime_page.dart';
 import '../discover/discover_page.dart';
 import '../downloads/downloads_page.dart';
-import '../home/home_page.dart';
 import '../live_tv/live_tv_page.dart';
 import '../library/history_page.dart';
 import '../library/my_list_page.dart';
@@ -81,7 +81,7 @@ bool _updateOffered = false;
 /// their place in the navbar is the user's to change). Movies / TV / Anime / Top Rated are
 /// Discover with presets.
 Widget _tabRoot(NavItem item) => switch (item.id) {
-      'home' => const HomePage(),
+      'home' => const HomeRoot(),
       'discover' => const DiscoverPage(),
       'search' => const SearchPage(),
       'movies' => const DiscoverPage(

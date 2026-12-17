@@ -220,24 +220,31 @@ class Tmdb {
     return MediaDetails.fromJson(m, json);
   }
 
+  /// A title's art from one ask of TMDB's /images: its logo (English, else language-neutral)
+  /// and its best-voted poster with no text on it (a language-less one), as image paths.
+  static Future<({String? logo, String? textless})> art(Media m) async {
+    if (m.anime) return (logo: null, textless: null);
+    final json = await _get('/${m.isTv ? 'tv' : 'movie'}/${m.id}/images', {'include_image_language': 'en,null'});
+    final logos = ((json['logos'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    final posters = [for (final p in ((json['posters'] as List?) ?? const []).cast<Map<String, dynamic>>()) if (p['iso_639_1'] == null) p];
+    posters.sort((a, b) => ((b['vote_average'] as num?) ?? 0).compareTo((a['vote_average'] as num?) ?? 0));
+    final logo = logos.isEmpty ? null : logos.firstWhere((l) => l['iso_639_1'] == 'en', orElse: () => logos.first)['file_path'] as String?;
+    return (logo: logo, textless: posters.isEmpty ? null : posters.first['file_path'] as String?);
+  }
+
+  /// [path] of TMDB's images at [size].
+  static String imageUrl(String path, String size) => '$_imageBase/$size$path';
+
   /// The title's logo artwork (English or language-neutral), if TMDB has one.
   static Future<String?> logo(Media m) async {
-    if (m.anime) return null;
-    final json = await _get('/${m.isTv ? 'tv' : 'movie'}/${m.id}/images', {'include_image_language': 'en,null'});
-    final logos = (json['logos'] as List).cast<Map<String, dynamic>>();
-    if (logos.isEmpty) return null;
-    final pick = logos.firstWhere((l) => l['iso_639_1'] == 'en', orElse: () => logos.first);
-    return '$_imageBase/w500${pick['file_path']}';
+    final p = (await art(m)).logo;
+    return p == null ? null : imageUrl(p, 'w500');
   }
 
   /// Best-voted poster with no text on it (TMDB's language-less posters), for portrait screens.
-  static Future<String?> textlessPoster(Media m) async {
-    if (m.anime) return null;
-    final json = await _get('/${m.isTv ? 'tv' : 'movie'}/${m.id}/images', {'include_image_language': 'null'});
-    final posters = (json['posters'] as List).cast<Map<String, dynamic>>();
-    if (posters.isEmpty) return null;
-    posters.sort((a, b) => ((b['vote_average'] as num?) ?? 0).compareTo((a['vote_average'] as num?) ?? 0));
-    return '$_imageBase/w780${posters.first['file_path']}';
+  static Future<String?> textlessPoster(Media m, {String size = 'w780'}) async {
+    final p = (await art(m)).textless;
+    return p == null ? null : imageUrl(p, size);
   }
 
   /// Big streamers, in the order we want to show them.
@@ -354,27 +361,33 @@ class HomeFeed {
   Future<List<Media>> because(Media m) => m.anime || m.isAddon ? Future.value(const []) : _memo(
       'rec${m.isTv}${m.id}', () => Tmdb.list('/${m.isTv ? 'tv' : 'movie'}/${m.id}/recommendations', tv: m.isTv)).then(Unreleased.browsing);
 
-  final _phoneArt = <String, Future<String?>>{};
+  final _art = <String, Future<({String? logo, String? textless})>>{};
+
+  /// A title's logo and textless poster, asked of TMDB once for both (an error isn't kept).
+  Future<({String? logo, String? textless})> _artOf(Media m) => _art[m.key] ??= Tmdb.art(m).catchError((Object _) {
+        _art.remove(m.key);
+        _logos.remove(m.key);
+        _textless.removeWhere((k, _) => k.startsWith('${m.key}/'));
+        return (logo: null, textless: null);
+      });
+
+  final _textless = <String, Future<String?>>{};
+  final _logos = <String, Future<String?>>{};
 
   /// Portrait art for the phone hero: a textless poster, or null to fall back to the backdrop.
-  Future<String?> phoneArt(Media m) {
-    final key = m.key;
+  Future<String?> phoneArt(Media m) => textlessPoster(m);
+
+  /// [m]'s best poster with no words on it, at [size], or null when TMDB has none.
+  Future<String?> textlessPoster(Media m, {String size = 'w780'}) {
     if (m.isAddon) return Future.value();
-    return _phoneArt[key] ??= Tmdb.textlessPoster(m).catchError((Object _) {
-      _phoneArt.remove(key);
-      return null;
-    });
+    // (kept, so a screen that asks again as it builds gets the same answer, not a new wait)
+    return _textless['${m.key}/$size'] ??= _artOf(m).then((a) => a.textless == null ? null : Tmdb.imageUrl(a.textless!, size));
   }
 
-  final _logos = <String, Future<String?>>{};
   Future<String?> logo(Media m) {
-    final key = m.key;
     // (an addon title's: what its catalog or details said, asked each time, never kept as none)
     if (m.isAddon) return MetaAddons.logo(m);
-    return _logos[key] ??= Tmdb.logo(m).catchError((Object _) {
-      _logos.remove(key);
-      return null;
-    });
+    return _logos[m.key] ??= _artOf(m).then((a) => a.logo == null ? null : Tmdb.imageUrl(a.logo!, 'w500'));
   }
 
   Future<List<Media>> genre(int id) => _memo('genre$id', () => Tmdb.list('/discover/movie', tv: false, query: {

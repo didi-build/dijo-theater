@@ -40,6 +40,7 @@ const _phases = <(String, int)>[
   ('lib/widgets/page_scrollbar.dart', 2),
   ('lib/widgets/service_logos.dart', 2),
   ('lib/widgets/voice_search.dart', 2),
+  ('lib/widgets/locked_kit.dart', 2), // (the locked TV screens' shared pieces)
   ('lib/widgets/watched_marks.dart', 4),
   ('lib/screens/shell/shell.dart', 3),
   ('lib/screens/shell/shell/', 3),
@@ -47,6 +48,7 @@ const _phases = <(String, int)>[
   ('lib/screens/shell/floating.dart', 3),
   ('lib/screens/home/home_page.dart', 3),
   ('lib/screens/home/addon_home.dart', 3),
+  ('lib/screens/home/movies_screen_tv.dart', 3),
   ('lib/screens/home/home_look.dart', 3), // (no controls: Home's look, read from Settings)
   ('lib/screens/discover/discover_page.dart', 3),
   ('lib/screens/library/my_list_page.dart', 3),
