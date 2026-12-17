@@ -620,6 +620,13 @@ abstract final class Bed {
     if (id == 'servers') await realIo(t, until: () => lookedForServers);
   }
 
+  /// For a test of the Home page as it was before the locked Movies screen: the slim bar off
+  /// (the rail, and the old Home page with it) for the rest of the test. Use as `setUp(Bed.oldHome)`.
+  static void oldHome() {
+    AppSettings.slimBar.value = false;
+    addTearDown(() => AppSettings.slimBar.value = true);
+  }
+
   /// Profile & settings from a TV's or a desktop's navbar: the avatar at the foot of the rail,
   /// or with the slim bar, the face and then its first tile.
   static Future<void> tapProfile(WidgetTester t) async {

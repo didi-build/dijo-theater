@@ -16,20 +16,6 @@ part of 'details_page.dart';
 /// anime and addon titles keep the page they had until their own designs are locked.
 bool lockedFilmPage(Media m) => tvLook && VyseColors.sunset && !m.isTv && !m.anime && !m.isAddon;
 
-/// The board's sizes on this screen.
-double _u(BuildContext context) => MediaQuery.sizeOf(context).shortestSide / 720;
-
-List<BoxShadow> _glowAt(double u) => [for (final s in emberGlow) s.scale(u)];
-
-/// How far unfocused cards are dimmed.
-const _dim = .55;
-
-/// The scrims' colour: a night blue-black.
-const _night = Color(0xFF0A0414);
-
-/// Behind a picture until it arrives.
-const _shade = Color(0xFF4A3A44);
-
 class _FilmPageTv extends StatefulWidget {
   const _FilmPageTv({required this.media});
   final Media media;
@@ -66,7 +52,7 @@ class _FilmPageTvState extends State<_FilmPageTv> {
   /// Focus came into row [row]: the page steps there.
   void _stepTo(int row) {
     if (!_scroll.hasClients) return;
-    final to = (_rowTops[row] * _u(context)).clamp(0.0, _scroll.position.maxScrollExtent);
+    final to = (_rowTops[row] * lockedU(context)).clamp(0.0, _scroll.position.maxScrollExtent);
     if ((_scroll.offset - to).abs() < 1 && !_scroll.position.isScrollingNotifier.value) return;
     if (Lean.on) {
       _scroll.jumpTo(to);
@@ -77,7 +63,7 @@ class _FilmPageTvState extends State<_FilmPageTv> {
 
   @override
   Widget build(BuildContext context) {
-    final u = _u(context);
+    final u = lockedU(context);
     final screen = MediaQuery.sizeOf(context);
     return Focus(
       onKeyEvent: _onKey,
@@ -103,7 +89,7 @@ class _FilmPageTvState extends State<_FilmPageTv> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _Focusing(
+                    LockedRowFocus(
                       onFocus: () => _stepTo(0),
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(104 * u, 40 * u, 56 * u, 20 * u),
@@ -130,74 +116,6 @@ class _FilmPageTvState extends State<_FilmPageTv> {
       ),
     );
   }
-}
-
-/// A row of the page: each control in it ([_Stop]) calls [onFocus] as it is focused, after
-/// anything else that scrolled for it, so the page rests on the row.
-class _Focusing extends InheritedWidget {
-  const _Focusing({required this.onFocus, required super.child});
-  final VoidCallback onFocus;
-
-  static VoidCallback? of(BuildContext context) => context.getInheritedWidgetOfExactType<_Focusing>()?.onFocus;
-
-  @override
-  bool updateShouldNotify(_Focusing old) => false;
-}
-
-/// A control on this page: a [Pressable] that brings itself into view, the page's way. Up and
-/// down the page steps a row at a time ([_Focusing]), so the app-wide reveal, which centres
-/// what is focused, leaves these alone; along a row the line moves only as far as it must,
-/// keeping the row's margins (104 on the left, 56 on the right, on the board).
-class _Stop extends StatefulWidget {
-  const _Stop({required this.onTap, required this.builder, this.autofocus = false});
-  final VoidCallback onTap;
-  final bool autofocus;
-  final Widget Function(BuildContext context, bool focused, bool pressed) builder;
-
-  @override
-  State<_Stop> createState() => _StopState();
-}
-
-class _StopState extends State<_Stop> {
-
-  void _alongRow() {
-    final line = Scrollable.maybeOf(context, axis: Axis.horizontal);
-    final box = context.findRenderObject();
-    final view = line?.context.findRenderObject();
-    if (line == null || box is! RenderBox || view is! RenderBox || !box.attached) return;
-    final u = _u(context);
-    final left = box.localToGlobal(Offset.zero, ancestor: view).dx;
-    final right = left + box.size.width;
-    final p = line.position;
-    double? to;
-    if (right > view.size.width - 56 * u) to = p.pixels + right - (view.size.width - 56 * u);
-    if (left < 104 * u) to = p.pixels - (104 * u - left);
-    if (to == null) return;
-    final at = to.clamp(p.minScrollExtent, p.maxScrollExtent);
-    if (Lean.on) {
-      p.jumpTo(at);
-    } else {
-      p.animateTo(at, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => Pressable(
-        reveal: false,
-        autofocus: widget.autofocus,
-        onTap: widget.onTap,
-        focusColor: Colors.transparent,
-        focusGlow: false,
-        onFocusChange: (focused) {
-          if (!focused) return;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            _Focusing.of(context)?.call();
-            _alongRow();
-          });
-        },
-        builder: widget.builder,
-      );
 }
 
 // ───────────────────────── The picture ─────────────────────────
@@ -241,15 +159,15 @@ class _FilmPictureState extends State<_FilmPicture> {
   Widget build(BuildContext context) {
     final MediaDetails? details = widget.details;
     final media = widget.media, failed = widget.failed, onRetry = widget.onRetry;
-    final u = _u(context);
+    final u = lockedU(context);
     final url = media.backdrop(backdropSize);
     final radius = BorderRadius.circular(24 * u);
     return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: radius, boxShadow: _glowAt(u)),
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: lockedGlow(u)),
       child: ClipRRect(
         borderRadius: radius,
         child: Stack(fit: StackFit.expand, children: [
-          const ColoredBox(color: _shade),
+          const ColoredBox(color: lockedShade),
           if (url != null)
             CachedNetworkImage(
               imageUrl: url,
@@ -262,8 +180,8 @@ class _FilmPictureState extends State<_FilmPicture> {
             ),
           // darker to the left, behind the words, and at the bottom (each only as far as it
           // reaches, and on a TV from a picture of itself)
-          const Scrim.left(color: _night, alphas: [.72, .35, 0], stops: [0, .45, .7]),
-          const Scrim.bottom(color: _night, alphas: [.55, 0], stops: [0, .45]),
+          const Scrim.left(color: lockedNight, alphas: [.72, .35, 0], stops: [0, .45, .7]),
+          const Scrim.bottom(color: lockedNight, alphas: [.55, 0], stops: [0, .45]),
           Positioned(left: 28 * u, top: 24 * u, child: _RankBadge(media: media)),
           if (details?.certification case final c? when c.isNotEmpty) Positioned(right: 28 * u, top: 24 * u, child: _Badge(text: c)),
           Positioned(
@@ -324,7 +242,7 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final u = _u(context);
+    final u = lockedU(context);
     return Container(
       padding: EdgeInsets.fromLTRB((icon == null ? 11 : 9) * u, 5 * u, 11 * u, 5 * u),
       decoration: BoxDecoration(
@@ -354,7 +272,7 @@ class _FilmInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final u = _u(context);
+    final u = lockedU(context);
     final d = details;
     final white = TextStyle(fontFamily: brandTitleFont, color: Colors.white, height: 1.5);
     final runtime = d?.runtime;
@@ -374,7 +292,7 @@ class _FilmInfo extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _TitleLogo(media: media),
+            TitleArt(media: media),
             SizedBox(height: 12 * u),
             Text(facts.join(' · '), style: white.copyWith(fontSize: 17 * u, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .92))),
             if (going) ...[
@@ -412,62 +330,6 @@ class _FilmInfo extends StatelessWidget {
   static String _monthDay(DateTime t) => '${_months[t.month - 1]} ${t.day}';
 }
 
-/// The title logo (TMDB's), white, at most 520 x 150 on the board; the title in Plus Jakarta
-/// Sans while there is none.
-class _TitleLogo extends StatelessWidget {
-  const _TitleLogo({required this.media, this.small = false, this.strength = 1});
-  final Media media;
-
-  /// How strong it is painted (a dimmed card's).
-  final double strength;
-
-  /// A card's (in the rows under the picture).
-  final bool small;
-
-  @override
-  Widget build(BuildContext context) {
-    final u = _u(context);
-    final maxW = (small ? 200 : 520) * u, maxH = (small ? 56 : 150) * u;
-    final typed = ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: maxW),
-      child: Text(
-        media.title,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontFamily: brandTitleFont,
-          fontWeight: FontWeight.w800,
-          fontSize: (small ? 24 : 64) * u,
-          height: 1.02,
-          letterSpacing: (small ? 24 : 64) * u * -.02,
-          color: const Color(0xFFFFF6EA).withValues(alpha: strength),
-          shadows: [Shadow(color: const Color(0x73000000).withValues(alpha: .45 * strength), blurRadius: 10, offset: const Offset(0, 2))],
-        ),
-      ),
-    );
-    return FutureBuilder<String?>(
-      future: HomeFeed.instance.logo(media),
-      builder: (context, snap) {
-        final url = snap.data;
-        if (url == null) return snap.connectionState == ConnectionState.done ? typed : SizedBox(height: maxH * .6);
-        return ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxW, maxHeight: maxH),
-          child: CachedNetworkImage(
-            imageUrl: url,
-            fit: BoxFit.contain,
-            alignment: Alignment.bottomLeft,
-            color: strength < 1 ? _modulate(strength) : null,
-            colorBlendMode: strength < 1 ? BlendMode.modulate : null,
-            fadeInDuration: Duration.zero,
-            placeholder: (_, _) => SizedBox(height: maxH * .6),
-            errorWidget: (_, _, _) => typed,
-          ),
-        );
-      },
-    );
-  }
-}
-
 /// How far you are: a white bar and the time left.
 class _Progress extends StatelessWidget {
   const _Progress({required this.entry});
@@ -475,7 +337,7 @@ class _Progress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final u = _u(context);
+    final u = lockedU(context);
     final left = entry.left.inMinutes;
     final words = left >= 60 ? '${left ~/ 60} h ${(left % 60).toString().padLeft(2, '0')} left' : '${math.max(1, left)} min left';
     return Row(mainAxisSize: MainAxisSize.min, children: [
@@ -509,7 +371,7 @@ class _FilmButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final u = _u(context);
+    final u = lockedU(context);
     final trailer = details?.trailer;
     final runtime = details?.runtime;
     return DpadRail(
@@ -538,7 +400,7 @@ class _FilmKeeps extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final u = _u(context);
+    final u = lockedU(context);
     return DpadRail(
       axis: Axis.vertical,
       onEdge: onEdge,
@@ -607,8 +469,8 @@ class _PagePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final u = _u(context);
-    return _Stop(
+    final u = lockedU(context);
+    return LockedStop(
       onTap: onTap,
       autofocus: autofocus,
       builder: (context, focused, pressed) {
@@ -627,13 +489,13 @@ class _PagePill extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10 * u),
                     color: Colors.white.withValues(alpha: focused ? .34 : .2),
                     border: Border.all(color: Colors.white.withValues(alpha: focused ? .7 : .38), width: u),
-                    boxShadow: focused ? _glowAt(u) : const [],
+                    boxShadow: focused ? lockedGlow(u) : const [],
                   )
                 : BoxDecoration(
               borderRadius: BorderRadius.circular(99),
               gradient: primary ? const LinearGradient(colors: emberGradientColors, stops: emberGradientStops) : null,
               color: primary ? null : (on ? Colors.white.withValues(alpha: .92) : Colors.white.withValues(alpha: focused ? .32 : .18)),
-              boxShadow: focused ? _glowAt(u) : const [],
+              boxShadow: focused ? lockedGlow(u) : const [],
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icon, size: (primary ? 24 : (tag ? 19 : 20)) * u, color: on && !tag ? const Color(0xFFD8361A) : ink),
@@ -657,23 +519,6 @@ class _PagePill extends StatelessWidget {
 }
 
 // ───────────────────────── Rows ─────────────────────────
-
-/// A row's heading, in the ink-to-ember gradient.
-class _RowHeading extends StatelessWidget {
-  const _RowHeading(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final u = _u(context);
-    final style = TextStyle(fontFamily: brandTitleFont, fontWeight: FontWeight.w800, fontSize: 24 * u, height: 1.25, letterSpacing: 24 * u * -.02);
-    // (the gradient spans the words themselves, painted with them: no mask, no layer of its own)
-    final size = (TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr, maxLines: 1)..layout()).size;
-    final shader = const LinearGradient(colors: emberInkGradientColors, stops: emberGradientStops, begin: Alignment(-1, -.18), end: Alignment(1, .18))
-        .createShader(Offset.zero & size);
-    return Text(text, maxLines: 1, style: style.copyWith(foreground: Paint()..shader = shader));
-  }
-}
 
 /// A row under the picture: 60 of room above its heading (where the page steps to), the
 /// heading, then its cards in a line that a remote walks.
@@ -700,13 +545,13 @@ class _RowState extends State<_Row> {
 
   @override
   Widget build(BuildContext context) {
-    final u = _u(context);
-    return _Focusing(
+    final u = lockedU(context);
+    return LockedRowFocus(
       onFocus: widget.onFocus,
       child: Padding(
         padding: EdgeInsets.only(top: 40 * u),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: EdgeInsets.only(left: 104 * u), child: _RowHeading(widget.title)),
+          Padding(padding: EdgeInsets.only(left: 104 * u), child: LockedHeading(widget.title)),
           SizedBox(
             height: widget.height,
             child: DpadRail(
@@ -728,29 +573,6 @@ class _RowState extends State<_Row> {
   }
 }
 
-/// A card that is dimmed until focused, then full strength with the soft glow. [builder] is
-/// given how strong to paint it ([_dim] to 1): each card paints its own parts that much see-
-/// through (a picture modulated, words in a lighter ink), so no card needs a layer of its own.
-/// OK does [onTap].
-class _DimCard extends StatelessWidget {
-  const _DimCard({required this.onTap, required this.builder});
-  final VoidCallback onTap;
-  final Widget Function(BuildContext context, bool focused, double strength) builder;
-
-  @override
-  Widget build(BuildContext context) => _Stop(
-        onTap: onTap,
-        builder: (context, focused, pressed) => TweenAnimationBuilder<double>(
-          tween: Tween(end: focused ? 1 : _dim),
-          duration: Lean.on ? Duration.zero : const Duration(milliseconds: 180),
-          builder: (context, a, _) => AnimatedScale(scale: pressed ? .97 : 1, duration: const Duration(milliseconds: 120), child: builder(context, focused, a)),
-        ),
-      );
-}
-
-/// [a] of a picture's strength, painted with it.
-Color _modulate(double a) => Colors.white.withValues(alpha: a);
-
 /// "More from this collection" (the films of its series, in order, this one marked "You're
 /// here"), or "Similar titles" for a film in none.
 class _MoreRow extends StatelessWidget {
@@ -764,12 +586,12 @@ class _MoreRow extends StatelessWidget {
     return FutureBuilder<List<Media>>(
       future: c == null ? Future.value(const <Media>[]) : HomeFeed.instance.collection(c.id),
       builder: (context, snap) {
-        if (c != null && snap.connectionState != ConnectionState.done) return SizedBox(height: 300 * _u(context));
+        if (c != null && snap.connectionState != ConnectionState.done) return SizedBox(height: 300 * lockedU(context));
         final films = snap.data ?? const <Media>[];
         final series = films.length > 1;
         final list = series ? films : details.recommendations.take(20).toList();
         if (list.isEmpty) return const SizedBox();
-        final u = _u(context);
+        final u = lockedU(context);
         return _Row(
           title: series ? 'More from this collection' : 'Similar titles',
           height: (16 + 180 + 8 + 22 + 14) * u,
@@ -798,12 +620,12 @@ class _FilmCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final u = _u(context);
+    final u = lockedU(context);
     final url = media.backdrop('w780');
     final radius = BorderRadius.circular(16 * u);
     return SizedBox(
       width: 320 * u,
-      child: _DimCard(
+      child: LockedDimCard(
         // (the film you are on: nothing to open)
         onTap: () {
           if (!here) openDetails(context, media);
@@ -811,7 +633,7 @@ class _FilmCard extends StatelessWidget {
         builder: (context, focused, a) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Container(
             height: 180 * u,
-            decoration: BoxDecoration(borderRadius: radius, boxShadow: focused ? _glowAt(u) : const [], color: _shade.withValues(alpha: a)),
+            decoration: BoxDecoration(borderRadius: radius, boxShadow: focused ? lockedGlow(u) : const [], color: lockedShade.withValues(alpha: a)),
             child: ClipRRect(
               borderRadius: radius,
               child: Stack(fit: StackFit.expand, children: [
@@ -819,16 +641,17 @@ class _FilmCard extends StatelessWidget {
                   CachedNetworkImage(
                     imageUrl: url,
                     fit: BoxFit.cover,
-                    color: _modulate(a),
+                    color: lockedModulate(a),
                     colorBlendMode: BlendMode.modulate,
                     memCacheWidth: (320 * u * MediaQuery.devicePixelRatioOf(context)).round(),
                     fadeInDuration: Duration.zero,
                     placeholder: (_, _) => const SizedBox(),
                     errorWidget: (_, _, _) => const SizedBox(),
                   ),
-                Scrim.bottom(color: _night, alphas: [.6 * a, 0], stops: const [0, .62]),
+                Scrim.bottom(color: lockedNight, alphas: [.6 * a, 0], stops: const [0, .62]),
                 if (here) Positioned(right: 12 * u, top: 12 * u, child: _Badge(text: 'You’re here', strength: a)),
-                Positioned(left: 16 * u, bottom: 14 * u, child: _TitleLogo(media: media, small: true, strength: a)),
+                if (!here) Positioned(right: 10 * u, top: 10 * u, child: TitleMarks(media: media, strength: a)),
+                Positioned(left: 16 * u, bottom: 14 * u, child: TitleArt(media: media, small: true, strength: a)),
               ]),
             ),
           ),
@@ -848,7 +671,7 @@ class _CastRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final u = _u(context);
+    final u = lockedU(context);
     final list = cast.take(16).toList();
     return _Row(
       title: 'Cast',
@@ -860,20 +683,20 @@ class _CastRow extends StatelessWidget {
         final c = list[i];
         return SizedBox(
           width: 140 * u,
-          child: _DimCard(
+          child: LockedDimCard(
             onTap: () => openPerson(context, id: c.id, name: c.name, profilePath: c.profilePath),
             builder: (context, focused, a) => Column(mainAxisSize: MainAxisSize.min, children: [
               Container(
                 width: 128 * u,
                 height: 128 * u,
-                decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: focused ? _glowAt(u) : const [], color: _shade.withValues(alpha: a)),
+                decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: focused ? lockedGlow(u) : const [], color: lockedShade.withValues(alpha: a)),
                 child: ClipOval(
                   child: c.photo == null
                       ? Icon(Icons.person_rounded, color: Colors.white.withValues(alpha: .7 * a), size: 48 * u)
                       : CachedNetworkImage(
                           imageUrl: c.photo!,
                           fit: BoxFit.cover,
-                          color: _modulate(a),
+                          color: lockedModulate(a),
                           colorBlendMode: BlendMode.modulate,
                           alignment: Alignment.topCenter,
                           memCacheWidth: (128 * u * MediaQuery.devicePixelRatioOf(context)).round(),

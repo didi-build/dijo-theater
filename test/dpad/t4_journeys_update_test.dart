@@ -141,6 +141,8 @@ Future<(FocusNode, double)> _onHome(WidgetTester t) async {
 }
 
 void main() {
+  // (the Home page from before the locked Movies screen: t4_journeys_movies_test.dart has that)
+  setUp(Bed.oldHome);
   setUpAll(() async {
     await Bed.boot(as: TargetPlatform.android);
     await TvDetectionService.getInstance(forceTv: true);
