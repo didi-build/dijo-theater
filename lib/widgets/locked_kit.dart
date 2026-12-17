@@ -216,8 +216,8 @@ class TitleArt extends StatelessWidget {
 
 /// What a card shows of where its title stands with you, at its top right (Didi, 2026-12-17:
 /// on every card of a title, wherever it appears): a check once watched, a clock while on
-/// Watch later (My List), a heart in Favorites. Small white rounds stacked in that order,
-/// [strength] strong.
+/// Watch later (My List), a heart in Favorites. Small white rounds in a pile, [strength]
+/// strong.
 class TitleMarks extends StatelessWidget {
   const TitleMarks({super.key, required this.media, this.strength = 1});
   final Media media;
@@ -236,18 +236,32 @@ class TitleMarks extends StatelessWidget {
           ];
           if (marks.isEmpty) return const SizedBox();
           final u = lockedU(context);
-          // (one above another, Didi 2026-12-17)
-          return Column(mainAxisSize: MainAxisSize.min, children: [
-            for (final (i, (icon, colour)) in marks.indexed) ...[
-              if (i > 0) SizedBox(height: 6 * u),
-              Container(
-                width: 26 * u,
-                height: 26 * u,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .92 * strength)),
-                child: Icon(icon, size: 16 * u, color: colour.withValues(alpha: strength)),
-              ),
-            ],
-          ]);
+          // (a little pile, Didi 2026-12-17: each round over the one before it, the ones under
+          // it peeking out on its left; the check on top, at the corner)
+          final size = 26 * u, peek = 11 * u;
+          return SizedBox(
+            width: size + peek * (marks.length - 1),
+            height: size,
+            child: Stack(children: [
+              for (final (i, (icon, colour)) in marks.reversed.indexed)
+                Positioned(
+                  left: peek * i,
+                  child: Container(
+                    width: size,
+                    height: size,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      // (solid, so the rounds under it don't show through; dimmed with its card by
+                      // going grey, not see-through)
+                      color: Color.lerp(const Color(0xFF8A7A80), Colors.white, ((strength - lockedDim) / (1 - lockedDim)).clamp(0.0, 1.0) * .7 + .3),
+                      // (a soft edge on its left, so each round shows where it sits on the one under it)
+                      boxShadow: i == 0 ? null : [BoxShadow(color: Colors.black.withValues(alpha: .3), offset: Offset(-1.5 * u, 0), blurRadius: 4 * u)],
+                    ),
+                    child: Icon(icon, size: 16 * u, color: Color.lerp(const Color(0xFF8A7A80), colour, .45 + .55 * strength)),
+                  ),
+                ),
+            ]),
+          );
         },
       );
 }
