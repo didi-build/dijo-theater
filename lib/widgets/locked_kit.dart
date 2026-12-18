@@ -14,6 +14,7 @@ import '../core/lean.dart';
 import '../core/theme.dart';
 import '../data/catalog/tmdb.dart';
 import '../data/playback/watch_progress.dart';
+import '../screens/home/up_next.dart' show UpNext;
 import 'common.dart';
 
 /// The board's sizes on this screen.
@@ -240,14 +241,15 @@ class TitleMarks extends StatelessWidget {
   final Media media;
   final double strength;
 
-  static final _changes = LockedChanges([WatchProgress.entries, MyList.saved, Favorites.saved]);
+  static final _changes = LockedChanges([WatchProgress.entries, MyList.saved, Favorites.saved, UpNext.answered]);
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: _changes,
         builder: (context, _) {
           final marks = [
-            if (WatchProgress.isSeen(media)) (Icons.check_rounded, sunsetInk),
+            // (a show: watched up to its newest episode, Didi's rule; a film: watched)
+            if (media.isTv ? UpNext.finishedShow(WatchProgress.find(media)) : WatchProgress.isSeen(media)) (Icons.check_rounded, sunsetInk),
             if (MyList.has(media)) (Icons.schedule_rounded, sunsetInk),
             if (Favorites.has(media)) (Icons.favorite_rounded, const Color(0xFFD8361A)),
           ];

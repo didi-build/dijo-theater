@@ -76,6 +76,30 @@ abstract final class UpNext {
     return out == null || !out.isAfter(now) ? a.next : null;
   }
 
+  // ── Didi's show rules (2026-12-18, the locked TV Shows screen) ──
+
+  /// Whether [e] is a show watched up to its newest aired episode: the episode it's on is
+  /// finished and nothing out comes after it (as last found). Worked out each time, so a show
+  /// leaves Finished watching as soon as a new episode is found.
+  static bool finishedShow(WatchEntry? e) {
+    if (e == null || !e.media.isTv || e.season == null || e.episode == null || !e.finished) return false;
+    final a = _answers[e.media.key];
+    if (a == null || a.after != _item(e)) return false;
+    final out = a.out;
+    return a.next == null || (out != null && out.isAfter(DateTime.now()));
+  }
+
+  /// The episode Play plays for show [m]: the one part-way through, else the next one not
+  /// watched yet after the furthest watched, else (never started) the first. Null when it
+  /// isn't known yet, or the show is watched to its end: the player then picks, as before.
+  static PlayerEpisode? playNext(Media m) {
+    final e = WatchProgress.find(m);
+    if (e == null || e.blank) return const PlayerEpisode(season: 1, number: 1);
+    if (e.season == null || e.episode == null) return null;
+    if (!e.finished) return PlayerEpisode(season: e.season!, number: e.episode!, name: e.episodeName);
+    return of(e);
+  }
+
   /// Whether [e]'s show is waiting for an answer, or being asked about now.
   static bool asking(WatchEntry e) => _queue.contains(e.media.key) || _inFlight?.$1 == e.media.key;
 
