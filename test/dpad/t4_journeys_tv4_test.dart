@@ -45,6 +45,9 @@ void main() {
   // highlighted." The seasons run down the left; Right only reached the episode from the season
   // level with its Play button.
   testWidgets('a series’ seasons: Right from any season reaches Play, Left comes back to the season showing, Up reaches the tabs', (t) async {
+    // (the old page: a show on a TV in Sunset glass has the locked one)
+    AppSettings.themeStyle.value = 'solid';
+    addTearDown(() => AppSettings.themeStyle.value = 'glow');
     await Bed.pumpShell(t);
     await Bed.push(t, DetailsPage(media: Bed.catalogue[80 + sixSeasons % 1000]));
     for (var i = 0; i < 12 && onSeason() == null; i++) {
