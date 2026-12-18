@@ -38,7 +38,7 @@ import '../../core/platform/tizen_tv.dart' show LinuxTv;
 import '../../widgets/dialogs/update_dialog.dart';
 import '../../widgets/common.dart';
 import '../../widgets/doodle_face.dart' show ActiveProfileFace;
-import '../home/movies_screen_tv.dart' show HomeRoot;
+import '../home/movies_screen_tv.dart' show HomeRoot, ShowsRoot;
 import '../../widgets/tv.dart';
 import '../../widgets/dialogs/p2p_consent.dart';
 import '../../widgets/music_widgets.dart' show MiniPlayer;
@@ -91,10 +91,13 @@ Widget _tabRoot(NavItem item) => switch (item.id) {
           subtitle: 'Every film on TMDB',
           initial: DiscoverQuery(type: MediaType.movie),
         ),
-      'tv' => const DiscoverPage(
-          title: 'TV Shows',
-          subtitle: 'Series from around the world',
-          initial: DiscoverQuery(type: MediaType.tv),
+      // (a TV in Sunset glass: the locked TV Shows screen)
+      'tv' => const ShowsRoot(
+          fallback: DiscoverPage(
+            title: 'TV Shows',
+            subtitle: 'Series from around the world',
+            initial: DiscoverQuery(type: MediaType.tv),
+          ),
         ),
       'anime' => const AnimePage(),
       'top' => const DiscoverPage(

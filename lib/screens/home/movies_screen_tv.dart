@@ -13,6 +13,11 @@
 // Every title is its title art (TMDB's logo; typed only when a film has none), on a poster with
 // no words on it. Every card not focused is dimmed to .55; focus is a soft warm glow. Sizes are
 // the 1280 x 720 board's times [lockedU]. Rows with nothing in them are left out.
+//
+// The TV Shows screen (locked 2026-12-18) is this screen in its shows mode: "SHOWS" behind the
+// page, today's top 10 shows, only shows in its rows, Continue watching on the episode you're
+// on ("S2 · E5 · 22 min left", or "New: S3 · E1" for the next one), "3 seasons · ★ 8.3" on a
+// focused card, and Didi's show rules for Play and Finished watching (UpNext).
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -31,6 +36,7 @@ import '../../widgets/common.dart';
 import '../../widgets/locked_kit.dart';
 import '../player/player_page.dart';
 import 'home_page.dart';
+import 'up_next.dart';
 
 /// Whether Home is the locked Movies screen: on a TV, in Sunset glass, with the slim bar.
 bool get moviesScreenLook => tvLook && VyseColors.sunset && AppSettings.slimBar.value;
@@ -46,8 +52,24 @@ class HomeRoot extends StatelessWidget {
       );
 }
 
+/// The TV Shows tab: the locked TV Shows screen ([moviesScreenLook]), or the Discover page it
+/// replaces.
+class ShowsRoot extends StatelessWidget {
+  const ShowsRoot({super.key, required this.fallback});
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: AppSettings.slimBar,
+        builder: (context, _) => moviesScreenLook ? const MoviesScreenTv(shows: true) : fallback,
+      );
+}
+
 class MoviesScreenTv extends StatefulWidget {
-  const MoviesScreenTv({super.key});
+  const MoviesScreenTv({super.key, this.shows = false});
+
+  /// The TV Shows screen: the same screen for shows.
+  final bool shows;
 
   @override
   State<MoviesScreenTv> createState() => _MoviesScreenTvState();
@@ -62,11 +84,24 @@ const _restAt = 60.0;
 class _MoviesScreenTvState extends State<MoviesScreenTv> {
   final _scroll = ScrollController();
   final _content = GlobalKey();
-  final _top10 = HomeFeed.instance.topMoviesToday();
-  static final _changes = LockedChanges([WatchProgress.entries, MyList.items, Favorites.items]);
+  late final _top10 = widget.shows ? HomeFeed.instance.topTvToday() : HomeFeed.instance.topMoviesToday();
+  static final _changes = LockedChanges([WatchProgress.entries, MyList.items, Favorites.items, UpNext.answered]);
+
+  @override
+  void initState() {
+    super.initState();
+    // shows watched to the end of an episode: the one after, asked for where it isn't known yet
+    if (widget.shows) {
+      WatchProgress.entries.addListener(_lookUp);
+      _lookUp();
+    }
+  }
+
+  void _lookUp() => UpNext.lookUp(WatchProgress.entries.value);
 
   @override
   void dispose() {
+    WatchProgress.entries.removeListener(_lookUp);
     _scroll.dispose();
     super.dispose();
   }
@@ -86,7 +121,8 @@ class _MoviesScreenTvState extends State<MoviesScreenTv> {
     }
   }
 
-  static bool _film(Media m) => !m.isTv && !m.anime;
+  /// What this space shows: films, or (TV Shows) series that aren't anime.
+  bool _mine(Media m) => !m.anime && m.isTv == widget.shows;
 
   @override
   Widget build(BuildContext context) {
@@ -96,15 +132,24 @@ class _MoviesScreenTvState extends State<MoviesScreenTv> {
       listenable: _changes,
       builder: (context, _) {
         final entries = WatchProgress.entries.value;
-        final going = [for (final e in WatchProgress.continueWatching) if (_film(e.media)) e];
-        final finished = [for (final e in entries) if (e.finished && !e.blank && _film(e.media)) e.media];
-        final later = [for (final s in MyList.items.value) if (_film(s.media)) s.media];
-        final favorites = [for (final s in Favorites.items.value) if (_film(s.media)) s.media];
+        final going = widget.shows
+            ? [
+                for (final e in entries)
+                  if (_mine(e.media))
+                    if (e.inContinue) (entry: e, next: null) else if (UpNext.of(e) case final next?) (entry: e, next: next),
+              ]
+            : [for (final e in WatchProgress.continueWatching) if (_mine(e.media)) (entry: e, next: null)];
+        final finished = [
+          for (final e in entries)
+            if (_mine(e.media) && !e.blank && (widget.shows ? UpNext.finishedShow(e) : e.finished)) e.media,
+        ];
+        final later = [for (final s in MyList.items.value) if (_mine(s.media)) s.media];
+        final favorites = [for (final s in Favorites.items.value) if (_mine(s.media)) s.media];
         final rows = <(double, Widget Function(VoidCallback onFocus, bool first))>[
           if (going.isNotEmpty) (_continueHeight, (onFocus, first) => _ContinueRow(entries: going, onFocus: onFocus, first: first)),
-          (_topHeight, (onFocus, first) => _TopRow(films: _top10, onFocus: onFocus, first: first)),
+          (_topHeight, (onFocus, first) => _TopRow(films: _top10, title: widget.shows ? 'Top 10 shows worldwide today' : 'Top 10 worldwide today', onFocus: onFocus, first: first)),
           if (later.isNotEmpty) (_rowHeight, (onFocus, first) => _PosterRow(title: 'Watch later', films: later, onFocus: onFocus, first: first)),
-          (_rowHeight, (onFocus, first) => _Recommended(seed: going.firstOrNull?.media ?? finished.firstOrNull, top10: _top10, onFocus: onFocus, first: first)),
+          (_rowHeight, (onFocus, first) => _Recommended(seed: going.firstOrNull?.entry.media ?? finished.firstOrNull, shows: widget.shows, top10: _top10, onFocus: onFocus, first: first)),
           if (favorites.isNotEmpty) (_rowHeight, (onFocus, first) => _PosterRow(title: 'Favorites', films: favorites, onFocus: onFocus, first: first)),
           if (finished.isNotEmpty && !Profiles.isGuest) (_rowHeight, (onFocus, first) => _PosterRow(title: 'Finished watching', films: finished.take(20).toList(), onFocus: onFocus, first: first)),
         ];
@@ -112,7 +157,7 @@ class _MoviesScreenTvState extends State<MoviesScreenTv> {
           controller: _scroll,
           // (a remote steps the rows; a wheel or a finger scrolls as usual)
           child: Stack(key: _content, clipBehavior: Clip.none, children: [
-            Positioned(left: -20 * u, top: -14 * u, child: const LockedSpaceLabel('MOVIES')),
+            Positioned(left: -20 * u, top: -14 * u, child: LockedSpaceLabel(widget.shows ? 'SHOWS' : 'MOVIES')),
             Padding(
               padding: EdgeInsets.only(top: 104 * u),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -205,7 +250,9 @@ class _LineState extends State<_Line> {
 /// left it.
 class _ContinueRow extends StatelessWidget {
   const _ContinueRow({required this.entries, required this.onFocus, required this.first});
-  final List<WatchEntry> entries;
+
+  /// Each title, and for a show watched to the end of an episode, the next one (Up next).
+  final List<({WatchEntry entry, PlayerEpisode? next})> entries;
   final VoidCallback onFocus;
   final bool first;
 
@@ -215,14 +262,31 @@ class _ContinueRow extends StatelessWidget {
         count: entries.length,
         lineHeight: 144 + 8 + 24,
         onFocus: onFocus,
-        item: (context, i) => _ContinueCard(entry: entries[i], autofocus: first && i == 0),
+        item: (context, i) => _ContinueCard(entry: entries[i].entry, next: entries[i].next, autofocus: first && i == 0),
       );
 }
 
 class _ContinueCard extends StatelessWidget {
-  const _ContinueCard({required this.entry, required this.autofocus});
+  const _ContinueCard({required this.entry, required this.autofocus, this.next});
   final WatchEntry entry;
   final bool autofocus;
+
+  /// A show's next episode, not started yet: "New: S3 · E1", no bar, and OK plays it.
+  final PlayerEpisode? next;
+
+  /// Under the card: the time left; a show's episode first ("S2 · E5 · 22 min left").
+  String get _line {
+    final n = next;
+    if (n != null) return 'New: S${n.season} · E${n.number}';
+    final s = entry.season, e = entry.episode;
+    return [if (entry.media.isTv && s != null && e != null) 'S$s · E$e', _left(entry.left)].join(' · ');
+  }
+
+  void _play(BuildContext context) {
+    final e = entry, n = next;
+    final episode = n ?? (e.season != null && e.episode != null ? PlayerEpisode(season: e.season!, number: e.episode!, name: e.episodeName) : null);
+    openPlayer(context, e.media, episode: episode);
+  }
 
   static String _left(Duration d) {
     final m = (d.inSeconds / 60).ceil().clamp(1, 1 << 20);
@@ -241,7 +305,7 @@ class _ContinueCard extends StatelessWidget {
         on: autofocus,
         builder: (node) => LockedDimCard(
           focusNode: node,
-          onTap: () => openPlayer(context, m),
+          onTap: () => _play(context),
           builder: (context, focused, a) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(
               height: 144 * u,
@@ -252,14 +316,14 @@ class _ContinueCard extends StatelessWidget {
                   if (url != null) _Picture(url: url, strength: a, width: 256),
                   Scrim.bottom(color: lockedNight, alphas: [.55 * a, 0], stops: const [0, .55]),
                   Positioned(left: 14 * u, bottom: 22 * u, child: TitleArt(media: m, strength: a, maxWidth: 170, maxHeight: 44, fontSize: 20)),
-                  Positioned(left: 14 * u, right: 14 * u, bottom: 9 * u, child: _Bar(fraction: entry.fraction, strength: a)),
+                  if (next == null) Positioned(left: 14 * u, right: 14 * u, bottom: 9 * u, child: _Bar(fraction: entry.fraction, strength: a)),
                   Positioned(right: 8 * u, top: 8 * u, child: TitleMarks(media: m, strength: a)),
                   if (focused) const Align(alignment: Alignment(0, -.12), child: _PlayDisc()),
                 ]),
               ),
             ),
             SizedBox(height: 8 * u),
-            Text(_left(entry.left), style: TextStyle(fontFamily: brandTitleFont, fontWeight: FontWeight.w600, fontSize: 14 * u, height: 1.5, color: sunsetInk.withValues(alpha: .72 * a))),
+            Text(_line, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: brandTitleFont, fontWeight: FontWeight.w600, fontSize: 14 * u, height: 1.5, color: sunsetInk.withValues(alpha: .72 * a))),
           ]),
         ),
       ),
@@ -310,8 +374,9 @@ class _PlayDisc extends StatelessWidget {
 
 /// "Top 10 worldwide today": the ten most watched films today, each with its rank beside it.
 class _TopRow extends StatelessWidget {
-  const _TopRow({required this.films, required this.onFocus, required this.first});
+  const _TopRow({required this.films, required this.title, required this.onFocus, required this.first});
   final Future<List<Media>> films;
+  final String title;
   final VoidCallback onFocus;
   final bool first;
 
@@ -322,7 +387,7 @@ class _TopRow extends StatelessWidget {
           final list = (snap.data ?? const <Media>[]).take(10).toList();
           if (list.isEmpty) return const SizedBox();
           return _Line(
-            title: 'Top 10 worldwide today',
+            title: title,
             count: list.length,
             // (the focused card, 315 tall, sits 40 under the heading's top: 30 of heading, 10 of gap)
             lineHeight: 315,
@@ -406,8 +471,9 @@ class _RankPainter extends CustomPainter {
 /// "Recommended for you": films like the one you're watching (or last finished, or today's
 /// number one), without what you've seen.
 class _Recommended extends StatelessWidget {
-  const _Recommended({required this.seed, required this.top10, required this.onFocus, required this.first});
+  const _Recommended({required this.seed, required this.shows, required this.top10, required this.onFocus, required this.first});
   final Media? seed;
+  final bool shows;
   final Future<List<Media>> top10;
   final VoidCallback onFocus;
   final bool first;
@@ -416,13 +482,16 @@ class _Recommended extends StatelessWidget {
     final from = seed ?? (await top10).firstOrNull;
     if (from == null) return const [];
     final list = await HomeFeed.instance.because(from);
-    return [for (final m in list) if (!m.isTv && !WatchProgress.isSeen(m)) m].take(20).toList();
+    return [
+      for (final m in list)
+        if (m.isTv == shows && (shows ? !UpNext.finishedShow(WatchProgress.find(m)) : !WatchProgress.isSeen(m))) m,
+    ].take(20).toList();
   }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<List<Media>>(
         // (asked again only when the seed changes)
-        key: ValueKey(seed?.key),
+        key: ValueKey((seed?.key, shows)),
         future: _films(),
         builder: (context, snap) {
           final list = snap.data ?? const <Media>[];
@@ -659,7 +728,15 @@ class _Facts extends StatelessWidget {
       builder: (context, snap) {
         final d = snap.data;
         final runtime = d?.runtime;
-        final words = [
+        final seasons = d?.seasonCount;
+        final words = media.isTv
+            ? [
+                // a show: how many seasons it has, and its rating ("3 seasons · ★ 8.3")
+                if (seasons != null && seasons > 0) '$seasons season${seasons == 1 ? '' : 's'}',
+                if (genre && d != null && d.genres.isNotEmpty) d.genres.first,
+                if (media.rating > 0) '★ ${media.rating.toStringAsFixed(1)}',
+              ].join(' · ')
+            : [
           ?media.year,
           if (runtime != null && runtime > 0) runtime >= 60 ? '${runtime ~/ 60} h ${(runtime % 60).toString().padLeft(2, '0')}' : '$runtime min',
           if (genre && d != null && d.genres.isNotEmpty) d.genres.first,
@@ -707,7 +784,7 @@ class _Menu extends StatelessWidget {
           child: DpadRail(
             axis: Axis.vertical,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              _MenuButton(icon: Icons.play_arrow_rounded, label: 'Play', focusNode: play, onTap: () => openPlayer(context, media)),
+              _MenuButton(icon: Icons.play_arrow_rounded, label: 'Play', focusNode: play, onTap: () => openPlayer(context, media, episode: media.isTv ? UpNext.playNext(media) : null)),
               SizedBox(height: 8 * u),
               _MenuButton(icon: Icons.info_outline_rounded, label: 'Details', onTap: () => openDetails(context, media)),
             ]),
