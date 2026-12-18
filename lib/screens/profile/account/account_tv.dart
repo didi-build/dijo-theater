@@ -213,19 +213,6 @@ class _AccountTvState extends State<AccountTv> {
                     ),
                   ),
                 ]),
-                // (the page, dimmed while the menu has focus: the ground's glass over it, no layer)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    // (soft edged: the same colour blurred past the box, so no line shows)
-                    child: AnimatedContainer(
-                      duration: Lean.on ? Duration.zero : const Duration(milliseconds: 200),
-                      decoration: BoxDecoration(
-                        color: _inPage ? _dimColour.withValues(alpha: 0) : _dimColour,
-                        boxShadow: [BoxShadow(color: _inPage ? _dimColour.withValues(alpha: 0) : _dimColour, blurRadius: 28 * u, spreadRadius: 6 * u)],
-                      ),
-                    ),
-                  ),
-                ),
               ]),
             ),
           ),
@@ -234,8 +221,6 @@ class _AccountTvState extends State<AccountTv> {
     );
   }
 }
-
-const _dimColour = Color.fromRGBO(255, 233, 214, .3);
 
 class _TopClip extends CustomClipper<Rect> {
   const _TopClip();
