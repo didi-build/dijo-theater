@@ -263,14 +263,19 @@ class _SpaceTile extends StatelessWidget {
       focusNode: focusNode,
       onTap: onTap,
       builder: (context, focused, a) => Container(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          boxShadow: focused ? lockedGlow(u) : const [],
-          gradient: LinearGradient(begin: const Alignment(-.8, -1), end: const Alignment(.8, 1), colors: [for (final c in colors) c.withValues(alpha: a)]),
-        ),
+        decoration: BoxDecoration(borderRadius: radius, boxShadow: focused ? lockedGlow(u) : const []),
         child: ClipRRect(
           borderRadius: radius,
           child: Stack(fit: StackFit.expand, children: [
+            // (both gradients drawn from pictures of themselves on a TV: the tiles are half the
+            // screen; dimmed or not, no in-between, so there are only two pictures each)
+            GradientBox(
+              gradient: LinearGradient(
+                begin: const Alignment(-.8, -1),
+                end: const Alignment(.8, 1),
+                colors: [for (final c in colors) c.withValues(alpha: focused ? 1 : lockedDim)],
+              ),
+            ),
             FutureBuilder<List<Media>>(
               future: posters,
               builder: (context, snap) {
@@ -302,14 +307,12 @@ class _SpaceTile extends StatelessWidget {
               },
             ),
             // darker towards the bottom left, behind the name
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: const Alignment(-.6, 1),
-                  end: const Alignment(.4, -1),
-                  colors: [lockedNight.withValues(alpha: .7 * a), lockedNight.withValues(alpha: 0)],
-                  stops: const [0, .6],
-                ),
+            GradientBox(
+              gradient: LinearGradient(
+                begin: const Alignment(-.6, 1),
+                end: const Alignment(.4, -1),
+                colors: [lockedNight.withValues(alpha: focused ? .7 : .7 * lockedDim), lockedNight.withValues(alpha: 0)],
+                stops: const [0, .6],
               ),
             ),
             Positioned(
