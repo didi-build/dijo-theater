@@ -9,6 +9,7 @@ import 'package:vyse_tv/data/playback/watch_progress.dart';
 import 'package:vyse_tv/dpad/input_mode_tracker.dart';
 import 'package:vyse_tv/screens/home/home_page.dart';
 import 'package:vyse_tv/screens/home/movies_screen_tv.dart';
+import 'package:vyse_tv/widgets/common.dart';
 import 'package:vyse_tv/widgets/locked_kit.dart';
 
 import 'bed/fake_tmdb.dart';
@@ -26,6 +27,16 @@ Size _focusedSize() => FocusManager.instance.primaryFocus!.context!.size!;
 double _offset(WidgetTester t) =>
     t.state<ScrollableState>(find.descendant(of: find.byType(MoviesScreenTv), matching: find.byType(Scrollable)).first).position.pixels;
 
+/// The Movies screen, the way a remote gets there: the Hub's Movies tile, OK.
+Future<void> _openMovies(WidgetTester t) async {
+  await Bed.pumpShell(t);
+  await Bed.dpadMode(t);
+  await Bed.settle(t, rounds: 2);
+  await Bed.focus(t, find.widgetWithText(Pressable, 'Movies'));
+  await Bed.ok(t);
+  await Bed.settle(t, rounds: 4);
+}
+
 void main() {
   setUpAll(() async {
     await Bed.boot(as: TargetPlatform.android);
@@ -33,11 +44,11 @@ void main() {
   });
   final tv = OnScreens([Screens.tv]);
 
-  testWidgets('a TV opens on the Movies screen, in D-pad mode, the ring on the first card before any key', (t) async {
-    await Bed.pumpShell(t);
+  testWidgets('the Hub\'s Movies tile opens the Movies screen, in D-pad mode, on its first card', (t) async {
+    await _openMovies(t);
     await Bed.settle(t, rounds: 4);
     expect(find.byType(MoviesScreenTv), findsOneWidget);
-    expect(find.byType(HomePage), findsNothing, reason: 'the locked screen replaces the old Home on a TV in Sunset glass');
+    expect(find.byType(HomePage), findsNothing, reason: 'the locked screen, not the old Home');
     expect(InputModeTracker.currentMode, InputMode.keyboard);
     expect(find.text('Continue watching'), findsOneWidget, reason: 'the bed comes back to films in progress');
     expect(find.text('Top 10 worldwide today'), findsOneWidget);
@@ -47,8 +58,7 @@ void main() {
   }, variant: tv);
 
   testWidgets('Down to the Top 10: the focused card grows to 210 x 315, the others keep 150 x 225', (t) async {
-    await Bed.pumpShell(t);
-    await Bed.dpadMode(t);
+    await _openMovies(t);
     await Bed.down(t);
     await Bed.settle(t, rounds: 4);
     expect(_focusedSize().height, closeTo(315 * _u(t), 1));
@@ -60,7 +70,7 @@ void main() {
   testWidgets('with a film started, Continue watching comes first: its card has the play button and the time left', (t) async {
     WatchProgress.record(_film(40), position: const Duration(minutes: 30), duration: const Duration(minutes: 100));
     addTearDown(() => WatchProgress.markFilm(_film(40), watched: false));
-    await Bed.pumpShell(t);
+    await _openMovies(t);
     await Bed.settle(t, rounds: 4);
     expect(find.text('Continue watching'), findsOneWidget);
     expect(Bed.focused(), contains(_film(40).title), reason: 'the screen starts on the film you were watching last');
@@ -71,8 +81,7 @@ void main() {
   testWidgets('Down steps a row at a time, each heading resting 60 from the top; Up comes back to the top', (t) async {
     MyList.toggle(_film(44));
     addTearDown(() => MyList.toggle(_film(44)));
-    await Bed.pumpShell(t);
-    await Bed.dpadMode(t);
+    await _openMovies(t);
     await Bed.settle(t, rounds: 4);
     expect(_offset(t), 0);
     await Bed.down(t, times: 2);
@@ -89,8 +98,7 @@ void main() {
   testWidgets('OK on a poster opens its menu, Play first, with Details and no My List; Back closes it onto the card', (t) async {
     MyList.toggle(_film(44));
     addTearDown(() => MyList.toggle(_film(44)));
-    await Bed.pumpShell(t);
-    await Bed.dpadMode(t);
+    await _openMovies(t);
     await Bed.down(t, times: 2);
     await Bed.settle(t, rounds: 4);
     final card = Bed.focused();
@@ -119,7 +127,7 @@ void main() {
       Favorites.toggle(m);
       WatchProgress.markFilm(m, watched: false);
     });
-    await Bed.pumpShell(t);
+    await _openMovies(t);
     await Bed.settle(t, rounds: 4);
     final marks = find.byType(TitleMarks);
     for (final icon in const [Icons.check_rounded, Icons.schedule_rounded, Icons.favorite_rounded]) {

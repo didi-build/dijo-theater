@@ -23,6 +23,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/baked_gradient.dart';
 import '../../core/lean.dart';
 import '../../core/nav.dart';
 import '../../core/theme.dart';
@@ -33,22 +34,40 @@ import '../../data/playback/watch_progress.dart';
 import '../../data/profiles/profiles.dart';
 import '../../dpad/dpad_traversal.dart';
 import '../../widgets/common.dart';
+import '../../widgets/doodle_face.dart' show svgPathOf;
 import '../../widgets/locked_kit.dart';
 import '../player/player_page.dart';
 import 'home_page.dart';
 import 'up_next.dart';
 
+part 'hub_tv.dart';
+
 /// Whether Home is the locked Movies screen: on a TV, in Sunset glass, with the slim bar.
 bool get moviesScreenLook => tvLook && VyseColors.sunset && AppSettings.slimBar.value;
 
-/// The Home tab: the locked Movies screen ([moviesScreenLook]), or the Home page it replaces.
+/// The Home tab: the locked Hub ([moviesScreenLook]; [onSpace] opens a space's section), or the
+/// Home page it replaces.
 class HomeRoot extends StatelessWidget {
-  const HomeRoot({super.key});
+  const HomeRoot({super.key, required this.onSpace});
+  final ValueChanged<String> onSpace;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: AppSettings.slimBar,
-        builder: (context, _) => moviesScreenLook ? const MoviesScreenTv() : const HomePage(),
+        builder: (context, _) => moviesScreenLook ? HubTv(onSpace: onSpace) : const HomePage(),
+      );
+}
+
+/// The Movies tab: the locked Movies screen ([moviesScreenLook]), or the Discover page it
+/// replaces.
+class MoviesRoot extends StatelessWidget {
+  const MoviesRoot({super.key, required this.fallback});
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: AppSettings.slimBar,
+        builder: (context, _) => moviesScreenLook ? const MoviesScreenTv() : fallback,
       );
 }
 
@@ -331,22 +350,37 @@ class _ContinueCard extends StatelessWidget {
   }
 }
 
-/// How far you are: white on a faint white track.
+/// How far you are: white on a faint white track, a white dot (with a thin dark ring) where
+/// you stopped (Didi, 2026-12-18: on every Continue watching card).
 class _Bar extends StatelessWidget {
-  const _Bar({required this.fraction, required this.strength});
+  const _Bar({required this.fraction, required this.strength, this.ring = true});
   final double fraction, strength;
+  final bool ring;
 
   @override
   Widget build(BuildContext context) {
     final u = lockedU(context);
     final r = BorderRadius.circular(4 * u);
-    return Container(
-      height: 4 * u,
-      decoration: BoxDecoration(borderRadius: r, color: Colors.white.withValues(alpha: .3 * strength)),
-      alignment: Alignment.centerLeft,
-      child: FractionallySizedBox(
-        widthFactor: fraction.clamp(0.0, 1.0),
-        child: DecoratedBox(decoration: BoxDecoration(borderRadius: r, color: Colors.white.withValues(alpha: strength))),
+    final f = fraction.clamp(0.0, 1.0);
+    return SizedBox(
+      height: 12 * u,
+      child: LayoutBuilder(
+        builder: (context, box) => Stack(clipBehavior: Clip.none, alignment: Alignment.centerLeft, children: [
+          Container(height: 4 * u, decoration: BoxDecoration(borderRadius: r, color: Colors.white.withValues(alpha: .3 * strength))),
+          Container(width: box.maxWidth * f, height: 4 * u, decoration: BoxDecoration(borderRadius: r, color: Colors.white.withValues(alpha: strength))),
+          Positioned(
+            left: box.maxWidth * f - 6 * u,
+            child: Container(
+              width: 12 * u,
+              height: 12 * u,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: strength),
+                border: ring ? Border.all(color: lockedNight.withValues(alpha: .35 * strength), width: 2 * u, strokeAlign: BorderSide.strokeAlignOutside) : null,
+              ),
+            ),
+          ),
+        ]),
       ),
     );
   }
@@ -354,20 +388,23 @@ class _Bar extends StatelessWidget {
 
 /// The white round play button on a focused Continue watching card.
 class _PlayDisc extends StatelessWidget {
-  const _PlayDisc();
+  const _PlayDisc({this.size = 52});
+
+  /// Across, on the board.
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final u = lockedU(context);
     return Container(
-      width: 52 * u,
-      height: 52 * u,
+      width: size * u,
+      height: size * u,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: Colors.white.withValues(alpha: .92),
         boxShadow: [BoxShadow(color: const Color(0x4D000000), offset: Offset(0, 6 * u), blurRadius: 18 * u)],
       ),
-      child: Icon(Icons.play_arrow_rounded, color: sunsetInk, size: 32 * u),
+      child: Icon(Icons.play_arrow_rounded, color: sunsetInk, size: size * .62 * u),
     );
   }
 }
