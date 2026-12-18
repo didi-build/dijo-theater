@@ -82,6 +82,7 @@ const _phases = <(String, int)>[
   ('lib/screens/profile/profile_page.dart', 8),
   ('lib/screens/profile/profile_avatar.dart', 8),
   ('lib/screens/profile/settings/', 8), // Settings' tabs, one file each, and what they're built from
+  ('lib/screens/profile/account/', 8), // the locked Account screen (TV), its pages and their pieces
   ('lib/screens/profile/avatar_picker.dart', 8),
   ('lib/screens/profile/phone_edit_dialog.dart', 8),
   ('lib/screens/profile/recent_playbacks.dart', 8),

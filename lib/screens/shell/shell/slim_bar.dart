@@ -2,9 +2,9 @@ part of '../shell.dart';
 
 // TV, Sunset glass: the slim side bar (the locked Movies screen board, Didi 2026-12-16), in
 // place of the icon rail. A small pane of glass floating at the left, centred: Hub, Search and
-// your face. Until the Hub and Account screens are designed, Hub opens Home and the face opens
-// [_SlimMorePage], a list of everything else (My List, Settings and the other sections), so
-// nothing in the app is out of reach.
+// your face. Until the Hub is built, Hub opens Home; the face opens Account (AccountTv), whose
+// "Everything else" opens [_SlimMorePage], a list of every other section, so nothing in the app
+// is out of reach.
 
 /// The slim bar is the frame: a TV, Sunset glass, and the setting on (Settings > Appearance).
 bool get slimBarLook => tvLook && VyseColors.sunset && AppSettings.slimBar.value;
@@ -12,7 +12,7 @@ bool get slimBarLook => tvLook && VyseColors.sunset && AppSettings.slimBar.value
 /// Its entries' ids: the sections they open, and 'profile' for the face.
 const _slimIds = ['home', 'search', 'profile'];
 
-/// How many [_SlimMorePage]s are open (in any tab): the face is lit while one is.
+/// How many pages the face opened are up (in any tab): the face is lit while one is.
 final _slimMoreOpen = ValueNotifier<int>(0);
 
 /// Which entry is lit for section [current]: Hub for Home, Search for Search, the face for
@@ -131,20 +131,16 @@ class _SlimEntry extends StatelessWidget {
       );
 }
 
-/// What the face opens until the Account screen is designed: Profile & settings, then every
-/// other section of the navbar, as tiles on the glass.
-class _SlimMorePage extends StatefulWidget {
-  const _SlimMorePage({required this.onSection, required this.onProfile});
-  final ValueChanged<String> onSection;
-  final VoidCallback onProfile;
-
-  static const route = 'slim-more';
+/// Lights the bar's face while [child] (a page the face opened) is up.
+class _FaceLit extends StatefulWidget {
+  const _FaceLit({required this.child});
+  final Widget child;
 
   @override
-  State<_SlimMorePage> createState() => _SlimMorePageState();
+  State<_FaceLit> createState() => _FaceLitState();
 }
 
-class _SlimMorePageState extends State<_SlimMorePage> {
+class _FaceLitState extends State<_FaceLit> {
   @override
   void initState() {
     super.initState();
@@ -158,6 +154,24 @@ class _SlimMorePageState extends State<_SlimMorePage> {
     super.dispose();
   }
 
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// What the face opens off a TV, and Account's "Everything else" until the Hub exists: Profile & settings, then every
+/// other section of the navbar, as tiles on the glass.
+class _SlimMorePage extends StatefulWidget {
+  const _SlimMorePage({required this.onSection, required this.onProfile});
+  final ValueChanged<String> onSection;
+  final VoidCallback onProfile;
+
+  static const route = 'slim-more';
+
+  @override
+  State<_SlimMorePage> createState() => _SlimMorePageState();
+}
+
+class _SlimMorePageState extends State<_SlimMorePage> {
   ValueChanged<String> get onSection => widget.onSection;
   VoidCallback get onProfile => widget.onProfile;
 

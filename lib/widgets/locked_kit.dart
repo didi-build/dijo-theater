@@ -3,6 +3,9 @@
 // [lockedU] (the screen's short side over 720). Focus is a soft warm glow, never a ring; every
 // card not focused is dimmed to [lockedDim]; titles are their title art (TMDB's logo), typed
 // only when a film has none.
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -301,5 +304,73 @@ class LockedChanges extends ChangeNotifier {
       _waiting = false;
       notifyListeners();
     });
+  }
+}
+
+/// The space's name, huge and faint behind the page's top left: Plus Jakarta Sans 800 at 188,
+/// ink fading to ember across (.22 > .14 > .02) and out downwards (full to 56%, gone by 88%).
+/// Both fades are one picture painted as the words' own colour, so the name is one text, with
+/// no mask or layer of its own.
+class LockedSpaceLabel extends StatefulWidget {
+  const LockedSpaceLabel(this.text, {super.key});
+  final String text;
+
+  @override
+  State<LockedSpaceLabel> createState() => _LockedSpaceLabelState();
+}
+
+class _LockedSpaceLabelState extends State<LockedSpaceLabel> {
+  static ui.Image? _fade;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_fade == null) _makeFade();
+  }
+
+  /// The two fades as a small picture: across, the colour and alpha of the board's gradient;
+  /// down, its mask. Stretched over the words when painted.
+  void _makeFade() {
+    const w = 64, h = 64;
+    final px = Uint8List(w * h * 4);
+    Color across(double t) => t < .48
+        ? Color.lerp(const Color.fromRGBO(42, 10, 2, .22), const Color.fromRGBO(142, 26, 6, .14), t / .48)!
+        : Color.lerp(const Color.fromRGBO(142, 26, 6, .14), const Color.fromRGBO(216, 54, 26, .02), (t - .48) / .52)!;
+    double down(double t) => t <= .56 ? 1 : (t >= .88 ? 0 : 1 - (t - .56) / .32);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        final c = across(x / (w - 1));
+        final i = (y * w + x) * 4;
+        // (premultiplied: decodeImageFromPixels takes it as rgba8888 and Skia blends it so)
+        final a = c.a * down(y / (h - 1));
+        px[i] = (c.r * 255 * a).round();
+        px[i + 1] = (c.g * 255 * a).round();
+        px[i + 2] = (c.b * 255 * a).round();
+        px[i + 3] = (a * 255).round();
+      }
+    }
+    ui.decodeImageFromPixels(px, w, h, ui.PixelFormat.rgba8888, (image) {
+      _fade = image;
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final u = lockedU(context);
+    final fade = _fade;
+    final style = TextStyle(fontFamily: brandTitleFont, fontWeight: FontWeight.w800, fontSize: 188 * u, height: .72, letterSpacing: 188 * u * -.06);
+    if (fade == null) return const SizedBox();
+    final painter = TextPainter(text: TextSpan(text: widget.text, style: style), textDirection: TextDirection.ltr, maxLines: 1)..layout();
+    // (the board's box: the words plus .12em on the right and .24em under them)
+    final box = Size(painter.width + 188 * u * .12, painter.height + 188 * u * .24);
+    final matrix = Matrix4.diagonal3Values(box.width / fade.width, box.height / fade.height, 1).storage;
+    final shader = ImageShader(fade, TileMode.clamp, TileMode.clamp, matrix);
+    return IgnorePointer(
+      child: SizedBox.fromSize(
+        size: box,
+        child: Align(alignment: Alignment.topLeft, child: Text(widget.text, maxLines: 1, style: style.copyWith(foreground: Paint()..shader = shader))),
+      ),
+    );
   }
 }

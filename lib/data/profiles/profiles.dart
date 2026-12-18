@@ -282,6 +282,23 @@ abstract final class Profiles {
     await _write(guestId, {'prefs': kept, 'tokens': const {}, 'outbox': null});
   }
 
+  /// Puts [prefs] (saved names and values) into profile [id]'s own settings, keeping the rest
+  /// of its data: Account's Copy my settings. Not for the profile in use, whose are live.
+  static Future<void> copyInto(String id, Map<String, Object?> prefs) async {
+    if (id == active.value || id == guestId) return;
+    Map<String, Object?> data = {'prefs': const {}, 'tokens': const {}, 'outbox': null};
+    try {
+      final f = await _file(id);
+      if (await f.exists()) {
+        final old = json.decode(await f.readAsString());
+        if (old is Map) data = old.cast<String, Object?>();
+      }
+    } catch (_) {}
+    final theirs = data['prefs'];
+    data = {...data, 'prefs': {if (theirs is Map) ...theirs.cast<String, Object?>(), for (final e in prefs.entries) e.key: _value(e.value)}};
+    await _write(id, data);
+  }
+
   static Future<void> _write(String id, Map<String, Object?> data) async {
     final f = await _file(id);
     final tmp = File('${f.path}.tmp');
