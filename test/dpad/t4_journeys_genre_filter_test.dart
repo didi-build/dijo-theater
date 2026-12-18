@@ -80,6 +80,7 @@ void main() {
     }, variant: tv);
 
     testWidgets("Search's Mix genres: OK on genres, and their titles come up in a row that Down reaches", (t) async {
+      Bed.oldHome(); // (the Search page; the slim bar's Search opens the locked one, search_tv.dart)
       await Bed.pumpShell(t);
       await Bed.openSection(t, 'search');
       await Bed.settle(t, rounds: 5);
