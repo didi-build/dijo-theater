@@ -34,6 +34,7 @@ import '../../data/playback/watch_progress.dart';
 import '../../data/profiles/profiles.dart';
 import '../../dpad/dpad_traversal.dart';
 import '../../widgets/common.dart';
+import '../../widgets/doodle_face.dart' show svgPathOf;
 import '../../widgets/locked_kit.dart';
 import '../player/player_page.dart';
 import 'home_page.dart';
@@ -349,22 +350,37 @@ class _ContinueCard extends StatelessWidget {
   }
 }
 
-/// How far you are: white on a faint white track.
+/// How far you are: white on a faint white track, a white dot (with a thin dark ring) where
+/// you stopped (Didi, 2026-12-18: on every Continue watching card).
 class _Bar extends StatelessWidget {
-  const _Bar({required this.fraction, required this.strength});
+  const _Bar({required this.fraction, required this.strength, this.ring = true});
   final double fraction, strength;
+  final bool ring;
 
   @override
   Widget build(BuildContext context) {
     final u = lockedU(context);
     final r = BorderRadius.circular(4 * u);
-    return Container(
-      height: 4 * u,
-      decoration: BoxDecoration(borderRadius: r, color: Colors.white.withValues(alpha: .3 * strength)),
-      alignment: Alignment.centerLeft,
-      child: FractionallySizedBox(
-        widthFactor: fraction.clamp(0.0, 1.0),
-        child: DecoratedBox(decoration: BoxDecoration(borderRadius: r, color: Colors.white.withValues(alpha: strength))),
+    final f = fraction.clamp(0.0, 1.0);
+    return SizedBox(
+      height: 12 * u,
+      child: LayoutBuilder(
+        builder: (context, box) => Stack(clipBehavior: Clip.none, alignment: Alignment.centerLeft, children: [
+          Container(height: 4 * u, decoration: BoxDecoration(borderRadius: r, color: Colors.white.withValues(alpha: .3 * strength))),
+          Container(width: box.maxWidth * f, height: 4 * u, decoration: BoxDecoration(borderRadius: r, color: Colors.white.withValues(alpha: strength))),
+          Positioned(
+            left: box.maxWidth * f - 6 * u,
+            child: Container(
+              width: 12 * u,
+              height: 12 * u,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: strength),
+                border: ring ? Border.all(color: lockedNight.withValues(alpha: .35 * strength), width: 2 * u, strokeAlign: BorderSide.strokeAlignOutside) : null,
+              ),
+            ),
+          ),
+        ]),
       ),
     );
   }

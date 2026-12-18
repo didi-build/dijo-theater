@@ -1,6 +1,7 @@
 // T4: the locked Hub (design canvas "Locked designs" > Hub, bento K2), the lobby a TV in Sunset
 // glass opens on: Continue watching for films and shows together (the latest big, the rest
-// small under it), the Movies and TV Shows tiles on the right, and a first-time panel.
+// small under it), the space tiles on the right (Movies, TV Shows; Live TV, Manga and Music
+// Coming soon), and a first-time panel.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vyse_tv/core/platform/platform_detector.dart';
@@ -43,7 +44,8 @@ void main() {
     expect(find.text('Show'), findsWidgets);
     expect(find.text('Film'), findsWidgets);
     expect(Bed.focused(), contains("'Show'"), reason: 'focus starts on the big card');
-    expect(find.descendant(of: find.byType(HubTv), matching: find.byIcon(Icons.play_arrow_rounded)), findsOneWidget);
+    final cards = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_HubCard');
+    expect(find.descendant(of: cards, matching: find.byIcon(Icons.play_arrow_rounded)), findsOneWidget, reason: 'only the focused card shows Play');
     await Bed.ok(t);
     expect(t.widget<PlayerPage>(find.byType(PlayerPage)).episode?.code, 'S02E05', reason: 'OK plays it straight away');
     await Bed.closePlayer(t);
@@ -57,8 +59,10 @@ void main() {
     await Bed.settle(t, rounds: 4);
     await Bed.right(t);
     expect(Bed.focused(), contains("'Movies'"));
-    await Bed.down(t);
+    await Bed.right(t);
     expect(Bed.focused(), contains("'TV Shows'"));
+    await Bed.down(t);
+    expect(Bed.focused(), contains("'TV Shows'"), reason: 'Live TV, Manga and Music are Coming soon, not reached');
     await Bed.ok(t);
     await Bed.settle(t, rounds: 4);
     expect(find.byWidgetPredicate((w) => w is MoviesScreenTv && w.shows), findsOneWidget);
@@ -80,5 +84,9 @@ void main() {
     expect(find.text('Nothing to continue yet'), findsOneWidget);
     expect(find.text('Continue watching'), findsNothing);
     expect(Bed.focused(), contains("'Movies'"));
+    for (final name in ['Live TV', 'Manga', 'Music']) {
+      expect(find.text(name), findsOneWidget, reason: '$name shows as Coming soon');
+    }
+    expect(find.text('Coming soon'), findsNWidgets(3));
   }, variant: tv);
 }
