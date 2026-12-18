@@ -180,7 +180,7 @@ class _NetworkPage extends StatelessWidget {
             _Row(
               title: 'Service',
               subtitle: 'Who answers the lookups',
-              trailing: _Options<String>(values: _dnsServices, picked: (v) => v == service, label: EncryptedDns.label, onPick: _setService),
+              trailing: _Options<String>(values: _dnsServices, picked: (v) => v == service, label: (v) => EncryptedDns.label(v).split(' ').first, onPick: _setService),
             ),
             _Row(
               title: 'Custom DNS address',
@@ -232,13 +232,6 @@ class _EnginePage extends StatelessWidget {
 }
 
 // ───────────────────────── Subtitles ─────────────────────────
-
-/// Subtitles by default, as saved or as it was before the choice existed.
-String get _subtitleMode {
-  final m = AppSettings.subtitleMode.value;
-  if (const ['off', 'audio', 'pick'].contains(m)) return m;
-  return AppSettings.autoSubtitles.value ? 'audio' : 'off';
-}
 
 void _setSubtitleMode(String m) {
   AppSettings.subtitleMode.set(m);
@@ -309,7 +302,7 @@ class _SubtitlesPage extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([AppSettings.subtitleMode, AppSettings.autoSubtitles, AppSettings.subtitleLanguage, AppSettings.autoSyncSubtitles, ...SubtitleStyle.settings]),
       builder: (context, _) {
-        final mode = _subtitleMode;
+        final mode = subtitleMode;
         final sizes = _captionSizes;
         int nearest(List<int> l, int v) => l.reduce((a, b) => (a - v).abs() <= (b - v).abs() ? a : b);
         final size = nearest(sizes, AppSettings.subtitleSize.value);

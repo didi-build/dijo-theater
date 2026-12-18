@@ -604,6 +604,12 @@ abstract final class Bed {
       if (onBar.evaluate().isEmpty) {
         await t.tap(find.byKey(const ValueKey('slim:profile')));
         await settle(t);
+        // (Account: its "Everything else" until the Hub exists)
+        final more = find.byKey(const ValueKey('account:more'));
+        if (more.evaluate().isNotEmpty) {
+          await t.tap(more);
+          await settle(t);
+        }
         item = find.byKey(ValueKey('slim-more:$id'));
       } else {
         item = onBar;

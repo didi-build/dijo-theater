@@ -29,6 +29,16 @@ extension _PlayerEpisodesProgress on _PlayerPageState {
       break;
     }
     if (now != _segNow && mounted) _set(() => _segNow = now);
+    // Skip automatically (Account > Playback): the ticked parts go by with no press, but for
+    // credits that run to a film's very end, which would close the player.
+    if (now != null && AppSettings.autoSkip.value && !_follower) {
+      final end = now.end;
+      final closes = end == null || end >= d - const Duration(seconds: 2);
+      if (!closes) {
+        _skipSegment();
+        if (mounted) showToast(context, Text('Skipped ${now.kind.name}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)), icon: Icons.fast_forward_rounded);
+      }
+    }
   }
 
   void _skipSegment() {
@@ -48,15 +58,15 @@ extension _PlayerEpisodesProgress on _PlayerPageState {
   }
 
   /// The next episode is offered in two places. Over the credits, as their skip button, unless
-  /// that button is off (Settings > Playback > Skip buttons): then the credits play with nothing
-  /// over them. And once the episode has ended: with Auto next episode on, the card counts down
-  /// there and plays it. It never counts down before the end: the credits, and any scene after
-  /// them, are the episode's too.
+  /// that button is off (Account > Playback > Skip buttons): then the credits play with nothing
+  /// over them. And at the end: with Auto next episode on, the card counts down over the
+  /// episode's last seconds (Account's Countdown, "Before the end", Didi 2026-12-17) and plays
+  /// the next one as this one ends.
   void _checkUpNext(Duration p) {
     if (_follower) return; // the host moves everyone on
     final next = _nextInfo, d = _duration.value;
     if (next == null || d <= Duration.zero || _seekTarget != null) return;
-    final ended = _atEnd || p >= d - const Duration(seconds: 1);
+    final ended = _atEnd || p >= d - (_autoNext ? upNextWait : const Duration(seconds: 1));
     // TheIntroDB's credits start when it has one; otherwise the last 4% (30-90s)
     final credits = _segments.where((s) => s.kind == SegmentKind.credits && s.start > d * .5).lastOrNull;
     final lead = Duration(milliseconds: (d.inMilliseconds * .04).round().clamp(30000, 90000));

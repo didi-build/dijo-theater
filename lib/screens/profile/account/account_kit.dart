@@ -88,7 +88,14 @@ class _RowState extends State<_Row> {
                   ),
               ]),
             ),
-            if (widget.trailing != null) ...[SizedBox(width: 20 * u), widget.trailing!],
+            // (at most two thirds of a full row: a longer one shrinks rather than overflow)
+            if (widget.trailing != null) ...[
+              SizedBox(width: 20 * u),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 520 * u),
+                child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight, child: widget.trailing!),
+              ),
+            ],
           ]),
         );
     final tap = widget.onTap;

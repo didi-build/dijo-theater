@@ -61,6 +61,7 @@ import 'core/platform/webos_window.dart';
 import 'screens/home/up_next.dart' show UpNext;
 import 'screens/shell/intro_screen.dart';
 import 'widgets/common.dart' show showToast;
+import 'widgets/dev_panel.dart';
 import 'data/profiles/profiles.dart';
 import 'services/iptv/iptv_settings.dart';
 
@@ -322,13 +323,16 @@ class VyseApp extends StatelessWidget {
                 if (VyseColors.use(Theme.of(context).colorScheme)) {
                   WidgetsBinding.instance.addPostFrameCallback((_) => rebuildForTheme());
                 }
-                // (a TV: Settings > Appearance > Interface > Show frame timing, over everything;
+                // (Account > About > Developer mode: its panel over everything; a TV: Settings >
+                // Appearance > Interface > Show frame timing, over everything;
                 // Settings > Appearance > Interface size: everything, menus and sheets too)
-                return FrameTimingReadout(
+                return DevPanel(
+                  child: FrameTimingReadout(
                   child: InterfaceScale(
                     child: _TvTextSize(
                       child: MacFullScreenScope(child: withThemeAccent(DpadRoot(onBack: () => rootNavigatorKey.currentState?.maybePop(), child: child ?? const SizedBox.shrink()))),
                     ),
+                  ),
                   ),
                 );
               },

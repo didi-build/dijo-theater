@@ -272,9 +272,30 @@ abstract final class EncryptedDns {
   @visibleForTesting
   static int dotPort = 853;
 
-  /// Asked, in turn, when the setting is off and the system's answer is a sinkhole or can't be reached.
+  /// Asked, in turn, when the setting is off (Account's "Auto") and the system's answer is a
+  /// sinkhole or can't be reached: the service picked in Account (AppSettings.dnsService, Didi
+  /// 2026-12-17), Cloudflare until one is. A test sets its own.
+  static List<Uri> get fallbackServers => _fallbackOverride ?? serviceServers(AppSettings.dnsService.value);
+
   @visibleForTesting
-  static List<Uri> fallbackServers = [Uri.parse('https://cloudflare-dns.com/dns-query'), Uri.parse('https://1.1.1.1/dns-query')];
+  static set fallbackServers(List<Uri>? servers) => _fallbackOverride = servers;
+  static List<Uri>? _fallbackOverride;
+
+  /// Service [service]'s DoH addresses, by name first, then by number.
+  static List<Uri> serviceServers(String service) {
+    if (service == custom) {
+      final mine = parseAddress(AppSettings.dnsUrl.value);
+      if (mine != null) return [mine];
+    }
+    return switch (service) {
+      google => [Uri.parse('https://dns.google/dns-query'), Uri.parse('https://8.8.8.8/dns-query')],
+      quad9 => [Uri.parse('https://dns.quad9.net/dns-query'), Uri.parse('https://9.9.9.9/dns-query')],
+      _ => [Uri.parse('https://cloudflare-dns.com/dns-query'), Uri.parse('https://1.1.1.1/dns-query')],
+    };
+  }
+
+  /// How many lookups the fallback has answered since the app started (the developer panel's).
+  static int fallbackCount = 0;
 
   /// Drops every kept answer and connection to a server (the setting changed, or a test's next case).
   @visibleForTesting
@@ -443,11 +464,14 @@ Future<List<InternetAddress>> _system(String host, {bool onThisMachine = false})
   }
 }
 
-/// The setting off: Cloudflare's answer, for a name the system's DNS sinkholed or that didn't connect.
+/// The setting off: the chosen service's answer, for a name the system's DNS sinkholed or that didn't connect.
 Future<List<InternetAddress>> _fallbackAnswer(String host) async {
   for (final s in EncryptedDns.fallbackServers) {
     final a = await _answer(s, host);
-    if (a != null && a.isNotEmpty) return a;
+    if (a != null && a.isNotEmpty) {
+      EncryptedDns.fallbackCount++;
+      return a;
+    }
   }
   return const [];
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:http/http.dart' as http;
 
 import '../net.dart' show decodeJsonBytes;
 import '../sources/addons.dart' show Addons;
@@ -165,8 +166,19 @@ class TmdbException implements Exception {
 
 class Tmdb {
   // (asked with your own TMDB key when you added one, VyseTV's otherwise: tmdb_key.dart)
+  /// How TMDB last answered (Account's developer panel): 'OK', 'HTTP 401', 'no answer', or
+  /// empty before the first ask.
+  static String lastStatus = '';
+
   static Future<Map<String, dynamic>> _get(String path, [Map<String, String> query = const {}]) async {
-    final res = await TmdbKey.get(path, query: {'language': 'en-US', ...query});
+    final http.Response res;
+    try {
+      res = await TmdbKey.get(path, query: {'language': 'en-US', ...query});
+    } catch (_) {
+      lastStatus = 'no answer';
+      rethrow;
+    }
+    lastStatus = res.statusCode == 200 ? 'OK' : 'HTTP ${res.statusCode}';
     if (res.statusCode != 200) {
       throw TmdbException('TMDB returned ${res.statusCode} for $path');
     }

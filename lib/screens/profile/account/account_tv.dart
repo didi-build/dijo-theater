@@ -21,6 +21,7 @@ import '../../../data/profiles/profiles.dart';
 import '../../../data/sources/film_sources/film_sources.dart';
 import '../../../data/sources/film_sources/source_settings.dart';
 import '../../../data/subtitles/subtitle_style.dart';
+import '../../../data/subtitles/subtitles.dart' show subtitleMode;
 import '../../../data/updates/updater.dart';
 import '../../../dpad/dpad_root.dart';
 import '../../../dpad/dpad_traversal.dart';
@@ -368,7 +369,7 @@ class _MenuItem extends StatelessWidget {
           child: Row(children: [
             Icon(page.icon, size: 22 * u, color: lit || soft ? _ember : sunsetInk.withValues(alpha: .72)),
             SizedBox(width: 12 * u),
-            Text(page.title, style: _jakarta(17, lit || soft ? FontWeight.w800 : FontWeight.w700, u, color: sunsetInk.withValues(alpha: lit || soft ? 1 : .72))),
+            Flexible(child: Text(page.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _jakarta(17, lit || soft ? FontWeight.w800 : FontWeight.w700, u, color: sunsetInk.withValues(alpha: lit || soft ? 1 : .72)))),
           ]),
         );
       },
@@ -404,7 +405,7 @@ class _MenuLink extends StatelessWidget {
         child: Row(children: [
           Icon(icon, size: 22 * u, color: focused ? _ember : sunsetInk.withValues(alpha: .72)),
           SizedBox(width: 12 * u),
-          Text(label, style: _jakarta(17, focused ? FontWeight.w800 : FontWeight.w700, u, color: sunsetInk.withValues(alpha: focused ? 1 : .72))),
+          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _jakarta(17, focused ? FontWeight.w800 : FontWeight.w700, u, color: sunsetInk.withValues(alpha: focused ? 1 : .72)))),
         ]),
       ),
     );

@@ -89,6 +89,7 @@ const _phases = <(String, int)>[
   ('lib/screens/profile/plugin_index_page.dart', 8), // Settings > a plugin repository's list
   ('lib/screens/profiles/', 8), // Who's watching? (profiles, 2026-12-04)
   ('lib/widgets/trackers/', 8),
+  ('lib/widgets/dev_panel.dart', 8), // Account > About > Developer mode's panel (never focused)
   ('lib/screens/party/', 9),
 ];
 

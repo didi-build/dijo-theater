@@ -252,6 +252,19 @@ void main() {
       await Bed.closePlayer(t);
     }, variant: tv);
 
+    testWidgets('Auto next on: the countdown runs over the episode\'s last seconds (Account > Countdown, "Before the end") and the next one plays as it ends', (t) async {
+      AppSettings.autoNextSeconds.set(10);
+      addTearDown(() => AppSettings.autoNextSeconds.set(AppSettings.autoNextSeconds.fallback));
+      await playAt(t, 1425);
+      expect(card()?.auto, isFalse, reason: '15 seconds left: offered over the credits, no countdown yet');
+      await reach(t, 1430.5);
+      expect(card()?.auto, isTrue, reason: 'the last 10 seconds: the countdown starts before the end');
+      await t.pump(const Duration(seconds: 10));
+      await Bed.settle(t, rounds: 4);
+      expect(opens(), 2, reason: 'the next episode plays as this one ends');
+      await Bed.closePlayer(t);
+    }, variant: tv);
+
     testWidgets('Credits off: nothing over the credits; Auto next still plays the next one at the end', (t) async {
       AppSettings.skipButtonsOff.set('credits');
       await playAt(t, 1400);
