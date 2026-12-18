@@ -38,17 +38,34 @@ import '../player/player_page.dart';
 import 'home_page.dart';
 import 'up_next.dart';
 
+part 'hub_tv.dart';
+
 /// Whether Home is the locked Movies screen: on a TV, in Sunset glass, with the slim bar.
 bool get moviesScreenLook => tvLook && VyseColors.sunset && AppSettings.slimBar.value;
 
-/// The Home tab: the locked Movies screen ([moviesScreenLook]), or the Home page it replaces.
+/// The Home tab: the locked Hub ([moviesScreenLook]; [onSpace] opens a space's section), or the
+/// Home page it replaces.
 class HomeRoot extends StatelessWidget {
-  const HomeRoot({super.key});
+  const HomeRoot({super.key, required this.onSpace});
+  final ValueChanged<String> onSpace;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: AppSettings.slimBar,
-        builder: (context, _) => moviesScreenLook ? const MoviesScreenTv() : const HomePage(),
+        builder: (context, _) => moviesScreenLook ? HubTv(onSpace: onSpace) : const HomePage(),
+      );
+}
+
+/// The Movies tab: the locked Movies screen ([moviesScreenLook]), or the Discover page it
+/// replaces.
+class MoviesRoot extends StatelessWidget {
+  const MoviesRoot({super.key, required this.fallback});
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: AppSettings.slimBar,
+        builder: (context, _) => moviesScreenLook ? const MoviesScreenTv() : fallback,
       );
 }
 
@@ -354,20 +371,23 @@ class _Bar extends StatelessWidget {
 
 /// The white round play button on a focused Continue watching card.
 class _PlayDisc extends StatelessWidget {
-  const _PlayDisc();
+  const _PlayDisc({this.size = 52});
+
+  /// Across, on the board.
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final u = lockedU(context);
     return Container(
-      width: 52 * u,
-      height: 52 * u,
+      width: size * u,
+      height: size * u,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: Colors.white.withValues(alpha: .92),
         boxShadow: [BoxShadow(color: const Color(0x4D000000), offset: Offset(0, 6 * u), blurRadius: 18 * u)],
       ),
-      child: Icon(Icons.play_arrow_rounded, color: sunsetInk, size: 32 * u),
+      child: Icon(Icons.play_arrow_rounded, color: sunsetInk, size: size * .62 * u),
     );
   }
 }

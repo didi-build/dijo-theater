@@ -50,6 +50,7 @@ const _phases = <(String, int)>[
   ('lib/screens/home/home_page.dart', 3),
   ('lib/screens/home/addon_home.dart', 3),
   ('lib/screens/home/movies_screen_tv.dart', 3),
+  ('lib/screens/home/hub_tv.dart', 3),
   ('lib/screens/home/home_look.dart', 3), // (no controls: Home's look, read from Settings)
   ('lib/screens/discover/discover_page.dart', 3),
   ('lib/screens/library/my_list_page.dart', 3),
