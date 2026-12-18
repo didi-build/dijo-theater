@@ -441,10 +441,15 @@ class Updater extends ChangeNotifier {
 
   Future<void> _install(File f, UpdateInfo u) async {
     if (Platform.isAndroid) {
+      _channel.setMethodCallHandler(_fromAndroid);
+      final String? answer;
       try {
-        await _channel.invokeMethod<bool>('install', {'path': f.path});
+        answer = await _channel.invokeMethod<String>('install', {'path': f.path});
       } on PlatformException catch (e) {
         throw _Failed(e.message ?? "Android couldn't open the installer.");
+      }
+      if (answer == 'needsPermission') {
+        throw const _Failed('First allow installs from this app: Android just opened that setting. Turn it on, press Back, then choose Try again.');
       }
       stage = UpdateStage.handedOver;
       notifyListeners();
@@ -460,6 +465,15 @@ class Updater extends ChangeNotifier {
     if (Platform.isLinux) return _installAppImage(f);
     if (Platform.isWindows) return _setupFile != null ? _installWithSetup(f) : _installWindows(f, u);
     throw const _Failed("This device can't install the update by itself.");
+  }
+
+  /// Android's installer answers later: why it didn't install (the person cancelled, the
+  /// signature doesn't match, no room). Success needs no answer: this app is replaced.
+  Future<void> _fromAndroid(MethodCall call) async {
+    if (call.method != 'installFailed') return;
+    stage = UpdateStage.failed;
+    error = call.arguments as String? ?? "The update couldn't be installed. Try again.";
+    notifyListeners();
   }
 
   /// The installer does the work: it shows its progress, closes VyseTV if it is still open,

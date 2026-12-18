@@ -48,8 +48,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.FlutterShellArgs
 import io.flutter.plugin.common.MethodChannel
-import androidx.core.content.FileProvider
-import java.io.File
+
 import kotlin.math.abs
 
 /**
@@ -73,6 +72,7 @@ class MainActivity : FlutterActivity() {
 
   // Voice search (lib/widgets/voice_search.dart): the answer waiting for Android's "Speak now"
   private var pendingVoice: MethodChannel.Result? = null
+  private var updateInstaller: UpdateInstaller? = null
 
   private fun speechIntent(prompt: String?): Intent =
     Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -569,28 +569,15 @@ class MainActivity : FlutterActivity() {
     }
 
     // VyseTV: the updater hands a downloaded, checked APK to Android's own installer
-    // (lib/data/updates/updater.dart). Android asks the person before anything is installed.
-    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vyse/update").setMethodCallHandler { call, result ->
+    // (lib/data/updates/updater.dart, UpdateInstaller). Android asks the person before anything is installed.
+    val updateChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vyse/update")
+    val installer = UpdateInstaller(this, updateChannel).also { updateInstaller = it }
+    updateChannel.setMethodCallHandler { call, result ->
       if (call.method != "install") {
         result.notImplemented()
         return@setMethodCallHandler
       }
-      try {
-        val file = File(call.argument<String>("path") ?: "")
-        if (!file.isFile) {
-          result.error("NO_FILE", "The update file is missing.", null)
-          return@setMethodCallHandler
-        }
-        val uri = FileProvider.getUriForFile(this, "$packageName.updates", file)
-        startActivity(
-          Intent(Intent.ACTION_VIEW)
-            .setDataAndType(uri, "application/vnd.android.package-archive")
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
-        result.success(true)
-      } catch (e: Exception) {
-        result.error("INSTALL_FAILED", "Android couldn't open the installer.", e.message)
-      }
+      installer.install(call.argument<String>("path") ?: "", result)
     }
 
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, pipChannelName).setMethodCallHandler { call, result ->
@@ -660,6 +647,7 @@ class MainActivity : FlutterActivity() {
 
   override fun onDestroy() {
     externalPlayerChannel.dispose()
+    updateInstaller?.dispose()
     watchGamepads(false)
     super.onDestroy()
     alive--

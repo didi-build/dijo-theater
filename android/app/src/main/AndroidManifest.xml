@@ -73,16 +73,6 @@
                 <action android:name="android.media.browse.MediaBrowserService"/>
             </intent-filter>
         </service>
-        <!-- The updater's downloaded APK, readable by the installer only -->
-        <provider
-            android:name=".UpdateFileProvider"
-            android:authorities="${applicationId}.updates"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/update_paths" />
-        </provider>
         <!-- VyseTV, after upstream: stops Flutter putting its own Dart heap size (half of all memory)
              after MainActivity's, which caps it at 256 MB on boxes with little memory -->
         <meta-data
