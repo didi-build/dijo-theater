@@ -62,6 +62,7 @@ import '../profile/profile_avatar.dart';
 import '../profile/account/account_tv.dart';
 import '../profile/profile_page.dart';
 import '../search/search_page.dart';
+import '../search/search_tv.dart';
 import '../servers/servers_page.dart';
 
 // The app's frame: [AppShell] here (sections, focus regions, Back), and its pieces in shell/:
@@ -444,7 +445,25 @@ class _AppShellState extends State<AppShell> {
     DiscordStatus.inSettings.value = false;
   }
 
+  /// Search open over the page (the slim bar's locked Search, search_tv.dart).
+  bool _searching = false;
+
+  void _openSearch() => setState(() => _searching = true);
+
+  /// Search closes, the bar's row shrinking back to its magnifier, which keeps focus.
+  void _closeSearch() {
+    if (!_searching) return;
+    // (focus first, while Search is still there: else it would go to a neighbour of the bar)
+    if (_dpad) Dpad.giveFocus(_navNode('search'));
+    setState(() => _searching = false);
+  }
+
   void _select(String id) {
+    // (on the slim bar Search opens over the page you're on, rather than as a page of its own)
+    if (id == 'search' && slimBarLook && !Layout.isPhone(context)) {
+      _openSearch();
+      return;
+    }
     if (id == _current) {
       // Tapping the current tab again returns to its root (e.g. Home from a details page).
       _nav(id).currentState?.popUntil((r) => r.isFirst);
@@ -696,16 +715,22 @@ class _AppShellState extends State<AppShell> {
         if (full == 0) ...[
         // its own layer: the page scrolling underneath doesn't repaint it
         const Positioned.fill(child: RepaintBoundary(child: _AmbientGlow())),
-        if (!phone && slimBarLook)
+        if (!phone && slimBarLook) ...[
+          if (_searching) const Positioned.fill(key: ValueKey('search glass'), child: SearchGlassTv()),
           Positioned(
+            // (keyed: the glass coming and going before it mustn't rebuild the bar, and lose its focus)
+            key: const ValueKey('slim bar'),
             left: 14,
             top: 0,
             bottom: 0,
+            // (Search keeps the remote's arrows to itself while it's open)
             child: DpadRegion(
               node: _navRegion,
               child: SlimBar(selected: _current, onSelect: _select, onMore: _openMore, focusNodeFor: _navNode),
             ),
-          )
+          ),
+          if (_searching) Positioned.fill(key: const ValueKey('search'), child: SearchTv(onClose: _closeSearch, shows: _current == 'tv')),
+        ]
         else if (!phone) ...[
           // Darkens the page behind the labels while the rail is open.
           Positioned.fill(

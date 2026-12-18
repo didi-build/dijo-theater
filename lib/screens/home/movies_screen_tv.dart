@@ -752,10 +752,13 @@ class _Picture extends StatelessWidget {
 /// A focused card's details: year · length · genre (Top 10 only) · ★ rating. The length and
 /// genre come with the film's details, asked as it is focused.
 class _Facts extends StatelessWidget {
-  const _Facts({required this.media, required this.genre, required this.size});
+  const _Facts({required this.media, required this.genre, required this.size, this.showYear = false});
   final Media media;
   final bool genre;
   final double size;
+
+  /// A show's year too ("2021 · 3 seasons · ★ 8.3", the search's preview).
+  final bool showYear;
 
   @override
   Widget build(BuildContext context) {
@@ -769,6 +772,7 @@ class _Facts extends StatelessWidget {
         final words = media.isTv
             ? [
                 // a show: how many seasons it has, and its rating ("3 seasons · ★ 8.3")
+                if (showYear) ?media.year,
                 if (seasons != null && seasons > 0) '$seasons season${seasons == 1 ? '' : 's'}',
                 if (genre && d != null && d.genres.isNotEmpty) d.genres.first,
                 if (media.rating > 0) '★ ${media.rating.toStringAsFixed(1)}',
@@ -867,4 +871,28 @@ class _MenuButton extends StatelessWidget {
       },
     );
   }
+}
+
+/// A title's poster with no words on it, filling its box, [strength] strong (the search's
+/// preview card, search_tv.dart).
+class LockedPoster extends StatelessWidget {
+  const LockedPoster({super.key, required this.media, this.strength = 1, required this.width});
+  final Media media;
+  final double strength;
+
+  /// How wide it is shown at most, on the board.
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => _Poster(media: media, strength: strength, width: width);
+}
+
+/// A title's facts line as on a focused card: year · length (or seasons) · ★ rating, in white.
+class LockedFacts extends StatelessWidget {
+  const LockedFacts({super.key, required this.media, required this.size});
+  final Media media;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => _Facts(media: media, genre: false, size: size, showYear: true);
 }

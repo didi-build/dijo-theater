@@ -7,6 +7,7 @@ import 'package:vyse_tv/data/app_settings.dart';
 import 'package:vyse_tv/screens/profile/account/account_tv.dart';
 import 'package:vyse_tv/screens/profile/profile_page.dart';
 import 'package:vyse_tv/screens/search/search_page.dart';
+import 'package:vyse_tv/screens/search/search_tv.dart';
 import 'package:vyse_tv/screens/library/history_page.dart';
 import 'package:vyse_tv/screens/shell/shell.dart';
 
@@ -42,7 +43,7 @@ void main() {
     expect(_lit(t), 'home', reason: 'Home is on screen: Hub is lit');
   }, variant: tv);
 
-  testWidgets('Left from the page reaches the bar on Hub; Down to Search, OK opens it and lights it; Right goes back to the page', (t) async {
+  testWidgets('Left from the page reaches the bar on Hub; Down to Search, OK opens Search over the page; Back closes it onto the magnifier', (t) async {
     await Bed.pumpShell(t);
     await Bed.dpadMode(t);
     for (var i = 0; i < 6 && !_inBar(); i++) {
@@ -53,9 +54,13 @@ void main() {
     await Bed.down(t);
     expect(Bed.focused(), contains("'Search'"));
     await Bed.ok(t);
-    expect(find.byType(SearchPage), findsOneWidget);
-    expect(_inBar(), isFalse, reason: 'choosing a section goes to its page');
-    expect(_lit(t), 'search');
+    expect(find.byType(SearchTv), findsOneWidget, reason: 'Search grows out of the bar, over the page');
+    expect(find.byType(SearchPage), findsNothing);
+    expect(Bed.focused(), contains('SearchTv'), reason: 'the search bar has focus');
+    expect(_lit(t), 'home', reason: 'the page under it is still the Hub');
+    await Bed.back(t);
+    expect(find.byType(SearchTv), findsNothing);
+    expect(Bed.focused(), contains("'Search'"), reason: 'back on the magnifier it grew from');
   }, variant: tv);
 
   testWidgets('the face opens Account, whose "Everything else" lists the other sections: Profile & settings first; one opens its section and both go', (t) async {
