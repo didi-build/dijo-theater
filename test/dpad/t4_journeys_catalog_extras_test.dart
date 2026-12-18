@@ -109,6 +109,9 @@ void main() {
   }, variant: tv);
 
   testWidgets('a show: Right from Play reaches Random episode; OK plays an episode that is out (with Streaming mode off, its sources); Back comes back to it', (t) async {
+    // (the old page: a show on a TV in Sunset glass has the locked one)
+    AppSettings.themeStyle.value = 'solid';
+    addTearDown(() => AppSettings.themeStyle.value = 'glow');
     final streaming = AppSettings.streamingMode.value;
     AppSettings.streamingMode.value = false;
     addTearDown(() => AppSettings.streamingMode.value = streaming);

@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vyse_tv/data/app_settings.dart';
 import 'package:vyse_tv/dpad/input_mode_tracker.dart';
 import 'package:vyse_tv/core/platform/platform_detector.dart';
 import 'package:vyse_tv/screens/home/home_page.dart';
@@ -88,6 +89,9 @@ void main() {
   }, variant: tv);
 
   testWidgets('the rings on a title’s tabs and on a biography’s Read more sit evenly round their words', (t) async {
+    // (the old page: a show on a TV in Sunset glass has the locked one)
+    AppSettings.themeStyle.value = 'solid';
+    addTearDown(() => AppSettings.themeStyle.value = 'glow');
     await Bed.pumpShell(t);
     await Bed.push(t, DetailsPage(media: Bed.catalogue[81]));
     final tab = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_SectionTab').at(1);

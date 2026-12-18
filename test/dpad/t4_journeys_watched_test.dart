@@ -144,6 +144,9 @@ void main() {
   }, variant: screen);
 
   testWidgets('a series: Down from Play E1 to its mark; Left and Right still change the episode; under the timeline, the whole season', (t) async {
+    // (the old page: a show on a TV in Sunset glass has the locked one)
+    AppSettings.themeStyle.value = 'solid';
+    addTearDown(() => AppSettings.themeStyle.value = 'glow');
     await start(t);
     await Bed.pumpShell(t);
     final show = Bed.freshTitle(series: true);
@@ -200,6 +203,9 @@ void main() {
 
   // Testers (2026-11-23): "how do you mark a series watched?"
   testWidgets('a series: Mark all watched beside Save marks every episode of every season; it says All watched after; pressed again, it asks first', (t) async {
+    // (the old page: a show on a TV in Sunset glass has the locked one)
+    AppSettings.themeStyle.value = 'solid';
+    addTearDown(() => AppSettings.themeStyle.value = 'glow');
     await start(t);
     await Bed.pumpShell(t);
     final show = Bed.freshTitle(series: true); // 3 seasons of 8, all out

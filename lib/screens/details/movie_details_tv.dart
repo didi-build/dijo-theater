@@ -458,8 +458,9 @@ class _FilmKeeps extends StatelessWidget {
 /// white glass with white words, solid white with an ember icon when [on]. Focused: the soft
 /// warm glow, the glass a little brighter.
 class _PagePill extends StatelessWidget {
-  const _PagePill({required this.icon, required this.label, required this.onTap, this.primary = false, this.on = false, this.autofocus = false, this.tag = false});
+  const _PagePill({required this.icon, required this.label, required this.onTap, this.primary = false, this.on = false, this.autofocus = false, this.tag = false, this.focusNode});
   final IconData icon;
+  final FocusNode? focusNode;
   final String label;
   final VoidCallback onTap;
   final bool primary, on, autofocus;
@@ -474,6 +475,7 @@ class _PagePill extends StatelessWidget {
     return LockedStop(
       onTap: onTap,
       autofocus: autofocus,
+      focusNode: focusNode,
       builder: (context, focused, pressed) {
         final ink = on && !tag ? sunsetInk : Colors.white;
         return AnimatedScale(

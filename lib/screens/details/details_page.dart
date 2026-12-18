@@ -44,6 +44,7 @@ import '../../data/profiles/profiles.dart';
 
 part 'anime_details_page.dart';
 part 'movie_details_tv.dart';
+part 'show_details_tv.dart';
 
 /// Title details: dimmed backdrop, info up top (a big centred poster on phones), then tabs for
 /// seasons, cast, trailers, more like this and details. Renders instantly from the [Media] we already have.
@@ -103,6 +104,8 @@ class _DetailsPageState extends State<DetailsPage> {
   Widget build(BuildContext context) {
     // a film on a TV: Didi's locked design (movie_details_tv.dart)
     if (lockedFilmPage(widget.media)) return _FilmPageTv(media: widget.media);
+    // a show on a TV: Didi's locked design (show_details_tv.dart)
+    if (lockedShowPage(widget.media)) return _ShowPageTv(media: widget.media);
     final phone = Layout.isPhone(context);
     final inset = Layout.inset(context);
     final right = phone ? 16.0 : 40.0;
