@@ -90,4 +90,11 @@ void main() {
     final tie = rankSearch('the', [a], [c], showsFirst: true);
     expect(tie.first.isTv, isTrue);
   });
+
+  test("an actor's name finds their best-known titles: first when no title starts with the words, else after the titles", () {
+    final a = _film(0), b = _film(7), c = _show(17); // The Long Night, The Cartographer, The Orchard
+    expect(mergeActor('zendaya', const [], [b, c]), [b, c], reason: 'no title by that name: the actor\'s');
+    expect(mergeActor('zendaya', [a], [b, c]), [b, c, a], reason: 'a title only has the words somewhere: the actor leads');
+    expect(mergeActor('the long', [a], [b, a]), [a, b], reason: 'a title starts with the words: titles first, each once');
+  });
 }

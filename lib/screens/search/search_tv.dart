@@ -5,7 +5,8 @@
 //
 // - a list rising from the bar's height (left 600): your recent searches while the bar is
 //   empty, the matches while you type (up to 5, the best closest to the bar, the typed letters
-//   in ember, a Film or Show tag);
+//   in ember, a Film or Show tag). Titles match by name, and an actor's name finds their
+//   best-known titles too;
 // - on the right a preview card: the title's logo on its poster, "year · length (or seasons) ·
 //   ★ rating", and its story under it. Trending while the bar is empty, the best match while
 //   typing, and the focused title in the list ("Selected", bigger, with the glow).
@@ -128,9 +129,16 @@ class _SearchTvState extends State<SearchTv> {
     setState(() => _query = q);
     try {
       final feed = HomeFeed.instance;
-      final (films, shows) = await (feed.searchMedia(q, tv: false), feed.searchMedia(q, tv: true)).wait;
+      final (films, shows, people) = await (
+        feed.searchMedia(q, tv: false),
+        feed.searchMedia(q, tv: true),
+        // (an actor's name finds their best-known titles too: Didi, 2026-12-18)
+        feed.searchPeople(q).catchError((Object _) => <Person>[]),
+      ).wait;
+      final actor = _actorFor(q, people);
+      final known = actor == null ? const <Media>[] : await feed.person(actor.id).then((p) => p.knownFor, onError: (Object _) => const <Media>[]);
       if (!mounted || _query != q) return;
-      setState(() => _found = rankSearch(q, films, shows, showsFirst: widget.shows).take(_most).toList());
+      setState(() => _found = mergeActor(q, rankSearch(q, films, shows, showsFirst: widget.shows), known).take(_most).toList());
       // remembered once it has been settled on for a moment
       Timer(const Duration(milliseconds: 1600), () {
         if (mounted && _query == q) RecentSearches.add(q);
@@ -284,17 +292,44 @@ class _SearchTvState extends State<SearchTv> {
 TextStyle _small(double u, double alpha) =>
     TextStyle(fontFamily: brandTitleFont, fontWeight: FontWeight.w700, fontSize: 13 * u, height: 1.3, color: sunsetInk.withValues(alpha: alpha));
 
+/// The person [q] most likely names: an actor whose name has the words, the best known first
+/// (null for words of one or two letters, which would name half of TMDB).
+Person? _actorFor(String q, List<Person> people) {
+  final words = q.toLowerCase().trim();
+  if (words.length < 3) return null;
+  final named = people.where((p) => p.department == 'Acting' && p.name.toLowerCase().contains(words)).toList()
+    ..sort((a, b) => b.popularity.compareTo(a.popularity));
+  return named.firstOrNull;
+}
+
+/// Titles that match [q] by name, with the [known] titles of the actor it names: the actor's
+/// lead when their name fits the words better than any title does ("zendaya"), else follow the
+/// titles ("night" finds The Long Night before an actor called Knight). A title comes once.
+List<Media> mergeActor(String q, List<Media> titles, List<Media> known) {
+  if (known.isEmpty) return titles;
+  final words = q.toLowerCase().trim();
+  final best = titles.isEmpty ? 0 : _match(titles.first.title, words);
+  final theirs = [for (final m in known) if (!m.anime) m];
+  final lead = best < 2; // no title starts with the words: they are most likely a name
+  final first = lead ? theirs : titles, then = lead ? titles : theirs;
+  final seen = <String>{};
+  return [for (final m in [...first, ...then]) if (seen.add(m.key)) m];
+}
+
+/// How well a title fits the words: 3 it is them, 2 it starts with them, 1 it has them.
+int _match(String title, String words) {
+  final t = title.toLowerCase();
+  if (t == words) return 3;
+  if (t.startsWith(words)) return 2;
+  return t.contains(words) ? 1 : 0;
+}
+
 /// The matches for [q], best first: a title that is the words, then one that starts with them,
 /// then one that has them, each by how many voted; films first, or shows ([showsFirst], in the
 /// TV Shows space) when it's otherwise even.
 List<Media> rankSearch(String q, List<Media> films, List<Media> shows, {bool showsFirst = false}) {
   final words = q.toLowerCase().trim();
-  int match(Media m) {
-    final t = m.title.toLowerCase();
-    if (t == words) return 3;
-    if (t.startsWith(words)) return 2;
-    return t.contains(words) ? 1 : 0;
-  }
+  int match(Media m) => _match(m.title, words);
 
   final all = [...films, ...shows].where((m) => !m.anime).toList();
   final order = {for (final (i, m) in all.indexed) m.key: i};
