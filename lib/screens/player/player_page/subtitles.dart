@@ -245,6 +245,23 @@ extension _PlayerSubtitles on _PlayerPageState {
     if (pick != null) _setSubtitleTrack(pick);
   }
 
+  /// Match audio (Account > Subtitles): the sound changed language (a switch, or the first
+  /// report of it), so subtitles picked for you follow it. One you picked yourself stays.
+  void _followAudio() {
+    final a = _audioNow;
+    final lang = a == null ? null : _audioName(a);
+    if (lang == sub.playingAudioLanguage) return;
+    sub.playingAudioLanguage = lang;
+    if (sub.subtitleMode != 'audio' || _subsChosen || _follower || _subtitleTracks.isEmpty) return;
+    final want = sub.preferredLang();
+    final on = _activeSubTrack;
+    if (on != null && on.lang.split('-').first == want.split('-').first) return;
+    final mine = sub.inLanguage(_subtitleTracks, want);
+    if (mine.isEmpty) return;
+    _subsPicked = _loadId;
+    unawaited(_autoSubtitle(_loadId, mine));
+  }
+
   void _loadSubtitles(int id, List<sub.SubtitleTrack> tracks) {
     try {
       if (!mounted || id != _loadId) return;

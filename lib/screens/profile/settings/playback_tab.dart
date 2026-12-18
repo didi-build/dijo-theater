@@ -157,7 +157,7 @@ class _NetworkSection extends StatelessWidget {
   }
 
   Future<void> _ask(BuildContext context) async {
-    final saved = await showDialog<bool>(context: context, builder: (_) => const _DnsAddressDialog());
+    final saved = await showDialog<bool>(context: context, builder: (_) => const DnsAddressDialog());
     if (saved != true || !context.mounted) return;
     showToast(context, const Text('Names are looked up with your server now', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)), icon: Icons.check_circle_rounded);
   }
@@ -209,14 +209,14 @@ class _NetworkSection extends StatelessWidget {
 /// The box a DNS-over-HTTPS server's address is typed into. "Check and save" asks it for a name
 /// first: an address that doesn't answer stays in the box with the reason under it, and nothing
 /// is saved.
-class _DnsAddressDialog extends StatefulWidget {
-  const _DnsAddressDialog();
+class DnsAddressDialog extends StatefulWidget {
+  const DnsAddressDialog({super.key});
 
   @override
-  State<_DnsAddressDialog> createState() => _DnsAddressDialogState();
+  State<DnsAddressDialog> createState() => DnsAddressDialogState();
 }
 
-class _DnsAddressDialogState extends State<_DnsAddressDialog> {
+class DnsAddressDialogState extends State<DnsAddressDialog> {
   final _address = TextEditingController(text: AppSettings.dnsUrl.value);
   bool _busy = false;
   String? _error;

@@ -82,12 +82,14 @@ const _phases = <(String, int)>[
   ('lib/screens/profile/profile_page.dart', 8),
   ('lib/screens/profile/profile_avatar.dart', 8),
   ('lib/screens/profile/settings/', 8), // Settings' tabs, one file each, and what they're built from
+  ('lib/screens/profile/account/', 8), // the locked Account screen (TV), its pages and their pieces
   ('lib/screens/profile/avatar_picker.dart', 8),
   ('lib/screens/profile/phone_edit_dialog.dart', 8),
   ('lib/screens/profile/recent_playbacks.dart', 8),
   ('lib/screens/profile/plugin_index_page.dart', 8), // Settings > a plugin repository's list
   ('lib/screens/profiles/', 8), // Who's watching? (profiles, 2026-12-04)
   ('lib/widgets/trackers/', 8),
+  ('lib/widgets/dev_panel.dart', 8), // Account > About > Developer mode's panel (never focused)
   ('lib/screens/party/', 9),
 ];
 

@@ -790,6 +790,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    sub.playingAudioLanguage = null; // (told again once this video's sound is known)
     WidgetsBinding.instance.addObserver(this);
     _picture.attach();
     AppSettings.videoBrightness.addListener(_pictureBrightnessChanged);
@@ -893,7 +894,11 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
           _subCheckTimer = Timer(const Duration(milliseconds: 700), () => _checkSubs('tracks changed'));
         }
       }))
-      ..add(_player.streams.track.listen((t) { if (mounted) setState(() => _audioNow = t.audio); }))
+      ..add(_player.streams.track.listen((t) {
+        if (!mounted) return;
+        setState(() => _audioNow = t.audio);
+        _followAudio();
+      }))
       ..add(_player.streams.log.listen(_mpvLog))
       ..add(_player.streams.log.listen(_watchForDroppedPart))
       ..add(_player.streams.log.listen(_watchForBusyServer))

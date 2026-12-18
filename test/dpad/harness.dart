@@ -604,6 +604,12 @@ abstract final class Bed {
       if (onBar.evaluate().isEmpty) {
         await t.tap(find.byKey(const ValueKey('slim:profile')));
         await settle(t);
+        // (Account: its "Everything else" until the Hub exists)
+        final more = find.byKey(const ValueKey('account:more'));
+        if (more.evaluate().isNotEmpty) {
+          await t.tap(more);
+          await settle(t);
+        }
         item = find.byKey(ValueKey('slim-more:$id'));
       } else {
         item = onBar;
@@ -628,11 +634,16 @@ abstract final class Bed {
   }
 
   /// Profile & settings from a TV's or a desktop's navbar: the avatar at the foot of the rail,
-  /// or with the slim bar, the face and then its first tile.
+  /// or with the slim bar, the face (Account: then its "Everything else") and then its first tile.
   static Future<void> tapProfile(WidgetTester t) async {
     if (find.byType(SlimBar).evaluate().isNotEmpty) {
       await t.tap(find.byKey(const ValueKey('slim:profile')));
       await settle(t);
+      final more = find.byKey(const ValueKey('account:more'));
+      if (more.evaluate().isNotEmpty) {
+        await t.tap(more);
+        await settle(t);
+      }
       await t.tap(find.byKey(const ValueKey('slim-more:profile')));
     } else {
       await t.tap(find.descendant(of: find.byType(SideRail), matching: find.byType(Avatar)));

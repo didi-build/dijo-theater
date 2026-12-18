@@ -59,6 +59,7 @@ import '../party/rooms_view.dart' show openRoom;
 import '../party/lounges_view.dart' show openLounge;
 import '../music/music_shell.dart';
 import '../profile/profile_avatar.dart';
+import '../profile/account/account_tv.dart';
 import '../profile/profile_page.dart';
 import '../search/search_page.dart';
 import '../servers/servers_page.dart';
@@ -494,31 +495,44 @@ class _AppShellState extends State<AppShell> {
     if (_dpad) _focusPage();
   }
 
-  /// The slim bar's face: everything the bar has no room for ([_SlimMorePage]), inside the
-  /// current tab like Profile & settings, so Back returns to where you were.
+  /// The slim bar's face: Account on a TV in the Sunset look (Didi's locked screen), else
+  /// everything the bar has no room for ([_SlimMorePage]). Inside the current tab like Profile &
+  /// settings, so Back returns to where you were.
   void _openMore() {
     final nav = _nav(_current).currentState;
     if (nav == null) return;
+    final account = accountScreenLook;
+    final name = account ? AccountTv.route : _SlimMorePage.route;
     var open = false;
     nav.popUntil((r) {
-      open = r.settings.name == _SlimMorePage.route;
+      open = r.settings.name == name;
       return true;
     });
     if (!open) {
       nav.push(ShellRoute(
-        settings: const RouteSettings(name: _SlimMorePage.route),
-        child: _SlimMorePage(
-          onProfile: _openProfile,
-          onSection: (id) {
-            // (the list leaves with the choice: going back to that tab later shows its own page)
-            _nav(_current).currentState?.popUntil((r) => r.settings.name != _SlimMorePage.route);
-            _select(id);
-          },
-        ),
+        settings: RouteSettings(name: name),
+        child: _FaceLit(child: account ? AccountTv(onMore: _openSections) : _sectionsPage()),
       ));
     }
     if (_dpad) _focusPage();
   }
+
+  /// Until the Hub exists, Account's "Everything else": every section the bar has no room for.
+  void _openSections() {
+    final nav = _nav(_current).currentState;
+    if (nav == null) return;
+    nav.push(ShellRoute(settings: const RouteSettings(name: _SlimMorePage.route), child: _FaceLit(child: _sectionsPage())));
+    if (_dpad) _focusPage();
+  }
+
+  Widget _sectionsPage() => _SlimMorePage(
+        onProfile: _openProfile,
+        onSection: (id) {
+          // (the list leaves with the choice: going back to that tab later shows its own page)
+          _nav(_current).currentState?.popUntil((r) => r.settings.name != _SlimMorePage.route && r.settings.name != AccountTv.route);
+          _select(id);
+        },
+      );
 
   /// Back, whoever sent it: the system (Android's button or gesture) or a key (Escape, a
   /// remote's Back, a controller's B, which DpadRoot turns into this). One press, one thing:

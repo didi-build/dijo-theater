@@ -330,6 +330,22 @@ class AppSettings {
   // device's own, never synced.
   static final gamepad = Setting<bool>('device.gamepad', true);
 
+  // The locked Account screen's settings (Didi 2026-12-17, design/settings-locked-spec.md):
+
+  /// Skip the parts that have a Skip button (Intro, Recap, Credits) without a press.
+  static final autoSkip = Setting<bool>('play.autoSkip', false);
+
+  /// Subtitles by default: 'off', 'audio' (in the audio's language, following it when the audio
+  /// is switched) or 'pick' (always [subtitleLanguage]). '' as saved before: from [autoSubtitles].
+  static final subtitleMode = Setting<String>('subs.mode', '');
+
+  /// Who answers encrypted DNS lookups (EncryptedDns, data/net.dart): a preset or 'custom'. With
+  /// [dns] off ("Auto") it is the service the lookups fall back to when the network blocks a site.
+  static final dnsService = Setting<String>('device.dns.service', 'cloudflare');
+
+  /// Developer mode: a floating panel of live stats on every screen.
+  static final devMode = Setting<bool>('device.devMode', false);
+
   static List<Setting<Object?>> get _all => [
         displayName, avatarUrl, avatarLabel, themeId, themeMode, themeStyle, slimBar, phoneNav, uiScale, navOrder, navOff,
         homeCards, homeCardSize, homeHero, homeCategories, homeLogos, homeNames, franchise, unreleased,
@@ -343,7 +359,7 @@ class AppSettings {
         torrentMemory, torrentPreload, torrentConnections, torrentUpload, torrentTrackers, publicTrackers, myListGrid, myListSort, partyMembers, partySounds, partyMuted, animeAdult, animeAudio,
         usenetAllowPrivate, usenetSearchUserAgent, usenetDownloadUserAgent, usenetFallback, usenetFallbackMax, usenetHoleFilling, usenetMaxMissing,
         usenetMaxConsecutiveMissing, usenetPrefetch, usenetCacheNzb, usenetFastMkv, usenetFastNzb, usenetPrewarm, usenetProfile, usenetReadAhead, usenetMaxConnections,
-        dns, dnsUrl, discord, discordTitles, gamepad,
+        dns, dnsUrl, discord, discordTitles, gamepad, autoSkip, subtitleMode, dnsService, devMode,
         preferredQuality, autoNextSeconds, audioLanguage, videoBrightness, contentWarning, lastSources,
       ];
 

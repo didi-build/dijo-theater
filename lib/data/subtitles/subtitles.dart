@@ -14,8 +14,27 @@ export 'package:source_kit/source_kit.dart' show SubtitleTrack;
 
 const _ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
-/// The subtitle language picked in Settings, as a code ("en", "es"…).
-String preferredLang() => exactLanguage(AppSettings.subtitleLanguage.value) ?? 'en';
+/// Account's "Subtitles by default": 'off', 'audio' (Match audio) or 'pick'. Before it was
+/// saved, Auto-enable subtitles on meant Match audio (Didi's default, 2026-12-17).
+String get subtitleMode {
+  final m = AppSettings.subtitleMode.value;
+  if (const ['off', 'audio', 'pick'].contains(m)) return m;
+  return AppSettings.autoSubtitles.value ? 'audio' : 'off';
+}
+
+/// The language of the sound playing now (a name or a code), told by the player: Match audio's.
+String? playingAudioLanguage;
+
+/// The language subtitles are picked in, as a code ("en", "es"…): with Match audio, the
+/// sound's (when the player knows it); otherwise the one picked in Settings.
+String preferredLang() {
+  final audio = playingAudioLanguage;
+  if (subtitleMode == 'audio' && audio != null) {
+    final code = exactLanguage(audio);
+    if (code != null) return code;
+  }
+  return exactLanguage(AppSettings.subtitleLanguage.value) ?? 'en';
+}
 
 /// [tracks] in [lang], exact matches first ("pt" also takes "pt-br").
 List<SubtitleTrack> inLanguage(Iterable<SubtitleTrack> tracks, String lang) {
