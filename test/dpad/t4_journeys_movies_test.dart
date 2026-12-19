@@ -12,7 +12,6 @@ import 'package:vyse_tv/screens/home/movies_screen_tv.dart';
 import 'package:vyse_tv/widgets/common.dart';
 import 'package:vyse_tv/widgets/locked_kit.dart';
 
-import 'bed/fake_tmdb.dart';
 import 'harness.dart';
 
 Media _film(int i) => Media.fromJson(fakeTitle(i, tv: false), tv: false);
