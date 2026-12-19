@@ -1,5 +1,5 @@
 // T1: the focus kit by itself (lib/dpad). Which key is which, when D-pad mode turns on
-// and off, Back handled once, hold-OK, what rows remember, the ring, and scrolling into view.
+// and off, Back handled once, hold-OK, the ring, and scrolling into view.
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
@@ -10,14 +10,10 @@ import 'package:vyse_tv/dpad/dpad_navigator.dart';
 import 'package:vyse_tv/dpad/dpad_reveal.dart';
 import 'package:vyse_tv/dpad/dpad_select_long_press_controller.dart';
 import 'package:vyse_tv/dpad/focus_chrome.dart';
-import 'package:vyse_tv/dpad/focus_memory_tracker.dart';
 import 'package:vyse_tv/dpad/focus_navigation_intent.dart';
 import 'package:vyse_tv/dpad/focusable_wrapper.dart';
 import 'package:vyse_tv/dpad/input_mode_tracker.dart';
 import 'package:vyse_tv/dpad/key_event_utils.dart';
-import 'package:vyse_tv/dpad/key_repeat_helper.dart';
-import 'package:vyse_tv/dpad/locked_hub_controller.dart';
-import 'package:vyse_tv/dpad/transport_keys.dart';
 
 const _keyboard = ui.KeyEventDeviceType.keyboard;
 const _remote = ui.KeyEventDeviceType.directionalPad;
@@ -60,18 +56,6 @@ class _CounterState extends State<_Counter> {
   Widget build(BuildContext context) => const SizedBox(width: 120, height: 80);
 }
 
-class _Repeater extends StatefulWidget {
-  const _Repeater();
-  @override
-  State<_Repeater> createState() => _RepeaterState();
-}
-
-class _RepeaterState extends State<_Repeater> with KeyRepeatHelper {
-  int steps = 0;
-  @override
-  Widget build(BuildContext context) => const SizedBox();
-}
-
 void main() {
   group('keys', () {
     test('arrows, OK, Back and Menu are told apart', () {
@@ -91,18 +75,6 @@ void main() {
       expect(LogicalKeyboardKey.backspace.isBackKey, isFalse, reason: 'Backspace deletes text');
       expect(LogicalKeyboardKey.keyA.isReservedControlKey, isFalse);
       expect(LogicalKeyboardKey.tab.isReservedControlKey, isTrue);
-    });
-
-    test('media keys', () {
-      expect(classifyTransportKey(LogicalKeyboardKey.mediaPlay), TransportCommand.play);
-      expect(classifyTransportKey(LogicalKeyboardKey.mediaPause), TransportCommand.pause);
-      expect(classifyTransportKey(LogicalKeyboardKey.mediaPlayPause), TransportCommand.toggle);
-      expect(classifyTransportKey(LogicalKeyboardKey.space), isNull);
-      expect(classifyMediaSeekKey(LogicalKeyboardKey.mediaFastForward), MediaSeekDirection.forward);
-      expect(classifyMediaSeekKey(LogicalKeyboardKey.mediaRewind), MediaSeekDirection.backward);
-      expect(classifyMediaTrackKey(LogicalKeyboardKey.mediaTrackNext), MediaSeekDirection.forward);
-      expect(classifyPlayerSkipKey(LogicalKeyboardKey.mediaTrackPrevious), MediaSeekDirection.backward);
-      expect(classifyPlayerSkipKey(LogicalKeyboardKey.arrowRight), isNull);
     });
 
     test('a remote\'s OK is told from a keyboard\'s Enter', () {
@@ -294,65 +266,6 @@ void main() {
       send(_up(LogicalKeyboardKey.select));
       expect((short, long), (1, 1));
     });
-  });
-
-  group('what rows remember', () {
-    test('each row keeps its own place; a new row starts under the last column', () {
-      final m = HubFocusMemory();
-      expect(m.getForHub('trending', 20), 0);
-      m.setForHub('trending', 6);
-      m.setForHub('top10', 2);
-      expect(m.getForHub('trending', 20), 6, reason: 'back to where you were in that row');
-      expect(m.getForHub('top10', 10), 2);
-      expect(m.getForHub('never visited', 20), 2, reason: 'the column you came from');
-      expect(m.getForHub('short row', 2), 1, reason: 'never past the end');
-      expect(m.getForHubOnly('never visited', 20), 0);
-      m.remapForHub('trending', 3);
-      expect(m.getForHub('trending', 20), 3);
-      expect(m.getForHub('never visited', 20), 2, reason: 'a reshuffle is not the user moving');
-      expect(m.getForHub('empty', 0), 0);
-    });
-
-    testWidgets('the last focused item can be given focus back', (t) async {
-      var changes = 0;
-      final m = FocusMemoryTracker(onFocusChanged: () => changes++);
-      addTearDown(m.dispose);
-      await t.pumpWidget(MaterialApp(
-        home: Column(children: [
-          for (final k in ['a', 'b', 'c']) Focus(focusNode: m.get(k), child: const SizedBox(width: 50, height: 50)),
-          const Focus(child: SizedBox(width: 50, height: 50)),
-        ]),
-      ));
-      m.get('b').requestFocus();
-      await t.pump();
-      expect(m.lastFocusedKey, 'b');
-      expect(m.isFocused('b'), isTrue);
-      FocusManager.instance.primaryFocus!.unfocus();
-      await t.pump();
-      expect(m.isFocused('b'), isFalse);
-      expect(m.restoreFocus(), isTrue);
-      await t.pump();
-      expect(m.isFocused('b'), isTrue);
-      m.pruneExcept({'a', 'c'});
-      expect(m.lastFocusedKey, isNull);
-      expect(m.restoreFocus(fallbackKey: 'c'), isTrue);
-      expect(changes, greaterThan(0));
-    });
-  });
-
-  testWidgets('a held key repeats steadily after a pause, and stops', (t) async {
-    await t.pumpWidget(const _Repeater());
-    final s = t.state<_RepeaterState>(find.byType(_Repeater));
-    s.startRepeat(() => s.steps++);
-    expect(s.steps, 1);
-    await t.pump(const Duration(milliseconds: 390));
-    expect(s.steps, 1, reason: 'a tap is one step');
-    await t.pump(const Duration(milliseconds: 20));
-    await t.pump(const Duration(milliseconds: 300));
-    expect(s.steps, 4);
-    s.stopRepeat();
-    await t.pump(const Duration(seconds: 1));
-    expect(s.steps, 4);
   });
 
   group('a focusable control', () {

@@ -563,7 +563,7 @@ class PlexClient
   PlexProfileScopeId profileScopeId;
 
   /// [PlexAccountConnection.id] of the plex.tv account this client is bound
-  /// under, set by the owning [MultiServerManager]. Scopes the account-level
+  /// under, set by the owner (upstream's MultiServerManager). Scopes the account-level
   /// Live TV favorites store ([favoriteStoreKey]).
   @override
   String? plexAccountId;
