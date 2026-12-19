@@ -980,7 +980,11 @@ class _Tabs extends StatelessWidget {
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('‹', style: arrow),
       for (final (i, label) in shown.indexed)
-        IntrinsicWidth(
+        // (squeezed, not cut, when the words don't fit the column)
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: IntrinsicWidth(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(
               label,
@@ -997,6 +1001,8 @@ class _Tabs extends StatelessWidget {
               ),
             ),
           ]),
+        ),
+          ),
         ),
       Text('›', style: arrow),
     ]);
