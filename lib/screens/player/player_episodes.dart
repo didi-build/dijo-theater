@@ -690,9 +690,13 @@ class UpNextCard extends StatefulWidget {
     required this.onPlay,
     required this.onDismiss,
     this.compact = false,
+    this.label,
     Duration? countdown,
   }) : countdown = countdown ?? const Duration(seconds: 10);
   final EpisodeInfo episode;
+
+  /// The heading, for what isn't the next episode ("UP NEXT · FILM"); else "UP NEXT · S1 E4".
+  final String? label;
   final bool auto;
   final bool compact;
   final Duration countdown;
@@ -776,7 +780,7 @@ class _UpNextCardState extends State<UpNextCard> with SingleTickerProviderStateM
                   Row(children: [
                     Expanded(
                       child: Text(
-                        'UP NEXT  ·  ${episodeLabel(e.season, e.number)}',
+                        widget.label ?? 'UP NEXT  ·  ${episodeLabel(e.season, e.number)}',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: VyseColors.accent),
                       ),
                     ),

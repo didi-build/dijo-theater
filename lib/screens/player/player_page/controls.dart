@@ -167,7 +167,7 @@ extension _PlayerControls on _PlayerPageState {
             ? null
             : _MiniNext(
                 key: ValueKey('${next.season}/${next.number}'),
-                label: episodeLabel(next.season, next.number),
+                label: _nextLabel?.replaceFirst('UP NEXT  ·  ', '') ?? episodeLabel(next.season, next.number),
                 auto: _upNextAtEnd,
                 onPlay: () => _goTo(next, next: true),
               ),

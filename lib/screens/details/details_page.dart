@@ -12,6 +12,7 @@ import '../party/watch_start.dart';
 import '../player/player_episodes.dart' show AnimeEpisodeStore, EpisodeInfo, EpisodeStore;
 import '../home/up_next.dart';
 import '../player/player_page.dart';
+import 'watch_order.dart';
 
 import '../../core/format.dart';
 import '../../core/layout.dart';

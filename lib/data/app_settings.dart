@@ -136,6 +136,10 @@ class AppSettings {
   // Playback
   static final streamingMode = Setting<bool>('play.streaming', true);
   static final autoNext = Setting<bool>('play.autoNext', true);
+  /// Autoplay next (Settings › Playback › TV shows, Didi 2026-12-19), for shows with films or
+  /// specials: true = next in watch order (the film or special that comes next in the story),
+  /// false = the next episode (films and specials skipped).
+  static final nextInWatchOrder = Setting<bool>('play.nextInWatchOrder', true);
   static final autoplayBest = Setting<bool>('play.autoplayBest', false);
   // Your own order for it (AutoplayOrder): its steps as JSON, '' for the built-in order; and
   // whether something outside your steps may play when none of them has a source
@@ -349,7 +353,7 @@ class AppSettings {
   static List<Setting<Object?>> get _all => [
         displayName, avatarUrl, avatarLabel, themeId, themeMode, themeStyle, slimBar, phoneNav, uiScale, navOrder, navOff,
         homeCards, homeCardSize, homeHero, homeCategories, homeLogos, homeNames, franchise, unreleased,
-        addons, streamingMode, autoNext, autoplayBest, autoplayOrder, autoplayRest, autoSubtitles, seekSeconds, skipButtonsOff, p2pStreaming, sourceOrder, sourcesOff, trackAniList, trackRewatches, simklScrobble, simklList, simklHistory,
+        addons, streamingMode, autoNext, nextInWatchOrder, autoplayBest, autoplayOrder, autoplayRest, autoSubtitles, seekSeconds, skipButtonsOff, p2pStreaming, sourceOrder, sourcesOff, trackAniList, trackRewatches, simklScrobble, simklList, simklHistory,
         traktScrobble, traktList, traktHistory,
         subtitleLanguage, autoSyncSubtitles, subtitleSize, subtitleColor,
         subtitleBackground, subtitleFont, subtitleBold, subtitleItalic, subtitleBackColor, subtitleOutline, subtitleOutlineColor,

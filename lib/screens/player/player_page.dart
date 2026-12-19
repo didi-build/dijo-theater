@@ -78,6 +78,7 @@ import 'content_warning_overlay.dart';
 import 'picture_shape.dart';
 import 'playback_report_card.dart';
 import 'player_chrome.dart';
+import '../details/watch_order.dart';
 import 'player_episodes.dart';
 import 'player_info.dart';
 import 'player_menus.dart';
@@ -591,6 +592,10 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
   bool _episodes = false;
   EpisodeInfo? _upNext;
   EpisodeInfo? _nextInfo; // looked up when an episode starts
+  // next in watch order, when it plays in another player (a film; from a film, an episode)
+  ({Media media, EpisodeInfo? episode})? _crossNext;
+  String? _nextLabel; // the card's heading for it ("UP NEXT · FILM"); null: the episode's
+  int _nextId = 0; // which lookup is current
   bool _upNextDismissed = false; // put away over the credits
   bool _endDismissed = false; // put away once the episode ended
   bool _atEnd = false; // the episode has played to its end (the engine said so)
@@ -1853,6 +1858,7 @@ class _PlayerPageState extends State<_PlayerView> with WidgetsBindingObserver {
                         : UpNextCard(
                             key: ValueKey('${_upNext!.season}/${_upNext!.number}'),
                             episode: _upNext!,
+                            label: _nextLabel,
                             auto: _upNextAtEnd,
                             compact: phone,
                             countdown: upNextWait,
