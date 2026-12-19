@@ -235,12 +235,6 @@ abstract class Player {
   /// open only. Null where the backend has no such hold.
   VideoDecoderHold? holdVideoDecoderAtPreload();
 
-  /// Configure subtitle fonts for libass rendering.
-  ///
-  /// Extracts a comprehensive Unicode font (Go Noto) to the cache directory
-  /// and sets `sub-fonts-dir` and `sub-font` properties.
-  Future<void> configureSubtitleFonts();
-
   /// Enable or disable audio passthrough mode.
   ///
   /// When enabled, supported audio codecs (AC3, DTS, etc.) will be

@@ -431,7 +431,7 @@ class JellyfinClient
   bool _offlineMode = false;
 
   /// Fired when the live `connection` snapshot diverges from the cached one
-  /// (currently only on admin-status change). [MultiServerManager] uses this
+  /// (currently only on admin-status change). Upstream's MultiServerManager used this
   /// to re-broadcast status so admin-gated UI rebuilds.
   FutureOr<void> Function(JellyfinConnection connection)? onConnectionUpdated;
 

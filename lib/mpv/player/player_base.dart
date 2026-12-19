@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import '../support/audio_channel_limit.dart';
 import '../support/app_logger.dart';
 import '../support/track_metadata.dart';
-import '../font_loader.dart';
 import '../models.dart';
 import 'mpv_node_decoder.dart';
 import 'audio_rendering_mode.dart';
@@ -1488,22 +1487,6 @@ abstract class PlayerBase with PlayerStreamControllersMixin, VyseExtrasMixin imp
   @override
   // ignore: no-empty-block - base no-op, overridden by platform subclasses
   Future<void> setLogLevel(String level) async {}
-
-  @override
-  Future<void> configureSubtitleFonts() async {
-    try {
-      final fontDir = await SubtitleFontLoader.loadSubtitleFont();
-      if (fontDir != null) {
-        await setProperty('sub-fonts-dir', fontDir);
-        await setProperty('sub-font', SubtitleFontLoader.fontName);
-      }
-    } catch (e) {
-      // Font configuration is not critical - continue without it
-      logController.add(
-        PlayerLog(prefix: 'fonts', level: PlayerLogLevel.warn, text: 'Failed to configure subtitle fonts: $e'),
-      );
-    }
-  }
 
   void _setPlaybackPosition(Duration position) {
     _positionMs = position.inMilliseconds;
