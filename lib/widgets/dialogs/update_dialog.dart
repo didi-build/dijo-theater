@@ -129,9 +129,9 @@ class _UpdateDialogState extends State<_UpdateDialog> {
             body = [
               Text(
                 Platform.isAndroid && tv
-                    ? 'Android is asking whether to install the update: choose Install. If it first asks to allow installs from VyseTV, turn that on, then press Back.'
+                    ? 'Android is asking whether to install the update: choose Install.'
                     : Platform.isAndroid
-                    ? 'Android is asking whether to install the update. Tap Install there. If it asks to allow installs from VyseTV first, allow it and come back.'
+                    ? 'Android is asking whether to install the update. Tap Install there.'
                     : Platform.isMacOS
                     ? 'The disk image is open. Close VyseTV, drag the new VyseTV to Applications, then open it again.'
                     : 'The download opened in your browser. Install it from there.',
