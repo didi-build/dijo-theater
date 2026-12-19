@@ -48,8 +48,11 @@ class _Note extends StatelessWidget {
 /// soft warm glow) while anything in it is focused. [onTap]: the whole row is one control (a
 /// switch, a "›" to more).
 class _Row extends StatefulWidget {
-  const _Row({required this.title, this.subtitle, this.trailing, this.onTap, this.focusNode, this.alert = false});
+  const _Row({required this.title, this.subtitle, this.trailing, this.onTap, this.focusNode, this.alert = false, this.badge});
   final FocusNode? focusNode;
+
+  /// A small ember tag after the title ("NEW").
+  final String? badge;
 
   /// The subtitle in red (a reset's first press).
   final bool alert;
@@ -80,7 +83,17 @@ class _RowState extends State<_Row> {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _jakarta(17, FontWeight.w800, u, height: 1.25)),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Flexible(child: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _jakarta(17, FontWeight.w800, u, height: 1.25))),
+                  if (widget.badge case final b?) ...[
+                    SizedBox(width: 8 * u),
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 6 * u, vertical: 2 * u),
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(6 * u), gradient: const LinearGradient(colors: [Color(0xFFE3481C), Color(0xFFFF7A1F)])),
+                      child: Text(b, style: _jakarta(10, FontWeight.w800, u, color: Colors.white, height: 1.2)),
+                    ),
+                  ],
+                ]),
                 if (widget.subtitle != null && widget.subtitle!.isNotEmpty)
                   Padding(
                     padding: EdgeInsets.only(top: 2 * u),

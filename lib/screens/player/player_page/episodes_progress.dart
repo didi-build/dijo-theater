@@ -5,13 +5,54 @@ extension _PlayerEpisodesProgress on _PlayerPageState {
   /// Finds the next episode ahead of time; the card itself waits for the end of this one.
   void _scheduleUpNext() {
     _nextInfo = null;
+    _crossNext = null;
+    _nextLabel = null;
     _upNextDismissed = false;
     _endDismissed = false;
     _atEnd = false;
     final store = _store, ep = _ep;
-    if (store == null || ep == null) return;
-    store.after(ep).then((next) {
-      if (mounted && _ep == ep && next != null && !next.upcoming) _nextInfo = next;
+    final id = ++_nextId;
+    if (store != null && ep != null) {
+      store.after(ep).then((next) {
+        // (the watch order's answer, when there is one, wins)
+        if (mounted && _nextId == id && _nextInfo == null && next != null && !next.upcoming) _nextInfo = next;
+      }, onError: (Object _) {});
+    }
+    _scheduleInOrder(id, ep);
+  }
+
+  /// For a show with films or specials (or one of its films), with Autoplay next on Next in
+  /// watch order (Settings › Playback): what comes next in the story, an OVA, a special, a film
+  /// or the next episode. A film (or, from a film, an episode) plays in a player of its own, in
+  /// place of this one. The card names it ("UP NEXT · FILM", "Ash Road").
+  void _scheduleInOrder(int id, PlayerEpisode? ep) {
+    if (widget.server != null || widget.anime != null || widget.party || widget.mini || widget.media.isAddon || widget.media.anime) return;
+    final Media show;
+    final EpisodeStore store;
+    Media? film;
+    if (widget.media.isTv) {
+      if (ep == null || _store == null) return;
+      show = widget.media;
+      store = _store;
+    } else {
+      final s = ShowExtras.showOf(widget.media);
+      if (s == null) return;
+      show = s;
+      film = widget.media;
+      store = EpisodeStore(s);
+    }
+    nextInWatchOrder(show, store, season: ep?.season, number: ep?.number, film: film).then((u) {
+      if (!mounted || _nextId != id || u == null) return;
+      if (u.film case final f?) {
+        _crossNext = (media: f, episode: null);
+        _nextLabel = 'UP NEXT  ·  FILM';
+        _nextInfo = EpisodeInfo(0, 0, f.title, f.overview, null, null, null);
+        return;
+      }
+      final e = u.episode!;
+      if (film != null) _crossNext = (media: show, episode: e);
+      _nextLabel = e.season == 0 ? 'UP NEXT  ·  ${ShowExtra.specialKind(e.name).label.toUpperCase()}' : null;
+      _nextInfo = e;
     }, onError: (Object _) {});
   }
 
@@ -92,6 +133,8 @@ extension _PlayerEpisodesProgress on _PlayerPageState {
   /// the list stays with the source you have.
   void _goTo(EpisodeInfo e, {bool next = false}) {
     if (_follower) return _hostOnly();
+    final cross = _crossNext;
+    if (cross != null && identical(e, _nextInfo)) return _crossTo(cross.media, cross.episode);
     _saveProgress();
     _switch('Loading ${episodeLabel(e.season, e.number)}', () {
       _ep = e.toPlayer();
@@ -104,6 +147,16 @@ extension _PlayerEpisodesProgress on _PlayerPageState {
     _nextPressed = next;
     _loadAndPlay();
     _partyReport(position: Duration.zero);
+  }
+
+  /// Next in watch order is a film, or (from a film) an episode: this player gives way to one
+  /// for it.
+  void _crossTo(Media media, EpisodeInfo? episode) {
+    _saveProgress();
+    final root = Navigator.of(context, rootNavigator: true).context;
+    _set(() => _upNext = null);
+    _leave();
+    openPlayer(root, media, episode: episode?.toPlayer());
   }
 
   Future<void> _playNext() async {
